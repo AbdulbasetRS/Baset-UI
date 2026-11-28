@@ -7,6 +7,7 @@
  * Task 06: BUI.theme (theme and mode manager) and BUI.locale (translations, direction, HTML binding).
  * Task 10: the first two components that need a little JavaScript, registered at the end of this file
  * through the public register(): avatar (image fallback) and progress (set the value). The other components are CSS only.
+ * Task 18: BUI.paginate (a pure function) and two components registered at the end of this file: pagination and accordion.
  * Rules: instructions/JAVASCRIPT_API.md, instructions/COMPONENT_DEVELOPMENT.md and instructions/CORE_ASSETS.md.
  * The only global this file creates is window.BUI.
  */
@@ -4459,6 +4460,504 @@
             };
 
             init();
+            return api;
+        }
+    });
+
+    /*
+     * Pagination (Task 18).
+     * BUI.paginate({ total, perPage, page, siblings }) is a pure function (no DOM, no state): it returns the page model that BUI.pagination
+     * draws, and that other components (the DataTable Extension) reuse. It always shows the first and the last page, the current page with
+     * `siblings` pages on each side, and an ellipsis for the pages in between. When there are more than siblings * 2 + 5 pages the list keeps
+     * exactly that many entries (so the control does not change width while paging); an ellipsis always stands for at least two pages.
+     * Result: { total, perPage, page, totalPages, from, to, hasPrev, hasNext, prev, next, items: [{ type: 'page', page, current } | { type: 'ellipsis', side }] }.
+     * Numbers are floored. total >= 0 (default 0), perPage >= 1 (default 10), page >= 1 (default 1, clamped to the last page), siblings >= 0 (default 1).
+     * A value that is not a finite number in range is replaced by the default with a warning. There is always at least one page (even for total 0).
+     */
+    function paginateInt(value, fallback, min, name) {
+        if (value === undefined) return fallback;
+        var n = (typeof value === 'string' && value.trim() !== '') ? Number(value) : value;
+        if (typeof n !== 'number' || !isFinite(n) || n < min) {
+            log.warn('Pagination', '"' + name + '" must be a number of at least ' + min + ', got ' + String(value) + '. ' + fallback + ' is used.');
+            return fallback;
+        }
+        return Math.floor(n);
+    }
+
+    function paginate(options) {
+        if (options !== undefined && !isPlainObject(options)) log.warn('Pagination', 'paginate() expects an options object. The defaults are used.');
+        var o = isPlainObject(options) ? options : {};
+        var total = paginateInt(o.total, 0, 0, 'total');
+        var perPage = paginateInt(o.perPage, 10, 1, 'perPage');
+        var siblings = paginateInt(o.siblings, 1, 0, 'siblings');
+        var totalPages = Math.max(1, Math.ceil(total / perPage));
+        var page = Math.min(paginateInt(o.page, 1, 1, 'page'), totalPages);
+        var items = [];
+
+        function add(p) { items.push({ type: 'page', page: p, current: p === page }); }
+        function range(from, to) { for (var p = from; p <= to; p++) add(p); }
+        function gap(side) { items.push({ type: 'ellipsis', side: side }); }
+
+        if (totalPages <= siblings * 2 + 5) {
+            range(1, totalPages);
+        } else {
+            var left = Math.max(page - siblings, 1);
+            var right = Math.min(page + siblings, totalPages);
+            var gapStart = left > 3;
+            var gapEnd = right < totalPages - 2;
+            var edge = 3 + siblings * 2;
+            if (!gapStart) {
+                range(1, edge);
+                gap('end');
+                add(totalPages);
+            } else if (!gapEnd) {
+                add(1);
+                gap('start');
+                range(totalPages - edge + 1, totalPages);
+            } else {
+                add(1);
+                gap('start');
+                range(left, right);
+                gap('end');
+                add(totalPages);
+            }
+        }
+
+        return {
+            total: total,
+            perPage: perPage,
+            page: page,
+            totalPages: totalPages,
+            from: total === 0 ? 0 : (page - 1) * perPage + 1,
+            to: Math.min(total, page * perPage),
+            hasPrev: page > 1,
+            hasNext: page < totalPages,
+            prev: page > 1 ? page - 1 : null,
+            next: page < totalPages ? page + 1 : null,
+            items: items
+        };
+    }
+
+    BUI.paginate = paginate;
+
+    /*
+     * Pagination component. Draws the page model into the element (a <nav> is best: it gets an aria-label from i18n unless it has one).
+     * Markup: <nav class="bui-pagination" data-bui-pagination data-bui-total="95" data-bui-per-page="10" data-bui-page="1"></nav>
+     * Options: total, perPage, page, siblings, collapse (true: below 576px the numbers give way to "Page x of y"), onChange(page, detail) (JavaScript only).
+     * Methods: getPage, setPage, getModel, update, destroy. Event (on the element, bubbles): bui:pagination:change, detail { page, previousPage,
+     * perPage, total, totalPages, from, to, source: 'user'|'api' }. Only a real page change fires it.
+     * The arrow icons are CSS masks, so the component does not need the icon Extension. Colors, sizes and alignment are CSS (see baset-ui.css).
+     */
+    var paginationText = selectText;
+    var PAGINATION_KEYS = ['total', 'perPage', 'page', 'siblings', 'collapse', 'onChange'];
+
+    register('pagination', {
+        defaults: { total: 0, perPage: 10, page: 1, siblings: 1, collapse: true, onChange: null },
+        create: function (el, options, ctx) {
+            var log2 = ctx.log;
+            var destroyed = false;
+            var state = {
+                total: paginateInt(options.total, 0, 0, 'total'),
+                perPage: paginateInt(options.perPage, 10, 1, 'perPage'),
+                page: paginateInt(options.page, 1, 1, 'page'),
+                siblings: paginateInt(options.siblings, 1, 0, 'siblings'),
+                collapse: options.collapse !== false,
+                onChange: typeof options.onChange === 'function' ? options.onChange : null
+            };
+            var restore = {
+                html: el.innerHTML,
+                className: el.getAttribute('class'),
+                label: el.getAttribute('aria-label'),
+                role: el.getAttribute('role')
+            };
+            var labelManaged = !el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby');
+            var live = null;
+            var model = null;
+
+            function format(n) {
+                var lang = (locale.get && locale.get()) || document.documentElement.lang || undefined;
+                try { return new Intl.NumberFormat(lang).format(n); } catch (e) { return String(n); }
+            }
+            function statusText() {
+                return paginationText('pagination.status', 'Page {page} of {total}', { page: format(model.page), total: format(model.totalPages) });
+            }
+            function node(tag, className, attrs) {
+                var n = document.createElement(tag);
+                if (className) n.className = className;
+                if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+                return n;
+            }
+            function arrow(kind, label, disabled) {
+                var item = node('li', 'bui-pagination__item bui-pagination__item--' + kind);
+                var button = node('button', 'bui-pagination__link bui-pagination__link--' + kind, { type: 'button', 'aria-label': label, 'data-bui-pagination-key': kind });
+                if (disabled) button.disabled = true;
+                button.appendChild(node('span', 'bui-pagination__icon', { 'aria-hidden': 'true' }));
+                item.appendChild(button);
+                return item;
+            }
+
+            function applyRoot() {
+                el.classList.add('bui-pagination');
+                el.classList.toggle('bui-pagination--collapse', state.collapse);
+                if (labelManaged) el.setAttribute('aria-label', paginationText('pagination.label', 'Pagination'));
+                if (el.tagName !== 'NAV' && !el.hasAttribute('role')) el.setAttribute('role', 'navigation');
+            }
+
+            function render() {
+                var active = document.activeElement;
+                var focusKey = (active && el.contains(active) && active.getAttribute) ? active.getAttribute('data-bui-pagination-key') : null;
+                model = paginate(state);
+                state.page = model.page;
+                applyRoot();
+
+                var list = node('ul', 'bui-pagination__list');
+                list.appendChild(arrow('prev', paginationText('pagination.previous', 'Previous page'), !model.hasPrev));
+                if (state.collapse) {
+                    list.appendChild(node('li', 'bui-pagination__item bui-pagination__status')).textContent = statusText();
+                }
+                model.items.forEach(function (entry) {
+                    if (entry.type === 'ellipsis') {
+                        var gapItem = node('li', 'bui-pagination__item bui-pagination__item--ellipsis', { 'aria-hidden': 'true' });
+                        gapItem.appendChild(node('span', 'bui-pagination__ellipsis')).textContent = '\u2026';
+                        list.appendChild(gapItem);
+                        return;
+                    }
+                    var item = node('li', 'bui-pagination__item bui-pagination__item--page');
+                    var attrs = { type: 'button', 'data-bui-pagination-key': 'p' + entry.page, 'aria-label': paginationText('pagination.page', 'Page {page}', { page: format(entry.page) }) };
+                    if (entry.current) attrs['aria-current'] = 'page';
+                    var button = node('button', 'bui-pagination__link', attrs);
+                    button.textContent = format(entry.page);
+                    item.appendChild(button);
+                    list.appendChild(item);
+                });
+                list.appendChild(arrow('next', paginationText('pagination.next', 'Next page'), !model.hasNext));
+
+                if (!live) live = node('span', 'bui-visually-hidden', { role: 'status', 'aria-live': 'polite' });
+                el.textContent = '';
+                el.appendChild(list);
+                el.appendChild(live);
+
+                if (focusKey !== null) {
+                    var target = el.querySelector('[data-bui-pagination-key="' + focusKey + '"]');
+                    if (!target || target.disabled) target = el.querySelector('[aria-current="page"]');
+                    if (target) target.focus();
+                }
+            }
+
+            function emitChange(previous, source) {
+                var detail = { page: model.page, previousPage: previous, perPage: model.perPage, total: model.total, totalPages: model.totalPages, from: model.from, to: model.to, source: source };
+                if (source === 'user' && live) live.textContent = statusText();
+                ctx.trigger('change', detail);
+                if (state.onChange) {
+                    try { state.onChange(model.page, detail); } catch (e) { log2.error('onChange threw: ' + (e && e.message ? e.message : e), e); }
+                }
+            }
+
+            function goTo(page, source) {
+                var previous = state.page;
+                var next = Math.min(Math.max(1, page), model.totalPages);
+                if (next === previous) return false;
+                state.page = next;
+                render();
+                emitChange(previous, source);
+                return true;
+            }
+
+            function onClick(event) {
+                var button = event.target.closest && event.target.closest('.bui-pagination__link[data-bui-pagination-key]');
+                if (!button || !el.contains(button) || button.disabled) return;
+                var key = button.getAttribute('data-bui-pagination-key');
+                var target = key === 'prev' ? model.prev : key === 'next' ? model.next : parseInt(key.slice(1), 10);
+                if (target !== null && isFinite(target)) goTo(target, 'user');
+            }
+            function onLocale() { if (!destroyed) { render(); } }
+
+            var offClick = listen(el, 'click', onClick);
+            var offLocale = listen(document.documentElement, 'bui:locale:change', onLocale);
+            render();
+
+            var api = {
+                getPage: function () { return model.page; },
+                getModel: function () { return paginate(state); },
+                setPage: function (page) {
+                    var n = (typeof page === 'string' && page.trim() !== '') ? Number(page) : page;
+                    if (typeof n !== 'number' || !isFinite(n) || n < 1) { log2.warn('setPage(): the page must be a number of at least 1, got ' + String(page) + '. It was ignored.'); return api; }
+                    goTo(Math.floor(n), 'api');
+                    return api;
+                },
+                update: function (partial) {
+                    if (!isPlainObject(partial)) { log2.warn('update() expects an object.'); return api; }
+                    var previous = state.page;
+                    Object.keys(partial).forEach(function (key) {
+                        var v = partial[key];
+                        if (PAGINATION_KEYS.indexOf(key) === -1) { log2.warn('update(): unknown option "' + key + '". Known options: ' + PAGINATION_KEYS.join(', ') + '.'); return; }
+                        if (key === 'collapse') { state.collapse = v !== false; return; }
+                        if (key === 'onChange') {
+                            if (v !== null && typeof v !== 'function') { log2.warn('update(): "onChange" must be a function or null.'); return; }
+                            state.onChange = v;
+                            return;
+                        }
+                        var min = key === 'perPage' ? 1 : key === 'page' ? 1 : 0;
+                        state[key] = paginateInt(v, state[key], min, key);
+                    });
+                    render();
+                    if (model.page !== previous) emitChange(previous, 'api');
+                    return api;
+                },
+                destroy: function () {
+                    if (destroyed) return;
+                    destroyed = true;
+                    offClick();
+                    offLocale();
+                    el.innerHTML = restore.html;
+                    if (restore.className === null) el.removeAttribute('class'); else el.setAttribute('class', restore.className);
+                    if (restore.label === null) el.removeAttribute('aria-label'); else el.setAttribute('aria-label', restore.label);
+                    if (restore.role === null) el.removeAttribute('role'); else el.setAttribute('role', restore.role);
+                    live = null;
+                }
+            };
+            return api;
+        }
+    });
+
+    /*
+     * Accordion (Task 18). A group of disclosure buttons that show and hide panels (the ARIA Disclosure pattern).
+     * Markup (the items are direct children; the header tag is yours: h2 to h6):
+     *   <div class="bui-accordion" data-bui-accordion>
+     *     <div class="bui-accordion__item">
+     *       <h3 class="bui-accordion__header"><button type="button" class="bui-accordion__button" aria-expanded="true" aria-controls="p1" id="b1">Title</button></h3>
+     *       <div class="bui-accordion__panel" id="p1" role="region" aria-labelledby="b1"><div class="bui-accordion__body">Content</div></div>
+     *     </div>
+     *   </div>
+     * The script completes what is missing (ids, aria-controls, role="region", aria-labelledby, type="button") and hides the collapsed panels.
+     * Options: multiple (false: opening an item closes the open one), keyboard (true: Up, Down, Home, End move between headers).
+     * Methods: open, close, toggle (target: index, an element inside the item, or the panel id; they return true when the item ends in the
+     * requested state and false when it was refused), openAll, closeAll, isOpen, getOpen, refresh, update, destroy.
+     * Events (on the accordion element, they bubble): bui:accordion:beforeopen and beforeclose (cancelable), open, close;
+     * detail { item, button, panel, index, source: 'user'|'api'|'sibling'|'all' }.
+     * The indicator is drawn by CSS (a mask of the caret-down icon that turns when the item is open), so it needs no icon Extension.
+     */
+    var ACCORDION_KEYS = ['multiple', 'keyboard'];
+
+    register('accordion', {
+        defaults: { multiple: false, keyboard: true },
+        create: function (el, options, ctx) {
+            var log2 = ctx.log;
+            var destroyed = false;
+            var multiple = options.multiple === true;
+            var keyboard = options.keyboard !== false;
+            var entries = new Map();
+
+            function owned(item, selector) {
+                var list = item.querySelectorAll(selector);
+                for (var i = 0; i < list.length; i++) if (list[i].closest('.bui-accordion__item') === item) return list[i];
+                return null;
+            }
+            function itemList() {
+                return Array.prototype.filter.call(el.children, function (child) { return child.classList.contains('bui-accordion__item'); });
+            }
+            function isExpanded(entry) { return entry.button.getAttribute('aria-expanded') === 'true'; }
+            function remember(node, names) {
+                var saved = {};
+                names.forEach(function (name) { saved[name] = node.getAttribute(name); });
+                return saved;
+            }
+            function recall(node, saved) {
+                Object.keys(saved).forEach(function (name) {
+                    if (saved[name] === null) node.removeAttribute(name); else node.setAttribute(name, saved[name]);
+                });
+            }
+
+            function setup(item) {
+                var button = owned(item, '.bui-accordion__button');
+                var panel = owned(item, '.bui-accordion__panel');
+                if (!button || !panel) {
+                    log2.warn('An item needs a .bui-accordion__button and a .bui-accordion__panel. The item is ignored.');
+                    return null;
+                }
+                var entry = {
+                    item: item, button: button, panel: panel, anim: null,
+                    savedButton: remember(button, ['id', 'type', 'aria-expanded', 'aria-controls']),
+                    savedPanel: remember(panel, ['id', 'role', 'aria-labelledby', 'hidden'])
+                };
+                if (!button.id) button.id = uid('bui-accordion-button');
+                if (!panel.id) panel.id = uid('bui-accordion-panel');
+                if (button.tagName === 'BUTTON' && !button.hasAttribute('type')) button.setAttribute('type', 'button');
+                if (!button.hasAttribute('aria-controls')) button.setAttribute('aria-controls', panel.id);
+                if (!panel.hasAttribute('role')) panel.setAttribute('role', 'region');
+                if (!panel.hasAttribute('aria-labelledby')) panel.setAttribute('aria-labelledby', button.id);
+                var open = button.getAttribute('aria-expanded') === 'true';
+                button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                panel.hidden = !open;
+                entries.set(item, entry);
+                return entry;
+            }
+
+            function sync() {
+                var present = itemList();
+                entries.forEach(function (entry, item) { if (present.indexOf(item) === -1) entries.delete(item); });
+                present.forEach(function (item) { if (!entries.has(item)) setup(item); });
+            }
+            function list() {
+                sync();
+                return itemList().map(function (item) { return entries.get(item); }).filter(Boolean);
+            }
+            function resolve(target) {
+                var all = list();
+                if (typeof target === 'number') return all[target] || null;
+                var node = null;
+                if (typeof target === 'string') node = document.getElementById(target);
+                else if (target && target.nodeType === 1) node = target;
+                var item = node && node.closest ? node.closest('.bui-accordion__item') : null;
+                return (item && entries.get(item)) || null;
+            }
+            function detailOf(entry, source) {
+                return { item: entry.item, button: entry.button, panel: entry.panel, index: itemList().indexOf(entry.item), source: source };
+            }
+
+            function duration() {
+                var raw = getComputedStyle(el).getPropertyValue('--bui-accordion-duration').trim();
+                var n = parseFloat(raw);
+                if (!isFinite(n)) return 0;
+                return /ms$/.test(raw) ? n : (/s$/.test(raw) ? n * 1000 : 0);
+            }
+            function stopAnimation(entry) {
+                if (!entry.anim) return undefined;
+                var current = entry.panel.getBoundingClientRect().height;
+                entry.anim.onfinish = null;
+                entry.anim.cancel();
+                entry.anim = null;
+                entry.panel.classList.remove('is-animating');
+                return current;
+            }
+            /* The panel height is animated with the Web Animations API (the final state is set first, so a failed animation changes nothing). */
+            function animate(entry, open) {
+                var panel = entry.panel;
+                var from = stopAnimation(entry);
+                var ms = duration();
+                if (open) panel.hidden = false;
+                if (ms < 1 || typeof panel.animate !== 'function') { panel.hidden = !open; return; }
+                var full = panel.getBoundingClientRect().height;
+                var start = from !== undefined ? from : (open ? 0 : full);
+                var end = open ? full : 0;
+                if (start === end) { panel.hidden = !open; return; }
+                var easing = getComputedStyle(el).getPropertyValue('--bui-easing-standard').trim() || 'ease';
+                panel.classList.add('is-animating');
+                var anim = panel.animate([{ height: start + 'px' }, { height: end + 'px' }], { duration: ms, easing: easing, fill: 'forwards' });
+                entry.anim = anim;
+                anim.onfinish = function () {
+                    if (entry.anim !== anim) return;
+                    entry.anim = null;
+                    panel.classList.remove('is-animating');
+                    if (!open) panel.hidden = true;
+                    anim.cancel();
+                };
+            }
+
+            function change(entry, open, source) {
+                if (entry.button.disabled || entry.button.getAttribute('aria-disabled') === 'true') return false;
+                if (isExpanded(entry) === open) return true;
+                if (!ctx.trigger(open ? 'beforeopen' : 'beforeclose', detailOf(entry, source), { cancelable: true })) return false;
+                if (open && !multiple) {
+                    var others = list().filter(function (other) { return other !== entry && isExpanded(other); });
+                    for (var i = 0; i < others.length; i++) if (!change(others[i], false, 'sibling')) return false;
+                }
+                if (!open && entry.panel.contains(document.activeElement)) entry.button.focus();
+                entry.button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                animate(entry, open);
+                ctx.trigger(open ? 'open' : 'close', detailOf(entry, source));
+                return true;
+            }
+
+            function enforceSingle() {
+                if (multiple) return;
+                var openOnes = list().filter(isExpanded);
+                if (openOnes.length > 1) {
+                    log2.warn('Several items are open but "multiple" is off. Only the first stays open.');
+                    openOnes.slice(1).forEach(function (entry) { change(entry, false, 'api'); });
+                }
+            }
+
+            function onClick(event) {
+                var button = event.target.closest && event.target.closest('.bui-accordion__button');
+                if (!button || !el.contains(button)) return;
+                var item = button.closest('.bui-accordion__item');
+                var entry = item && entries.get(item);
+                if (!entry || entry.button !== button) return;
+                change(entry, !isExpanded(entry), 'user');
+            }
+            function onKeydown(event) {
+                if (!keyboard || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                var button = event.target.closest && event.target.closest('.bui-accordion__button');
+                if (!button || !el.contains(button)) return;
+                var item = button.closest('.bui-accordion__item');
+                var entry = item && entries.get(item);
+                if (!entry || entry.button !== button) return;
+                var key = event.key;
+                if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(key) === -1) return;
+                var buttons = list().map(function (e) { return e.button; }).filter(function (b) { return !b.disabled; });
+                var index = buttons.indexOf(button);
+                if (index === -1 || !buttons.length) return;
+                var next = key === 'Home' ? 0 : key === 'End' ? buttons.length - 1 : (index + (key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+                event.preventDefault();
+                buttons[next].focus();
+            }
+
+            sync();
+            enforceSingle();
+            var offClick = listen(el, 'click', onClick);
+            var offKeydown = listen(el, 'keydown', onKeydown);
+
+            function run(target, open, source) {
+                var entry = resolve(target);
+                if (!entry) { log2.warn('The target was not found in this accordion.'); return false; }
+                return change(entry, open, source);
+            }
+
+            var api = {
+                open: function (target) { return run(target, true, 'api'); },
+                close: function (target) { return run(target, false, 'api'); },
+                toggle: function (target) {
+                    var entry = resolve(target);
+                    if (!entry) { log2.warn('The target was not found in this accordion.'); return false; }
+                    return change(entry, !isExpanded(entry), 'api');
+                },
+                openAll: function () {
+                    if (!multiple) { log2.warn('openAll() needs the "multiple" option.'); return false; }
+                    return list().map(function (entry) { return change(entry, true, 'all'); }).every(Boolean);
+                },
+                closeAll: function () {
+                    return list().map(function (entry) { return change(entry, false, 'all'); }).every(Boolean);
+                },
+                isOpen: function (target) {
+                    var entry = resolve(target);
+                    return entry ? isExpanded(entry) : false;
+                },
+                getOpen: function () { return list().filter(isExpanded).map(function (entry) { return entry.item; }); },
+                refresh: function () { sync(); enforceSingle(); return api; },
+                update: function (partial) {
+                    if (!isPlainObject(partial)) { log2.warn('update() expects an object.'); return api; }
+                    Object.keys(partial).forEach(function (key) {
+                        if (ACCORDION_KEYS.indexOf(key) === -1) { log2.warn('update(): unknown option "' + key + '". Known options: ' + ACCORDION_KEYS.join(', ') + '.'); return; }
+                        if (key === 'multiple') multiple = partial.multiple === true;
+                        if (key === 'keyboard') keyboard = partial.keyboard !== false;
+                    });
+                    enforceSingle();
+                    return api;
+                },
+                destroy: function () {
+                    if (destroyed) return;
+                    destroyed = true;
+                    offClick();
+                    offKeydown();
+                    entries.forEach(function (entry) {
+                        stopAnimation(entry);
+                        recall(entry.button, entry.savedButton);
+                        recall(entry.panel, entry.savedPanel);
+                    });
+                    entries.clear();
+                }
+            };
             return api;
         }
     });

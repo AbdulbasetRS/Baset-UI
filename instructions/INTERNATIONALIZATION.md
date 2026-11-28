@@ -78,3 +78,6 @@ BUI.locale.apply(root);                              // يطبق HTML Binding ع
 
 ## مفاتيح Task 17
 أُضيفت مجموعة `select` إلى `en.json` و`ar.json` و`fr.json` معاً: `select.clear` (اسم زر المسح) و`select.remove` (`{label}`: اسم زر حذف Tag) و`select.selected` و`select.removed` (`{label}`: إعلان الاختيار والحذف) و`select.results` (جمع بـ `{count}`: إعلان عدد النتائج) و`select.loadError` و`select.retry` و`select.loadMore`. يعيد المكون استعمال `common.loading` و`common.noResults`. النص الإنجليزي المكتوب في JS احتياط حتى تُفعَّل لغة (نفس درس Task 13)، وتُحدَّث النصوص عند `bui:locale:change`. نصوص الخيارات والـ Placeholder من كاتب الصفحة. الاختبار: `node tests/i18n-keys.js` (29 مفتاحاً، ناجح).
+
+## مفاتيح Task 18
+أُضيفت مجموعة `pagination` إلى `en.json` و`ar.json` و`fr.json` معاً: `pagination.label` (اسم عنصر `nav`) و`pagination.previous` و`pagination.next` (اسما السهمين) و`pagination.page` (`{page}`: اسم رابط الصفحة) و`pagination.status` (`{page}` و`{total}`: نص الوضع المضغوط وإعلان منطقة الحالة). الأرقام تُنسّق بـ `Intl.NumberFormat` للغة النشطة (أو `lang` الصفحة). النص الإنجليزي المكتوب في JS احتياط حتى تُفعَّل لغة (نفس درس Task 13)، ويعاد رسم النصوص عند `bui:locale:change` مع بقاء التركيز. Accordion بلا نصوص داخلية فلا مفاتيح له. الاختبار: `node tests/i18n-keys.js` (34 مفتاحاً، ناجح).

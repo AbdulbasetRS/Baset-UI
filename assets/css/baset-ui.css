@@ -566,6 +566,49 @@
     --bui-select-z: var(--bui-z-dropdown);
     --bui-select-duration: var(--bui-duration-base);
     --bui-select-easing: var(--bui-easing-standard);
+
+    --bui-accordion-bg: var(--bui-color-bg);
+    --bui-accordion-color: var(--bui-color-text);
+    --bui-accordion-border-color: var(--bui-color-border);
+    --bui-accordion-border-width: var(--bui-border-width);
+    --bui-accordion-radius: var(--bui-radius-md);
+    --bui-accordion-button-padding-x: var(--bui-space-3);
+    --bui-accordion-button-padding-y: var(--bui-space-3);
+    --bui-accordion-body-padding-x: var(--bui-space-3);
+    --bui-accordion-body-padding-y: var(--bui-space-3);
+    --bui-accordion-hover-bg: var(--bui-color-surface);
+    --bui-accordion-open-bg: var(--bui-color-surface);
+    --bui-accordion-open-color: var(--bui-color-text);
+    --bui-accordion-disabled-color: var(--bui-color-text-muted);
+    --bui-accordion-icon-size: var(--bui-space-3);
+    --bui-accordion-gap: var(--bui-space-3);
+    --bui-accordion-touch-height: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-accordion-duration: var(--bui-duration-base);
+
+    --bui-pagination-gap: var(--bui-space-1);
+    --bui-pagination-bg: var(--bui-color-bg);
+    --bui-pagination-color: var(--bui-color-text);
+    --bui-pagination-border-color: var(--bui-color-border);
+    --bui-pagination-border-width: var(--bui-border-width);
+    --bui-pagination-radius: var(--bui-radius-md);
+    --bui-pagination-hover-bg: var(--bui-color-surface);
+    --bui-pagination-pressed-bg: var(--bui-color-neutral-100);
+    --bui-pagination-active-bg: var(--bui-color-primary);
+    --bui-pagination-active-color: var(--bui-color-primary-contrast);
+    --bui-pagination-active-border-color: var(--bui-color-primary);
+    --bui-pagination-disabled-bg: var(--bui-color-surface);
+    --bui-pagination-disabled-color: var(--bui-color-text-muted);
+    --bui-pagination-ellipsis-color: var(--bui-color-text-muted);
+    --bui-pagination-font-size-sm: var(--bui-font-size-sm);
+    --bui-pagination-font-size-md: var(--bui-font-size-base);
+    --bui-pagination-font-size-lg: var(--bui-font-size-lg);
+    --bui-pagination-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
+    --bui-pagination-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
+    --bui-pagination-height-lg: var(--bui-space-6);
+    --bui-pagination-touch-height: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-pagination-padding-x-sm: var(--bui-space-2);
+    --bui-pagination-padding-x-md: calc(var(--bui-space-2) + var(--bui-space-1));
+    --bui-pagination-padding-x-lg: var(--bui-space-3);
 }
 
 /* =====================================================================
@@ -1099,8 +1142,102 @@ pre { margin-block: 0 var(--bui-space-3); overflow: auto; }
 .bui-shadow-xl { box-shadow: var(--bui-shadow-xl) !important; }
 
 /* =====================================================================
- * 6. COMPONENTS (alphabetical): Alert (Task 15), Avatar, Badge (Task 10), Button, Button Group (Task 09), Card (Task 11), Checkbox (Task 12), Close Button (Task 09), Dialog (Task 13), Drawer (Task 13), Form Controls (Task 12), Input (Task 12), List Group (Task 11), Progress (Task 10), Radio (Task 12), Select (Task 17), Switch (Task 12), Toast (Task 15).
+ * 6. COMPONENTS (alphabetical): Accordion (Task 18), Alert (Task 15), Avatar, Badge (Task 10), Button, Button Group (Task 09), Card (Task 11), Checkbox (Task 12), Close Button (Task 09), Dialog (Task 13), Drawer (Task 13), Form Controls (Task 12), Input (Task 12), List Group (Task 11), Pagination (Task 18), Progress (Task 10), Radio (Task 12), Select (Task 17), Switch (Task 12), Toast (Task 15).
  * ===================================================================== */
+
+/* ---------------------------------------------------------------------
+ * Accordion (Task 18). A group of disclosure buttons that show and hide panels (BUI.accordion, data-bui-accordion). The items must be direct children.
+ *   - Component tokens: --bui-accordion-* (Layer 3, themeable). Private values: --bui-accordion-_* (internal).
+ *   - Markup: <div class="bui-accordion" data-bui-accordion><div class="bui-accordion__item"><h3 class="bui-accordion__header"><button type="button"
+ *     class="bui-accordion__button" aria-expanded="false" aria-controls="p1" id="b1">Title</button></h3><div class="bui-accordion__panel" id="p1"
+ *     role="region" aria-labelledby="b1" hidden><div class="bui-accordion__body">Content</div></div></div></div>
+ *   - The state is aria-expanded on the button (the script also sets hidden on the panel). The indicator at the inline end is a CSS mask of the
+ *     caret-down glyph of the icon set (the same path), so the component does not need the icon Extension; it turns 180 degrees when open,
+ *     which reads the same in LTR and RTL, so nothing flips.
+ *   - The panel height is animated by the script (Web Animations API) while .is-animating clips it. The duration is the token
+ *     --bui-accordion-duration, which Reduced Motion sets to nearly zero (the script then skips the animation).
+ * --------------------------------------------------------------------- */
+.bui-accordion {
+    --bui-accordion-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+
+    margin: 0;
+    color: var(--bui-accordion-color);
+    background-color: var(--bui-accordion-bg);
+    border: var(--bui-accordion-border-width) solid var(--bui-accordion-border-color);
+    border-radius: var(--bui-accordion-radius);
+    overflow: hidden;
+}
+.bui-accordion__item:not(:first-child) { border-block-start: var(--bui-accordion-border-width) solid var(--bui-accordion-border-color); }
+.bui-accordion__header { margin: 0; font: inherit; }
+
+.bui-accordion__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bui-accordion-gap);
+    inline-size: 100%;
+    margin: 0;
+    padding: var(--bui-accordion-button-padding-y) var(--bui-accordion-button-padding-x);
+    font: inherit;
+    font-weight: var(--bui-font-weight-medium);
+    line-height: var(--bui-line-height-base);
+    text-align: start;
+    color: inherit;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color var(--bui-duration-fast) var(--bui-easing-standard);
+}
+/* The indicator: a mask painted with the text color. */
+.bui-accordion__button::after {
+    content: "";
+    flex: none;
+    inline-size: var(--bui-accordion-icon-size);
+    block-size: var(--bui-accordion-icon-size);
+    background-color: currentColor;
+    -webkit-mask: var(--bui-accordion-_icon) center / contain no-repeat;
+    mask: var(--bui-accordion-_icon) center / contain no-repeat;
+    transition: transform var(--bui-accordion-duration) var(--bui-easing-standard);
+}
+.bui-accordion__button[aria-expanded="true"] {
+    color: var(--bui-accordion-open-color);
+    background-color: var(--bui-accordion-open-bg);
+}
+.bui-accordion__button[aria-expanded="true"]::after { transform: rotate(180deg); }
+
+@media (hover: hover) {
+    .bui-accordion__button:not(:disabled):not([aria-expanded="true"]):hover { background-color: var(--bui-accordion-hover-bg); }
+}
+/* The ring is drawn inside the button (the container clips its overflow). */
+.bui-accordion__button:focus-visible { outline-offset: calc(var(--bui-focus-ring-width) * -1); }
+.bui-accordion__button:disabled,
+.bui-accordion__button[aria-disabled="true"] {
+    color: var(--bui-accordion-disabled-color);
+    cursor: not-allowed;
+}
+
+.bui-accordion__panel[hidden] { display: none; }
+.bui-accordion__panel.is-animating { overflow: hidden; }
+.bui-accordion__body { padding: var(--bui-accordion-body-padding-y) var(--bui-accordion-body-padding-x); }
+
+/* Flush: no outer border and no rounded corners; only the lines between the items. */
+.bui-accordion--flush {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+}
+
+@media (pointer: coarse) {
+    .bui-accordion__button { min-block-size: var(--bui-accordion-touch-height); }
+}
+
+/* Forced Colors: the indicator is a mask painted with a background color, which the system would replace, so it is painted with a system color. */
+@media (forced-colors: active) {
+    .bui-accordion__button::after { forced-color-adjust: none; background-color: ButtonText; }
+    .bui-accordion__button:disabled::after,
+    .bui-accordion__button[aria-disabled="true"]::after { background-color: GrayText; }
+}
 
 /* ---------------------------------------------------------------------
  * Alert (Task 15). An inline message that stays in the page flow. A Toast (below) reuses this shape.
@@ -3152,6 +3289,143 @@ button.bui-list-group__item {
 .bui-popover[data-bui-side="bottom"] > .bui-popover__arrow { top: calc(var(--bui-popover-arrow-size) / -2 - var(--bui-popover-border-width) / 2); border-width: var(--bui-popover-border-width) 0 0 var(--bui-popover-border-width); }
 .bui-popover[data-bui-side="left"] > .bui-popover__arrow { right: calc(var(--bui-popover-arrow-size) / -2 - var(--bui-popover-border-width) / 2); border-width: var(--bui-popover-border-width) var(--bui-popover-border-width) 0 0; }
 .bui-popover[data-bui-side="right"] > .bui-popover__arrow { left: calc(var(--bui-popover-arrow-size) / -2 - var(--bui-popover-border-width) / 2); border-width: 0 0 var(--bui-popover-border-width) var(--bui-popover-border-width); }
+
+/* ---------------------------------------------------------------------
+ * Pagination (Task 18). Page links in a row (BUI.pagination draws them; the CSS also styles hand-written markup).
+ *   - Component tokens: --bui-pagination-* (Layer 3, themeable). Private values: --bui-pagination-_* (internal).
+ *   - Markup: <nav class="bui-pagination" aria-label="Pagination"><ul class="bui-pagination__list"><li class="bui-pagination__item"><button type="button"
+ *     class="bui-pagination__link bui-pagination__link--prev" aria-label="Previous page" disabled><span class="bui-pagination__icon" aria-hidden="true"></span></button></li>
+ *     <li class="bui-pagination__item"><button type="button" class="bui-pagination__link" aria-current="page">1</button></li> ...
+ *     <li class="bui-pagination__item" aria-hidden="true"><span class="bui-pagination__ellipsis">&hellip;</span></li> ... next ...</ul></nav>
+ *     The links are <button> or <a href>.
+ *   - The state is the attribute: aria-current for the current page, disabled or aria-disabled="true" for a disabled link.
+ *   - The arrows are CSS masks of the caret-left and caret-right glyphs of the icon set (the same paths), so the component does not need the
+ *     icon Extension. In RTL the arrow is mirrored (:dir(rtl)), so "previous" points to the inline start in both directions.
+ *   - Collapse (--collapse, the script sets it by default): below 576px the numbers and gaps are hidden and a "Page x of y" text takes their place.
+ *   - Sizes: --sm, --lg (md is the default). Alignment: --start (default), --center, --end. Logical, so start and end swap in RTL.
+ * --------------------------------------------------------------------- */
+.bui-pagination {
+    --bui-pagination-_h: var(--bui-pagination-height-md);
+    --bui-pagination-_fs: var(--bui-pagination-font-size-md);
+    --bui-pagination-_px: var(--bui-pagination-padding-x-md);
+    --bui-pagination-_justify: flex-start;
+
+    display: flex;
+    justify-content: var(--bui-pagination-_justify);
+    font-size: var(--bui-pagination-_fs);
+}
+.bui-pagination--sm {
+    --bui-pagination-_h: var(--bui-pagination-height-sm);
+    --bui-pagination-_fs: var(--bui-pagination-font-size-sm);
+    --bui-pagination-_px: var(--bui-pagination-padding-x-sm);
+}
+.bui-pagination--lg {
+    --bui-pagination-_h: var(--bui-pagination-height-lg);
+    --bui-pagination-_fs: var(--bui-pagination-font-size-lg);
+    --bui-pagination-_px: var(--bui-pagination-padding-x-lg);
+}
+.bui-pagination--start { --bui-pagination-_justify: flex-start; }
+.bui-pagination--center { --bui-pagination-_justify: center; }
+.bui-pagination--end { --bui-pagination-_justify: flex-end; }
+
+.bui-pagination__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bui-pagination-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.bui-pagination__item { display: flex; margin: 0; }
+
+.bui-pagination__link,
+.bui-pagination__ellipsis,
+.bui-pagination__status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: var(--bui-pagination-_h);
+    min-block-size: var(--bui-pagination-_h);
+    padding-inline: var(--bui-pagination-_px);
+    margin: 0;
+    font: inherit;
+    line-height: 1;
+}
+.bui-pagination__link {
+    color: var(--bui-pagination-color);
+    text-decoration: none;
+    background-color: var(--bui-pagination-bg);
+    border: var(--bui-pagination-border-width) solid var(--bui-pagination-border-color);
+    border-radius: var(--bui-pagination-radius);
+    cursor: pointer;
+    transition: background-color var(--bui-duration-fast) var(--bui-easing-standard), border-color var(--bui-duration-fast) var(--bui-easing-standard);
+}
+@media (hover: hover) {
+    .bui-pagination__link:where(:not(:disabled):not([aria-disabled="true"]):not([aria-current])):hover { background-color: var(--bui-pagination-hover-bg); }
+}
+.bui-pagination__link:where(:not(:disabled):not([aria-disabled="true"]):not([aria-current])):active { background-color: var(--bui-pagination-pressed-bg); }
+.bui-pagination__link[aria-current]:not([aria-current="false"]) {
+    color: var(--bui-pagination-active-color);
+    background-color: var(--bui-pagination-active-bg);
+    border-color: var(--bui-pagination-active-border-color);
+}
+/* The ring is drawn inside the link, in the active text color on the current page (the primary ring would vanish on the primary fill). */
+.bui-pagination__link:focus-visible { outline-offset: calc(var(--bui-focus-ring-width) * -1); }
+.bui-pagination__link[aria-current]:not([aria-current="false"]):focus-visible { outline-color: var(--bui-pagination-active-color); }
+.bui-pagination__link:disabled,
+.bui-pagination__link[aria-disabled="true"] {
+    color: var(--bui-pagination-disabled-color);
+    background-color: var(--bui-pagination-disabled-bg);
+    cursor: not-allowed;
+}
+/* A link cannot be disabled natively, and aria-disabled does not stop a click: block pointer input (keyboard needs tabindex="-1" and no href). */
+a.bui-pagination__link[aria-disabled="true"] { pointer-events: none; }
+
+.bui-pagination__ellipsis { color: var(--bui-pagination-ellipsis-color); }
+.bui-pagination__status {
+    display: none;
+    color: var(--bui-pagination-color);
+    white-space: nowrap;
+}
+
+/* The arrow icons. */
+.bui-pagination__icon {
+    display: block;
+    inline-size: 1em;
+    block-size: 1em;
+    background-color: currentColor;
+    -webkit-mask: var(--bui-pagination-_icon) center / contain no-repeat;
+    mask: var(--bui-pagination-_icon) center / contain no-repeat;
+}
+.bui-pagination__link--prev { --bui-pagination-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z'/%3E%3C/svg%3E"); }
+.bui-pagination__link--next { --bui-pagination-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z'/%3E%3C/svg%3E"); }
+.bui-pagination__icon:dir(rtl) { transform: scaleX(-1); }
+
+/* Collapse: Mobile First. The numbers and the gaps are hidden and the status text shows, until 576px. */
+.bui-pagination--collapse .bui-pagination__item--page,
+.bui-pagination--collapse .bui-pagination__item--ellipsis { display: none; }
+.bui-pagination--collapse .bui-pagination__status { display: inline-flex; }
+@media (min-width: 576px) {
+    .bui-pagination--collapse .bui-pagination__item--page,
+    .bui-pagination--collapse .bui-pagination__item--ellipsis { display: flex; }
+    .bui-pagination--collapse .bui-pagination__status { display: none; }
+}
+
+@media (pointer: coarse) {
+    .bui-pagination__link { min-block-size: max(var(--bui-pagination-_h), var(--bui-pagination-touch-height)); min-inline-size: max(var(--bui-pagination-_h), var(--bui-pagination-touch-height)); }
+}
+
+/* Forced Colors: the arrow masks keep a system color, and the current page is told apart by the Highlight pair (its fill would be replaced). */
+@media (forced-colors: active) {
+    .bui-pagination__icon { forced-color-adjust: none; background-color: ButtonText; }
+    .bui-pagination__link:disabled .bui-pagination__icon,
+    .bui-pagination__link[aria-disabled="true"] .bui-pagination__icon { background-color: GrayText; }
+    .bui-pagination__link[aria-current]:not([aria-current="false"]) { forced-color-adjust: none; color: HighlightText; background-color: Highlight; border-color: Highlight; }
+    .bui-pagination__link[aria-current]:not([aria-current="false"]):focus-visible { outline-color: ButtonText; }
+    .bui-pagination__link[aria-current]:not([aria-current="false"]) .bui-pagination__icon { background-color: HighlightText; }
+}
 
 /* ---------------------------------------------------------------------
  * Progress (Task 10). A bar for the completion of a task, determinate or indeterminate.

@@ -41,6 +41,13 @@
     "overlay": {
         "loadError": "تعذر تحميل المحتوى."
     },
+    "pagination": {
+        "label": "ترقيم الصفحات",
+        "previous": "الصفحة السابقة",
+        "next": "الصفحة التالية",
+        "page": "الصفحة {page}",
+        "status": "الصفحة {page} من {total}"
+    },
     "select": {
         "clear": "مسح الاختيار",
         "remove": "إزالة {label}",

@@ -144,6 +144,12 @@ Baset-UI/
 - **ملف جديد: `tests/manual/select.html`** (خارج قائمة ملفات المهمة). السبب: [TESTING.md](TESTING.md) يطلب Checklist يدوي لكل مكون، والمصفوفة (الأوضاع والأحجام والتحقق والنموذج وReset وDialog والـ Flip والـ Remote بمفاتيح التأخير والفشل والفراغ وقوائم 1,000 و5,000 و10,000 خيار) لا تتسع في صفحة التوثيق. **Fixtures معلنة** في رأس الملف (نصوص عينة، وملف الدول نفسه، وقائمة مولدة "Item N" للأداء). لا يُشحن كمكون ولا يحمّله شيء.
 - النمط المرجعي في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 17).
 
+### Accordion وPagination (Task 18)
+- الكود في `assets/css/baset-ui.css` (قسم 6: Accordion قبل Alert، وPagination قبل Progress، مع Tokens `--bui-accordion-*` و`--bui-pagination-*` في الطبقة 3) و`assets/js/baset-ui.js` (الدالة الخالصة `BUI.paginate` والمكونان `pagination` و`accordion` قبل التهيئة التلقائية، أي بعد `select`). بلا ملف جديد في `assets/` وبلا مجلدات جديدة. صفحتان في `documentation/components/` (`accordion.html` و`pagination.html`) مفعلتان في `nav.js`. مفاتيح i18n `pagination.*` (5). **قرار Core لا Extension:** انظر [CORE_ASSETS.md](CORE_ASSETS.md).
+- **ملف جديد: `tests/manual/accordion-pagination.html`** (خارج قائمة ملفات المهمة). السبب: [TESTING.md](TESTING.md) يطلب Checklist يدوي لكل مكون في `tests/manual/{component}.html`، والمصفوفة (Single وMultiple وFlush والمعطل والمتداخل والعناوين الطويلة ولوحة بمحتوى قابل للتركيز وأزرار API وسجل الأحداث، وكل أحجام Pagination ومحاذاتها وCSS فقط وCollapse وإجمالي كبير وفارغ وقائمة موصولة بـ `onChange` وأزرار API ومبدل اللغة، ومخرجات `BUI.paginate` للحالات الحدية) لا تتسع في صفحة التوثيق. ملف واحد للمكونين لأنهما صغيران ويتشاركان الصفحة والمبدلات. **Fixtures معلنة** في رأسه: كل النصوص والأرقام نص عينة، وعناصر القائمة الـ95 مولدة بالسكربت، ومعجما ar وfr للتبديل مسجلان داخل الصفحة بـ `BUI.locale.register`. لا يُشحن كمكون ولا يحمّله شيء.
+- أمثلة صفحة Pagination تحتوي Fixture معلناً أيضاً: 95 عنصراً مولداً بالسكربت داخل الصفحة (يُذكر في نصها).
+- النمط المرجعي في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 18).
+
 ### قرار المسارات في الصفحات المتداخلة
 - كل صفحة تضع `data-root="../../"` على `<html>`: المسار **من الصفحة نفسها** إلى جذر الموقع (مجلد `index.html`). يُقرأ في `docs.js` ويُبنى عليه كل رابط (Sidebar، Breadcrumb، Previous/Next، رابط الشعار).
 - إن غابت السمة يستنتج `docs.js` الجذر من مسار سكربت `docs.js` نفسه (دائماً ثلاثة مستويات تحت الجذر)، فتبقى الصفحة تعمل. السمة هي المصدر الأساسي لأنها صريحة ولا تعتمد على موضع السكربت.

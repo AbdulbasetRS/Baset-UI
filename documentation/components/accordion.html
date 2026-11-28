@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accordion - Baset-UI Documentation</title>
+    <meta name="description" content="Accordion: a group of disclosure buttons that show and hide panels, following the ARIA Disclosure pattern, with single or multiple open items, flush and nested variants.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Accordion</h1>
+                    <p class="bui-docs-lead">A group of headers that show and hide panels of content. It follows the ARIA Disclosure pattern: real buttons with <code>aria-expanded</code> and <code>aria-controls</code>, and panels that are regions.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>Accordion is part of the Core files: <code>assets/css/baset-ui.css</code> (the Accordion rules) and <code>assets/js/baset-ui.js</code> (<code>BUI.accordion</code>). No Extension and no i18n keys are needed: the component has no text of its own, and its indicator is drawn by CSS.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;</code></pre>
+<p>The script is required: it toggles the panels. Without it the buttons do nothing (and the panels you left without <code>hidden</code> stay visible).</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<p>Change an option and the preview and the code below it follow. Every control matches a class or an option documented in section 04.</p>
+<div data-docs-playground="accordion"></div>
+<p>The Playground builds the complete markup (ids, <code>aria-controls</code>, <code>role="region"</code>, <code>hidden</code>) so the code you copy works as shown. Without <em>Multiple open</em> only one item can start open, so the second one is ignored while the first is open (that is the rule of the component, not of the Playground). The preview is a container, not a viewport: it does not change how the accordion responds to the browser width.</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>Single mode: opening an item closes the one that was open. The item written with <code>aria-expanded="true"</code> starts open.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-accordion" data-bui-accordion>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-default-b1" aria-expanded="true" aria-controls="ex-default-p1">Does Baset-UI need a build step?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-default-p1" role="region" aria-labelledby="ex-default-b1">
+      <div class="bui-accordion__body">No. Include the CSS and JavaScript files in the page. There is no bundler and no package to install.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-default-b2" aria-expanded="false" aria-controls="ex-default-p2">Does it support right-to-left languages?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-default-p2" role="region" aria-labelledby="ex-default-b2" hidden>
+      <div class="bui-accordion__body">Yes. The layout uses logical properties, so the same markup works with <code>dir="rtl"</code> and <code>dir="ltr"</code>.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-default-b3" aria-expanded="false" aria-controls="ex-default-p3">Can I change the colors?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-default-p3" role="region" aria-labelledby="ex-default-b3" hidden>
+      <div class="bui-accordion__body">Yes. Colors, spacing and component sizes are CSS variables, and a theme is a CSS file that redefines them.</div>
+    </div>
+  </div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-accordion" data-bui-accordion&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-default-b1" aria-expanded="true" aria-controls="ex-default-p1"&gt;Does Baset-UI need a build step?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-default-p1" role="region" aria-labelledby="ex-default-b1"&gt;
+      &lt;div class="bui-accordion__body"&gt;No. Include the CSS and JavaScript files in the page. There is no bundler and no package to install.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-default-b2" aria-expanded="false" aria-controls="ex-default-p2"&gt;Does it support right-to-left languages?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-default-p2" role="region" aria-labelledby="ex-default-b2" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;Yes. The layout uses logical properties, so the same markup works with &lt;code&gt;dir="rtl"&lt;/code&gt; and &lt;code&gt;dir="ltr"&lt;/code&gt;.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-default-b3" aria-expanded="false" aria-controls="ex-default-p3"&gt;Can I change the colors?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-default-p3" role="region" aria-labelledby="ex-default-b3" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;Yes. Colors, spacing and component sizes are CSS variables, and a theme is a CSS file that redefines them.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3>Classes</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Accordion classes</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Applies to</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui-accordion</code></td><td>Container</td><td>The group. Its direct children are the items. Add <code>data-bui-accordion</code> to initialize it from HTML.</td></tr>
+<tr><td><code>bui-accordion--flush</code></td><td>Container</td><td>No outer border and no rounded corners: only the lines between the items.</td></tr>
+<tr><td><code>bui-accordion__item</code></td><td>Child of the container</td><td>One header and its panel. It must be a direct child of the container.</td></tr>
+<tr><td><code>bui-accordion__header</code></td><td>Item</td><td>The heading element (<code>h2</code> to <code>h6</code>, or a <code>div</code> with <code>role="heading"</code> and <code>aria-level</code>). It wraps the button.</td></tr>
+<tr><td><code>bui-accordion__button</code></td><td>Header</td><td>The disclosure button. Its state is <code>aria-expanded</code>. Add <code>disabled</code> to disable an item.</td></tr>
+<tr><td><code>bui-accordion__panel</code></td><td>Item</td><td>The region that is shown or hidden. The script sets <code>hidden</code> on it.</td></tr>
+<tr><td><code>bui-accordion__body</code></td><td>Panel</td><td>The padded content. Put an accordion here to nest.</td></tr>
+<tr><td><code>is-animating</code></td><td>Panel</td><td>Added by the script while the height animates. Do not set it yourself.</td></tr>
+</tbody></table>
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Accordion options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>multiple</code></td><td>boolean</td><td>false</td><td><code>data-bui-multiple</code></td><td>When false, opening an item closes the open one. When true, any number of items can be open.</td></tr>
+<tr><td><code>keyboard</code></td><td>boolean</td><td>true</td><td><code>data-bui-keyboard</code></td><td>When true, Up, Down, Home and End move focus between the headers of this accordion.</td></tr>
+</tbody></table>
+<h3>Tokens</h3>
+<p>Component tokens are defined in Layer 3 of <code>baset-ui.css</code> and a theme can redefine them. They follow the global tokens by default.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Accordion tokens</caption>
+<thead><tr><th scope="col">Token</th><th scope="col">Controls</th></tr></thead>
+<tbody>
+<tr><td><code>--bui-accordion-bg</code>, <code>--bui-accordion-color</code></td><td>Surface and text color.</td></tr>
+<tr><td><code>--bui-accordion-border-color</code>, <code>--bui-accordion-border-width</code>, <code>--bui-accordion-radius</code></td><td>The outer edge and the lines between items.</td></tr>
+<tr><td><code>--bui-accordion-button-padding-x</code>, <code>--bui-accordion-button-padding-y</code></td><td>Padding of the header button.</td></tr>
+<tr><td><code>--bui-accordion-body-padding-x</code>, <code>--bui-accordion-body-padding-y</code></td><td>Padding of the panel content.</td></tr>
+<tr><td><code>--bui-accordion-hover-bg</code>, <code>--bui-accordion-open-bg</code>, <code>--bui-accordion-open-color</code></td><td>Hover and open header colors.</td></tr>
+<tr><td><code>--bui-accordion-disabled-color</code></td><td>Text color of a disabled header.</td></tr>
+<tr><td><code>--bui-accordion-icon-size</code>, <code>--bui-accordion-gap</code></td><td>Indicator size and its distance from the title.</td></tr>
+<tr><td><code>--bui-accordion-duration</code></td><td>Open and close animation (the indicator turn and the panel height). Reduced Motion sets it to nearly zero.</td></tr>
+<tr><td><code>--bui-accordion-touch-height</code></td><td>Minimum header height on touch screens (<code>pointer: coarse</code>).</td></tr>
+</tbody></table>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<h3>Multiple open</h3>
+<p>With <code>data-bui-multiple="true"</code> several items stay open.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-accordion" data-bui-accordion data-bui-multiple="true">
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-multi-b1" aria-expanded="true" aria-controls="ex-multi-p1">Does Baset-UI need a build step?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-multi-p1" role="region" aria-labelledby="ex-multi-b1">
+      <div class="bui-accordion__body">No. Include the CSS and JavaScript files in the page. There is no bundler and no package to install.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-multi-b2" aria-expanded="true" aria-controls="ex-multi-p2">Does it support right-to-left languages?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-multi-p2" role="region" aria-labelledby="ex-multi-b2">
+      <div class="bui-accordion__body">Yes. The layout uses logical properties, so the same markup works with <code>dir="rtl"</code> and <code>dir="ltr"</code>.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-multi-b3" aria-expanded="false" aria-controls="ex-multi-p3">Can I change the colors?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-multi-p3" role="region" aria-labelledby="ex-multi-b3" hidden>
+      <div class="bui-accordion__body">Yes. Colors, spacing and component sizes are CSS variables, and a theme is a CSS file that redefines them.</div>
+    </div>
+  </div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-accordion" data-bui-accordion data-bui-multiple="true"&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-multi-b1" aria-expanded="true" aria-controls="ex-multi-p1"&gt;Does Baset-UI need a build step?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-multi-p1" role="region" aria-labelledby="ex-multi-b1"&gt;
+      &lt;div class="bui-accordion__body"&gt;No. Include the CSS and JavaScript files in the page. There is no bundler and no package to install.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-multi-b2" aria-expanded="true" aria-controls="ex-multi-p2"&gt;Does it support right-to-left languages?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-multi-p2" role="region" aria-labelledby="ex-multi-b2"&gt;
+      &lt;div class="bui-accordion__body"&gt;Yes. The layout uses logical properties, so the same markup works with &lt;code&gt;dir="rtl"&lt;/code&gt; and &lt;code&gt;dir="ltr"&lt;/code&gt;.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-multi-b3" aria-expanded="false" aria-controls="ex-multi-p3"&gt;Can I change the colors?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-multi-p3" role="region" aria-labelledby="ex-multi-b3" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;Yes. Colors, spacing and component sizes are CSS variables, and a theme is a CSS file that redefines them.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+</div>
+<h3>Flush</h3>
+<p><code>bui-accordion--flush</code> removes the outer border: use it inside a card or a page section that already has its own edge.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-accordion bui-accordion--flush" data-bui-accordion>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-flush-b1" aria-expanded="false" aria-controls="ex-flush-p1">Does Baset-UI need a build step?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-flush-p1" role="region" aria-labelledby="ex-flush-b1" hidden>
+      <div class="bui-accordion__body">No. Include the CSS and JavaScript files in the page. There is no bundler and no package to install.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-flush-b2" aria-expanded="true" aria-controls="ex-flush-p2">Does it support right-to-left languages?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-flush-p2" role="region" aria-labelledby="ex-flush-b2">
+      <div class="bui-accordion__body">Yes. The layout uses logical properties, so the same markup works with <code>dir="rtl"</code> and <code>dir="ltr"</code>.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-flush-b3" aria-expanded="false" aria-controls="ex-flush-p3">Can I change the colors?</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-flush-p3" role="region" aria-labelledby="ex-flush-b3" hidden>
+      <div class="bui-accordion__body">Yes. Colors, spacing and component sizes are CSS variables, and a theme is a CSS file that redefines them.</div>
+    </div>
+  </div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-accordion bui-accordion--flush" data-bui-accordion&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-flush-b1" aria-expanded="false" aria-controls="ex-flush-p1"&gt;Does Baset-UI need a build step?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-flush-p1" role="region" aria-labelledby="ex-flush-b1" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;No. Include the CSS and JavaScript files in the page. There is no bundler and no package to install.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-flush-b2" aria-expanded="true" aria-controls="ex-flush-p2"&gt;Does it support right-to-left languages?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-flush-p2" role="region" aria-labelledby="ex-flush-b2"&gt;
+      &lt;div class="bui-accordion__body"&gt;Yes. The layout uses logical properties, so the same markup works with &lt;code&gt;dir="rtl"&lt;/code&gt; and &lt;code&gt;dir="ltr"&lt;/code&gt;.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-flush-b3" aria-expanded="false" aria-controls="ex-flush-p3"&gt;Can I change the colors?&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-flush-p3" role="region" aria-labelledby="ex-flush-b3" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;Yes. Colors, spacing and component sizes are CSS variables, and a theme is a CSS file that redefines them.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+</div>
+<h3>Disabled item</h3>
+<p>A disabled button cannot be opened and is skipped by the arrow keys.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-accordion" data-bui-accordion>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-dis-b1" aria-expanded="false" aria-controls="ex-dis-p1">Available item</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-dis-p1" role="region" aria-labelledby="ex-dis-b1" hidden>
+      <div class="bui-accordion__body">This item opens and closes.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-dis-b2" aria-expanded="false" aria-controls="ex-dis-p2" disabled>Disabled item</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-dis-p2" role="region" aria-labelledby="ex-dis-b2" hidden>
+      <div class="bui-accordion__body">This panel stays closed because its button is disabled.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-dis-b3" aria-expanded="false" aria-controls="ex-dis-p3">Another available item</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-dis-p3" role="region" aria-labelledby="ex-dis-b3" hidden>
+      <div class="bui-accordion__body">Arrow keys skip the disabled header.</div>
+    </div>
+  </div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-accordion" data-bui-accordion&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-dis-b1" aria-expanded="false" aria-controls="ex-dis-p1"&gt;Available item&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-dis-p1" role="region" aria-labelledby="ex-dis-b1" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;This item opens and closes.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-dis-b2" aria-expanded="false" aria-controls="ex-dis-p2" disabled&gt;Disabled item&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-dis-p2" role="region" aria-labelledby="ex-dis-b2" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;This panel stays closed because its button is disabled.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-dis-b3" aria-expanded="false" aria-controls="ex-dis-p3"&gt;Another available item&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-dis-p3" role="region" aria-labelledby="ex-dis-b3" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;Arrow keys skip the disabled header.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+</div>
+<h3>Nested</h3>
+<p>An accordion inside a panel. Each one is initialized separately and only reacts to its own buttons; events of the inner one also bubble to the outer container, so compare <code>event.target</code> when you listen on it.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-accordion" data-bui-accordion>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-out-b1" aria-expanded="true" aria-controls="ex-out-p1">Outer item one</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-out-p1" role="region" aria-labelledby="ex-out-b1">
+      <div class="bui-accordion__body">
+        <div class="bui-accordion" data-bui-accordion>
+          <div class="bui-accordion__item">
+            <h4 class="bui-accordion__header">
+              <button type="button" class="bui-accordion__button" id="ex-in-b1" aria-expanded="false" aria-controls="ex-in-p1">Inner item one</button>
+            </h4>
+            <div class="bui-accordion__panel" id="ex-in-p1" role="region" aria-labelledby="ex-in-b1" hidden>
+              <div class="bui-accordion__body">Each accordion is its own instance: opening an inner item does not close the outer one.</div>
+            </div>
+          </div>
+          <div class="bui-accordion__item">
+            <h4 class="bui-accordion__header">
+              <button type="button" class="bui-accordion__button" id="ex-in-b2" aria-expanded="false" aria-controls="ex-in-p2">Inner item two</button>
+            </h4>
+            <div class="bui-accordion__panel" id="ex-in-p2" role="region" aria-labelledby="ex-in-b2" hidden>
+              <div class="bui-accordion__body">The inner items are the direct children of the inner container.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-out-b2" aria-expanded="false" aria-controls="ex-out-p2">Outer item two</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-out-p2" role="region" aria-labelledby="ex-out-b2" hidden>
+      <div class="bui-accordion__body">A second outer item.</div>
+    </div>
+  </div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-accordion" data-bui-accordion&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-out-b1" aria-expanded="true" aria-controls="ex-out-p1"&gt;Outer item one&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-out-p1" role="region" aria-labelledby="ex-out-b1"&gt;
+      &lt;div class="bui-accordion__body"&gt;
+        &lt;div class="bui-accordion" data-bui-accordion&gt;
+          &lt;div class="bui-accordion__item"&gt;
+            &lt;h4 class="bui-accordion__header"&gt;
+              &lt;button type="button" class="bui-accordion__button" id="ex-in-b1" aria-expanded="false" aria-controls="ex-in-p1"&gt;Inner item one&lt;/button&gt;
+            &lt;/h4&gt;
+            &lt;div class="bui-accordion__panel" id="ex-in-p1" role="region" aria-labelledby="ex-in-b1" hidden&gt;
+              &lt;div class="bui-accordion__body"&gt;Each accordion is its own instance: opening an inner item does not close the outer one.&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="bui-accordion__item"&gt;
+            &lt;h4 class="bui-accordion__header"&gt;
+              &lt;button type="button" class="bui-accordion__button" id="ex-in-b2" aria-expanded="false" aria-controls="ex-in-p2"&gt;Inner item two&lt;/button&gt;
+            &lt;/h4&gt;
+            &lt;div class="bui-accordion__panel" id="ex-in-p2" role="region" aria-labelledby="ex-in-b2" hidden&gt;
+              &lt;div class="bui-accordion__body"&gt;The inner items are the direct children of the inner container.&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-out-b2" aria-expanded="false" aria-controls="ex-out-p2"&gt;Outer item two&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-out-p2" role="region" aria-labelledby="ex-out-b2" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;A second outer item.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+</div>
+<h3>Controlled with JavaScript</h3>
+<p>Initialized with <code>BUI.accordion()</code> (no <code>data-bui-accordion</code> in the markup). The line under the buttons shows the last event.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-d-flex bui-flex-wrap bui-gap-2 bui-docs-demo-gap">
+<button type="button" class="bui-btn bui-btn--sm" id="ex-api-open-all">Open all</button>
+<button type="button" class="bui-btn bui-btn--sm" id="ex-api-close-all">Close all</button>
+<button type="button" class="bui-btn bui-btn--sm" id="ex-api-toggle-2">Toggle second</button>
+</div>
+<p class="bui-form-text" id="ex-api-log" aria-live="polite">No event yet.</p>
+<div class="bui-accordion" id="ex-api-accordion">
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-api-b1" aria-expanded="false" aria-controls="ex-api-p1">First</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-api-p1" role="region" aria-labelledby="ex-api-b1" hidden>
+      <div class="bui-accordion__body">Content of the first item.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-api-b2" aria-expanded="false" aria-controls="ex-api-p2">Second</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-api-p2" role="region" aria-labelledby="ex-api-b2" hidden>
+      <div class="bui-accordion__body">Content of the second item.</div>
+    </div>
+  </div>
+  <div class="bui-accordion__item">
+    <h3 class="bui-accordion__header">
+      <button type="button" class="bui-accordion__button" id="ex-api-b3" aria-expanded="false" aria-controls="ex-api-p3">Third</button>
+    </h3>
+    <div class="bui-accordion__panel" id="ex-api-p3" role="region" aria-labelledby="ex-api-b3" hidden>
+      <div class="bui-accordion__body">Content of the third item.</div>
+    </div>
+  </div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-d-flex bui-flex-wrap bui-gap-2 bui-docs-demo-gap"&gt;
+&lt;button type="button" class="bui-btn bui-btn--sm" id="ex-api-open-all"&gt;Open all&lt;/button&gt;
+&lt;button type="button" class="bui-btn bui-btn--sm" id="ex-api-close-all"&gt;Close all&lt;/button&gt;
+&lt;button type="button" class="bui-btn bui-btn--sm" id="ex-api-toggle-2"&gt;Toggle second&lt;/button&gt;
+&lt;/div&gt;
+&lt;p class="bui-form-text" id="ex-api-log" aria-live="polite"&gt;No event yet.&lt;/p&gt;
+&lt;div class="bui-accordion" id="ex-api-accordion"&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-api-b1" aria-expanded="false" aria-controls="ex-api-p1"&gt;First&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-api-p1" role="region" aria-labelledby="ex-api-b1" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;Content of the first item.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-api-b2" aria-expanded="false" aria-controls="ex-api-p2"&gt;Second&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-api-p2" role="region" aria-labelledby="ex-api-b2" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;Content of the second item.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-accordion__item"&gt;
+    &lt;h3 class="bui-accordion__header"&gt;
+      &lt;button type="button" class="bui-accordion__button" id="ex-api-b3" aria-expanded="false" aria-controls="ex-api-p3"&gt;Third&lt;/button&gt;
+    &lt;/h3&gt;
+    &lt;div class="bui-accordion__panel" id="ex-api-p3" role="region" aria-labelledby="ex-api-b3" hidden&gt;
+      &lt;div class="bui-accordion__body"&gt;Content of the third item.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre class="bui-docs-code" data-lang="javascript"><code>var accordion = BUI.accordion('#ex-api-accordion', { multiple: true });
+var log = document.getElementById('ex-api-log');
+['beforeopen', 'open', 'beforeclose', 'close'].forEach(function (name) {
+    document.getElementById('ex-api-accordion').addEventListener('bui:accordion:' + name, function (e) {
+        log.textContent = 'bui:accordion:' + name + ' (' + e.detail.source + ', item ' + (e.detail.index + 1) + ')';
+    });
+});
+document.getElementById('ex-api-open-all').addEventListener('click', function () { accordion.openAll(); });
+document.getElementById('ex-api-close-all').addEventListener('click', function () { accordion.closeAll(); });
+document.getElementById('ex-api-toggle-2').addEventListener('click', function () { accordion.toggle(1); });</code></pre>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<h3>Initialization</h3>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-accordion" data-bui-accordion data-bui-multiple="true"&gt; ... &lt;/div&gt;</code></pre>
+<pre class="bui-docs-code" data-lang="javascript"><code>var accordion = BUI.accordion('#faq', { multiple: true });</code></pre>
+<p>The script completes what is missing: ids, <code>aria-controls</code>, <code>role="region"</code>, <code>aria-labelledby</code> and <code>type="button"</code>, and it hides the panels whose button is not <code>aria-expanded="true"</code>. In single mode, if the markup opens several items only the first stays open (with a warning). Items added later are picked up by <code>refresh()</code> (and by any other method call).</p>
+<h3>Targets</h3>
+<p><code>open</code>, <code>close</code>, <code>toggle</code> and <code>isOpen</code> take a <em>target</em>: the index of the item (a number), an element inside the item (the item, its button or its panel), or the <code>id</code> of the panel (a string).</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Accordion methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>open(target)</code></td><td>boolean</td><td>-</td><td>Opens an item. Returns true when the item is open afterwards, false when refused (disabled item, a cancelled <code>beforeopen</code>, or the target was not found). In single mode the open item is closed first (<code>source: "sibling"</code>).</td></tr>
+<tr><td><code>close(target)</code></td><td>boolean</td><td>-</td><td>Closes an item. Same return rule.</td></tr>
+<tr><td><code>toggle(target)</code></td><td>boolean</td><td>-</td><td>Opens a closed item or closes an open one. Same return rule.</td></tr>
+<tr><td><code>openAll()</code></td><td>boolean</td><td>-</td><td>Opens every item. Needs <code>multiple</code> (otherwise a warning and false).</td></tr>
+<tr><td><code>closeAll()</code></td><td>boolean</td><td>-</td><td>Closes every item.</td></tr>
+<tr><td><code>isOpen(target)</code></td><td>boolean</td><td>-</td><td>Whether the item is open.</td></tr>
+<tr><td><code>getOpen()</code></td><td>Element[]</td><td>-</td><td>The open items, in document order.</td></tr>
+<tr><td><code>refresh()</code></td><td>instance</td><td>-</td><td>Re-reads the items (use it after adding or removing one).</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>-</td><td>Changes <code>multiple</code> or <code>keyboard</code>. An unknown name gives a warning.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>-</td><td>Removes the listeners and restores every attribute the script set (ids, ARIA, <code>hidden</code>) to its original value.</td></tr>
+</tbody></table>
+<h3>Events</h3>
+<p>Dispatched on the accordion element, they bubble. <code>detail</code> has <code>item</code>, <code>button</code>, <code>panel</code>, <code>index</code> and <code>source</code>: <code>user</code> (a click or the keyboard), <code>api</code>, <code>sibling</code> (closed because another item opened) or <code>all</code> (<code>openAll</code> and <code>closeAll</code>).</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Accordion events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:accordion:beforeopen</code></td><td>cancelable</td><td>-</td><td>Before an item opens. <code>preventDefault()</code> keeps it closed (and, in single mode, keeps the open item open).</td></tr>
+<tr><td><code>bui:accordion:open</code></td><td>event</td><td>-</td><td>After the item is expanded (the height animation may still be running).</td></tr>
+<tr><td><code>bui:accordion:beforeclose</code></td><td>cancelable</td><td>-</td><td>Before an item closes.</td></tr>
+<tr><td><code>bui:accordion:close</code></td><td>event</td><td>-</td><td>After the item is collapsed.</td></tr>
+</tbody></table>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>The accordion takes the width of its container and has no breakpoint rules: long titles wrap inside the button and the indicator stays at the inline end. On touch screens (<code>pointer: coarse</code>) every header is at least 44px high (<code>--bui-accordion-touch-height</code>). Nothing scrolls horizontally: long words in a panel wrap with the page rules, and wide content (a table, code) is the content's own responsibility.</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Accordion keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Tab / Shift+Tab</td><td>Moves between the header buttons (and the focusable content of open panels). Closed panels are hidden, so their content is skipped.</td></tr>
+<tr><td>Enter / Space</td><td>Opens or closes the focused item.</td></tr>
+<tr><td>Down / Up</td><td>Moves focus to the next or previous enabled header, wrapping around (when <code>keyboard</code> is true). The vertical arrows do not change in RTL.</td></tr>
+<tr><td>Home / End</td><td>Moves focus to the first or last enabled header.</td></tr>
+</tbody></table>
+<h3>ARIA</h3>
+<p>Each header is a real <code>button</code> inside a heading, with <code>aria-expanded</code> and <code>aria-controls</code> pointing at its panel. Each panel is <code>role="region"</code> named by its button (<code>aria-labelledby</code>), and collapsed panels have <code>hidden</code>. The indicator is decoration drawn by CSS and is not in the accessibility tree. The ARIA Authoring Practices advise against <code>role="region"</code> when there are many panels (about six or more), because each one becomes a landmark: in that case write another role yourself in the markup (for example <code>role="group"</code>); the script only adds a role when there is none. A disabled item is a native <code>disabled</code> button. When a panel closes while focus is inside it, focus moves to its header button.</p>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader</strong> (NVDA, VoiceOver or similar). Also not tested: Safari, Firefox and real touch devices. The animation is skipped when the user prefers reduced motion.</p>
+
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            var TITLES = [
+                ['Does Baset-UI need a build step?', 'No. Include the CSS and JavaScript files in the page.'],
+                ['Does it support right-to-left languages?', 'Yes. The layout uses logical properties.'],
+                ['Can I change the colors?', 'Yes. Colors are CSS variables that a theme redefines.'],
+                ['Is there a dark mode?', 'Yes. Set data-bui-mode="dark" or use BUI.theme.'],
+                ['Where is the source?', 'In the GitHub repository of the project.']
+            ];
+            BUI_DOCS_PLAYGROUND.define('accordion', {
+                title: 'Accordion playground',
+                controls: [
+                    { type: 'switch', name: 'multiple', label: 'Multiple open', default: false },
+                    { type: 'switch', name: 'flush', label: 'Flush', default: false },
+                    { type: 'range', name: 'count', label: 'Items', default: 3, min: 2, max: 5 },
+                    { type: 'switch', name: 'openFirst', label: 'First item open', default: true },
+                    { type: 'switch', name: 'openSecond', label: 'Second item open', default: false },
+                    { type: 'switch', name: 'disabledLast', label: 'Last item disabled', default: false },
+                    { type: 'switch', name: 'keyboard', label: 'Arrow key navigation', default: true },
+                    { type: 'select', name: 'level', label: 'Heading level', default: '3', options: [{ value: '2', label: 'h2' }, { value: '3', label: 'h3' }, { value: '4', label: 'h4' }, { value: '5', label: 'h5' }, { value: '6', label: 'h6' }] }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s, h) {
+                    var attrs = ['data-bui-accordion'];
+                    if (s.multiple) { attrs.push('data-bui-multiple="true"'); }
+                    if (!s.keyboard) { attrs.push('data-bui-keyboard="false"'); }
+                    var cls = 'bui-accordion' + (s.flush ? ' bui-accordion--flush' : '');
+                    var out = ['<div class="' + cls + '" ' + attrs.join(' ') + '>'];
+                    for (var i = 0; i < s.count; i++) {
+                        var n = i + 1;
+                        var open = (i === 0 && s.openFirst) || (i === 1 && s.openSecond && (s.multiple || !s.openFirst));
+                        var disabled = s.disabledLast && i === s.count - 1;
+                        out.push('  <div class="bui-accordion__item">');
+                        out.push('    <h' + s.level + ' class="bui-accordion__header">');
+                        out.push('      <button type="button" class="bui-accordion__button" id="pg-acc-b' + n + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="pg-acc-p' + n + '"' + (disabled ? ' disabled' : '') + '>' + h.escape(TITLES[i][0]) + '</button>');
+                        out.push('    </h' + s.level + '>');
+                        out.push('    <div class="bui-accordion__panel" id="pg-acc-p' + n + '" role="region" aria-labelledby="pg-acc-b' + n + '"' + (open ? '' : ' hidden') + '>');
+                        out.push('      <div class="bui-accordion__body">' + h.escape(TITLES[i][1]) + '</div>');
+                        out.push('    </div>');
+                        out.push('  </div>');
+                    }
+                    out.push('</div>');
+                    return out.join('\n');
+                }
+            });
+        })();
+    </script>
+    <script>
+var accordion = BUI.accordion('#ex-api-accordion', { multiple: true });
+var log = document.getElementById('ex-api-log');
+['beforeopen', 'open', 'beforeclose', 'close'].forEach(function (name) {
+    document.getElementById('ex-api-accordion').addEventListener('bui:accordion:' + name, function (e) {
+        log.textContent = 'bui:accordion:' + name + ' (' + e.detail.source + ', item ' + (e.detail.index + 1) + ')';
+    });
+});
+document.getElementById('ex-api-open-all').addEventListener('click', function () { accordion.openAll(); });
+document.getElementById('ex-api-close-all').addEventListener('click', function () { accordion.closeAll(); });
+document.getElementById('ex-api-toggle-2').addEventListener('click', function () { accordion.toggle(1); });
+    </script>
+</body>
+</html>

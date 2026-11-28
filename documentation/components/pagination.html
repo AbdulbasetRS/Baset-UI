@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagination - Baset-UI Documentation</title>
+    <meta name="description" content="Pagination: page links with previous and next arrows, an ellipsis for skipped pages, sizes, alignment and a compact mode on small screens, plus BUI.paginate, a pure function that returns the page model.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Pagination</h1>
+                    <p class="bui-docs-lead">Page links for a long list of results. <code>BUI.pagination</code> draws and updates them; <code>BUI.paginate</code> is the pure function behind it that returns the page model, so other components can reuse it.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>Pagination is part of the Core files: <code>assets/css/baset-ui.css</code> (the Pagination rules) and <code>assets/js/baset-ui.js</code> (<code>BUI.pagination</code> and <code>BUI.paginate</code>). No Extension is needed: the arrow icons are drawn by CSS.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;</code></pre>
+<p>The component's texts (the <code>nav</code> label, the arrow names, the page names and the compact "Page x of y") are the <code>pagination.*</code> keys of <code>assets/i18n/*.json</code> (en, ar and fr). Without an active language they are English; with <code>BUI.locale.use()</code> they follow the language and update when it changes. The CSS also styles hand-written markup (a server-rendered list of links) without the script: see the CSS only example.</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<p>Change an option and the preview and the code below it follow. Every control matches an option or a class documented in section 04.</p>
+<div data-docs-playground="pagination"></div>
+<p>A page number above the last page is clamped to the last page. The compact layout depends on the width of the browser window (a media query), not on the width of the preview, so narrowing the preview does not switch it; resize the window to see it.</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>The element is empty: the script renders the arrows, the numbers and the ellipsis into it. Ten items per page and a total of 95 give ten pages.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<nav class="bui-pagination" data-bui-pagination data-bui-total="95" data-bui-per-page="10"></nav>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;nav class="bui-pagination" data-bui-pagination data-bui-total="95" data-bui-per-page="10"&gt;&lt;/nav&gt;</code></pre>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3>Classes</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Pagination classes</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Applies to</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui-pagination</code></td><td>nav (or any container)</td><td>The row. Add <code>data-bui-pagination</code> to initialize it from HTML.</td></tr>
+<tr><td><code>bui-pagination--sm</code> / <code>bui-pagination--lg</code></td><td>Container</td><td>Sizes. Medium is the default.</td></tr>
+<tr><td><code>bui-pagination--start</code> / <code>--center</code> / <code>--end</code></td><td>Container</td><td>Alignment. Start is the default and, like end, follows the writing direction.</td></tr>
+<tr><td><code>bui-pagination--collapse</code></td><td>Container</td><td>Below 576px the numbers and gaps are hidden and a "Page x of y" text shows. The script adds it when <code>collapse</code> is true.</td></tr>
+<tr><td><code>bui-pagination__list</code></td><td>Child of the container</td><td>The <code>ul</code> that holds the items.</td></tr>
+<tr><td><code>bui-pagination__item</code></td><td>li</td><td>One entry. The script also adds <code>--prev</code>, <code>--next</code>, <code>--page</code> and <code>--ellipsis</code> to say which.</td></tr>
+<tr><td><code>bui-pagination__link</code></td><td>button or a</td><td>A clickable page or arrow. Add <code>bui-pagination__link--prev</code> or <code>--next</code> for the arrow icon (put an empty <code>span class="bui-pagination__icon" aria-hidden="true"</code> inside).</td></tr>
+<tr><td><code>bui-pagination__ellipsis</code></td><td>span</td><td>The ellipsis (the <code>li</code> that holds it is <code>aria-hidden="true"</code>).</td></tr>
+<tr><td><code>bui-pagination__status</code></td><td>li</td><td>The compact text. It is shown only in a collapsed pagination below 576px.</td></tr>
+</tbody></table>
+<p>State is an attribute: <code>aria-current="page"</code> marks the current page, and <code>disabled</code> (a button) or <code>aria-disabled="true"</code> (a link) marks a disabled one.</p>
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Pagination options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>total</code></td><td>number</td><td>0</td><td><code>data-bui-total</code></td><td>Number of items (not pages). At least 0.</td></tr>
+<tr><td><code>perPage</code></td><td>number</td><td>10</td><td><code>data-bui-per-page</code></td><td>Items per page. At least 1.</td></tr>
+<tr><td><code>page</code></td><td>number</td><td>1</td><td><code>data-bui-page</code></td><td>The current page, from 1. Above the last page it is clamped to the last page.</td></tr>
+<tr><td><code>siblings</code></td><td>number</td><td>1</td><td><code>data-bui-siblings</code></td><td>Pages shown on each side of the current one. At least 0.</td></tr>
+<tr><td><code>collapse</code></td><td>boolean</td><td>true</td><td><code>data-bui-collapse</code></td><td>Show "Page x of y" instead of the numbers below 576px.</td></tr>
+<tr><td><code>onChange</code></td><td>function</td><td>null</td><td>-</td><td>Called as <code>onChange(page, detail)</code> after the page changed (JavaScript only).</td></tr>
+</tbody></table>
+<p>Numbers are floored. A value that is not a finite number in range is replaced by its default (or, in <code>update()</code>, kept as it was) with a warning in the Console.</p>
+<h3>Tokens</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Pagination tokens</caption>
+<thead><tr><th scope="col">Token</th><th scope="col">Controls</th></tr></thead>
+<tbody>
+<tr><td><code>--bui-pagination-bg</code>, <code>--bui-pagination-color</code>, <code>--bui-pagination-border-color</code>, <code>--bui-pagination-radius</code></td><td>A page link at rest.</td></tr>
+<tr><td><code>--bui-pagination-hover-bg</code>, <code>--bui-pagination-pressed-bg</code></td><td>Hover and pressed backgrounds.</td></tr>
+<tr><td><code>--bui-pagination-active-bg</code>, <code>--bui-pagination-active-color</code>, <code>--bui-pagination-active-border-color</code></td><td>The current page.</td></tr>
+<tr><td><code>--bui-pagination-disabled-bg</code>, <code>--bui-pagination-disabled-color</code>, <code>--bui-pagination-ellipsis-color</code></td><td>Disabled links and the ellipsis.</td></tr>
+<tr><td><code>--bui-pagination-gap</code></td><td>Space between the links.</td></tr>
+<tr><td><code>--bui-pagination-height-sm|md|lg</code>, <code>--bui-pagination-font-size-sm|md|lg</code>, <code>--bui-pagination-padding-x-sm|md|lg</code></td><td>Per-size height (also the minimum width), font size and padding.</td></tr>
+<tr><td><code>--bui-pagination-touch-height</code></td><td>Minimum link size on touch screens (<code>pointer: coarse</code>).</td></tr>
+</tbody></table>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<h3>CSS only</h3>
+<p>Hand-written markup with links, for pages rendered by a server (each link loads a page). The styles work without JavaScript. Here the links are inert so the page does not reload.</p>
+<div class="bui-docs-example" id="ex-pagination-static">
+<div class="bui-docs-example__preview">
+<nav class="bui-pagination bui-pagination--center" aria-label="Search results">
+  <ul class="bui-pagination__list">
+    <li class="bui-pagination__item">
+      <a class="bui-pagination__link bui-pagination__link--prev" href="?page=1" aria-label="Previous page"><span class="bui-pagination__icon" aria-hidden="true"></span></a>
+    </li>
+    <li class="bui-pagination__item"><a class="bui-pagination__link" href="?page=1">1</a></li>
+    <li class="bui-pagination__item"><a class="bui-pagination__link" href="?page=2" aria-current="page">2</a></li>
+    <li class="bui-pagination__item"><a class="bui-pagination__link" href="?page=3">3</a></li>
+    <li class="bui-pagination__item" aria-hidden="true"><span class="bui-pagination__ellipsis">&hellip;</span></li>
+    <li class="bui-pagination__item"><a class="bui-pagination__link" href="?page=8">8</a></li>
+    <li class="bui-pagination__item">
+      <a class="bui-pagination__link bui-pagination__link--next" href="?page=3" aria-label="Next page"><span class="bui-pagination__icon" aria-hidden="true"></span></a>
+    </li>
+  </ul>
+</nav>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;nav class="bui-pagination bui-pagination--center" aria-label="Search results"&gt;
+  &lt;ul class="bui-pagination__list"&gt;
+    &lt;li class="bui-pagination__item"&gt;
+      &lt;a class="bui-pagination__link bui-pagination__link--prev" href="?page=1" aria-label="Previous page"&gt;&lt;span class="bui-pagination__icon" aria-hidden="true"&gt;&lt;/span&gt;&lt;/a&gt;
+    &lt;/li&gt;
+    &lt;li class="bui-pagination__item"&gt;&lt;a class="bui-pagination__link" href="?page=1"&gt;1&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="bui-pagination__item"&gt;&lt;a class="bui-pagination__link" href="?page=2" aria-current="page"&gt;2&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="bui-pagination__item"&gt;&lt;a class="bui-pagination__link" href="?page=3"&gt;3&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="bui-pagination__item" aria-hidden="true"&gt;&lt;span class="bui-pagination__ellipsis"&gt;&amp;hellip;&lt;/span&gt;&lt;/li&gt;
+    &lt;li class="bui-pagination__item"&gt;&lt;a class="bui-pagination__link" href="?page=8"&gt;8&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="bui-pagination__item"&gt;
+      &lt;a class="bui-pagination__link bui-pagination__link--next" href="?page=3" aria-label="Next page"&gt;&lt;span class="bui-pagination__icon" aria-hidden="true"&gt;&lt;/span&gt;&lt;/a&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+</div>
+<h3>Sizes</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<nav class="bui-pagination bui-pagination--sm" data-bui-pagination data-bui-total="95" data-bui-page="3" data-bui-collapse="false"></nav>
+<nav class="bui-pagination" data-bui-pagination data-bui-total="95" data-bui-page="3" data-bui-collapse="false"></nav>
+<nav class="bui-pagination bui-pagination--lg" data-bui-pagination data-bui-total="95" data-bui-page="3" data-bui-collapse="false"></nav>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;nav class="bui-pagination bui-pagination--sm" data-bui-pagination data-bui-total="95" data-bui-page="3" data-bui-collapse="false"&gt;&lt;/nav&gt;
+&lt;nav class="bui-pagination" data-bui-pagination data-bui-total="95" data-bui-page="3" data-bui-collapse="false"&gt;&lt;/nav&gt;
+&lt;nav class="bui-pagination bui-pagination--lg" data-bui-pagination data-bui-total="95" data-bui-page="3" data-bui-collapse="false"&gt;&lt;/nav&gt;</code></pre>
+</div>
+<h3>Alignment</h3>
+<p><code>start</code> and <code>end</code> follow the writing direction: switch the page to RTL with the Navbar button and they swap.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<nav class="bui-pagination bui-pagination--start" data-bui-pagination data-bui-total="60" data-bui-page="2" data-bui-collapse="false"></nav>
+<nav class="bui-pagination bui-pagination--center" data-bui-pagination data-bui-total="60" data-bui-page="2" data-bui-collapse="false"></nav>
+<nav class="bui-pagination bui-pagination--end" data-bui-pagination data-bui-total="60" data-bui-page="2" data-bui-collapse="false"></nav>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;nav class="bui-pagination bui-pagination--start" data-bui-pagination data-bui-total="60" data-bui-page="2" data-bui-collapse="false"&gt;&lt;/nav&gt;
+&lt;nav class="bui-pagination bui-pagination--center" data-bui-pagination data-bui-total="60" data-bui-page="2" data-bui-collapse="false"&gt;&lt;/nav&gt;
+&lt;nav class="bui-pagination bui-pagination--end" data-bui-pagination data-bui-total="60" data-bui-page="2" data-bui-collapse="false"&gt;&lt;/nav&gt;</code></pre>
+</div>
+<h3>With a list of results</h3>
+<p>The common use: the page model drives what the list shows. The 95 items are generated by the script below (a fixture, not real data).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<p class="bui-form-text" id="ex-results-status" aria-live="polite"></p>
+<ul class="bui-list-group bui-mb-3" id="ex-results-list"></ul>
+<nav class="bui-pagination" id="ex-results-pagination"></nav>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;p class="bui-form-text" id="ex-results-status" aria-live="polite"&gt;&lt;/p&gt;
+&lt;ul class="bui-list-group bui-mb-3" id="ex-results-list"&gt;&lt;/ul&gt;
+&lt;nav class="bui-pagination" id="ex-results-pagination"&gt;&lt;/nav&gt;</code></pre>
+<pre class="bui-docs-code" data-lang="javascript"><code>/* Fixture: 95 generated sample items, not real data. */
+var sampleItems = [];
+for (var i = 1; i &lt;= 95; i++) { sampleItems.push('Sample item ' + i); }
+var resultsList = document.getElementById('ex-results-list');
+var resultsStatus = document.getElementById('ex-results-status');
+
+function showPage(page) {
+    var model = BUI.paginate({ total: sampleItems.length, perPage: 5, page: page });
+    resultsList.textContent = '';
+    sampleItems.slice(model.from - 1, model.to).forEach(function (text) {
+        var li = document.createElement('li');
+        li.className = 'bui-list-group__item';
+        li.textContent = text;
+        resultsList.appendChild(li);
+    });
+    resultsStatus.textContent = 'Showing ' + model.from + ' to ' + model.to + ' of ' + model.total;
+}
+
+showPage(1);
+BUI.pagination('#ex-results-pagination', { total: sampleItems.length, perPage: 5, onChange: showPage });</code></pre>
+</div>
+<h3>The page model</h3>
+<p>The output below is computed live by the script under it, with <code>BUI.paginate</code>. <code>[n]</code> is the current page and <code>...</code> an ellipsis.</p>
+<pre class="bui-docs-code" data-lang="text"><code id="paginate-demo"></code></pre>
+<pre class="bui-docs-code" data-lang="javascript"><code>var cases = [
+    { total: 95, perPage: 10, page: 1 },
+    { total: 95, perPage: 10, page: 5 },
+    { total: 95, perPage: 10, page: 10 },
+    { total: 500, perPage: 10, page: 25, siblings: 2 },
+    { total: 20, perPage: 10, page: 2 }
+];
+var lines = cases.map(function (options) {
+    var model = BUI.paginate(options);
+    var shown = model.items.map(function (item) {
+        if (item.type === 'ellipsis') { return '...'; }
+        return item.current ? '[' + item.page + ']' : String(item.page);
+    });
+    return JSON.stringify(options) + '\n  ' + shown.join(' ') + '   (pages: ' + model.totalPages + ', items ' + model.from + '-' + model.to + ')';
+});
+document.getElementById('paginate-demo').textContent = lines.join('\n');</code></pre>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<h3>BUI.paginate(options)</h3>
+<p>A pure function: no DOM, no state, nothing is stored. It always shows the first and the last page, the current page with <code>siblings</code> pages on each side, and an ellipsis for the pages in between. When there are more than <code>siblings * 2 + 5</code> pages the list keeps exactly that many entries, so the control does not change width while paging; an ellipsis always stands for at least two pages. There is always at least one page, even when <code>total</code> is 0.</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>var model = BUI.paginate({ total: 95, perPage: 10, page: 5, siblings: 1 });
+// model.items -&gt; 1 ... 4 [5] 6 ... 10</code></pre>
+<p>Options are <code>total</code>, <code>perPage</code>, <code>page</code> and <code>siblings</code>, with the rules of section 04. It returns:</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">BUI.paginate result</caption>
+<thead><tr><th scope="col">Property</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>total</code>, <code>perPage</code>, <code>page</code></td><td>number</td><td>The sanitized inputs (page is clamped to the last page).</td></tr>
+<tr><td><code>totalPages</code></td><td>number</td><td>At least 1.</td></tr>
+<tr><td><code>from</code>, <code>to</code></td><td>number</td><td>The 1-based number of the first and the last item on the page (<code>0</code> and <code>0</code> when <code>total</code> is 0).</td></tr>
+<tr><td><code>hasPrev</code>, <code>hasNext</code></td><td>boolean</td><td>Whether there is a page before or after.</td></tr>
+<tr><td><code>prev</code>, <code>next</code></td><td>number | null</td><td>The previous and the next page number, or <code>null</code>.</td></tr>
+<tr><td><code>items</code></td><td>array</td><td>Entries in order: <code>{ type: "page", page, current }</code> or <code>{ type: "ellipsis", side: "start" | "end" }</code>.</td></tr>
+</tbody></table>
+<h3>BUI.pagination(element, options)</h3>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;nav class="bui-pagination" data-bui-pagination data-bui-total="95" data-bui-per-page="10"&gt;&lt;/nav&gt;</code></pre>
+<pre class="bui-docs-code" data-lang="javascript"><code>var pagination = BUI.pagination('#pages', {
+    total: 95,
+    perPage: 10,
+    page: 1,
+    siblings: 1,
+    onChange: function (page, detail) { /* load page */ }
+});</code></pre>
+<p>It renders into the element and replaces what was inside it (restored by <code>destroy()</code>). A <code>nav</code> gets <code>aria-label</code> from <code>pagination.label</code> unless it already has <code>aria-label</code> or <code>aria-labelledby</code>; another element gets <code>role="navigation"</code> when it has no role. The class <code>bui-pagination</code> is added when missing.</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Pagination methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>getPage()</code></td><td>number</td><td>-</td><td>The current page.</td></tr>
+<tr><td><code>setPage(page)</code></td><td>instance</td><td>-</td><td>Goes to a page (clamped to the range). Fires <code>change</code> with <code>source: "api"</code> only if the page changed.</td></tr>
+<tr><td><code>getModel()</code></td><td>object</td><td>-</td><td>The current <code>BUI.paginate</code> result.</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>-</td><td>Changes any option (<code>total</code>, <code>perPage</code>, <code>page</code>, <code>siblings</code>, <code>collapse</code>, <code>onChange</code>) and redraws. If the page changed (for example because the total shrank), <code>change</code> fires with <code>source: "api"</code>. An unknown name gives a warning.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>-</td><td>Removes the listeners and restores the original content, classes, <code>aria-label</code> and <code>role</code> of the element.</td></tr>
+</tbody></table>
+<h3>Events</h3>
+<p>Dispatched on the element, they bubble. It is not cancelable: change the page afterwards with <code>setPage()</code> if you need to veto.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Pagination events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:pagination:change</code></td><td>event</td><td>-</td><td>After the page changed. <code>detail</code>: <code>page</code>, <code>previousPage</code>, <code>perPage</code>, <code>total</code>, <code>totalPages</code>, <code>from</code>, <code>to</code> and <code>source</code> (<code>"user"</code> for a click, <code>"api"</code> for <code>setPage</code> and <code>update</code>). Not fired when the page stays the same.</td></tr>
+</tbody></table>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>With <code>collapse</code> (the default for the script), below 576px the numbers and the ellipsis are hidden and a "Page x of y" text sits between the two arrows, so the control never needs more than one short row. From 576px the numbers show and the text is hidden. Without it (<code>data-bui-collapse="false"</code> or no <code>bui-pagination--collapse</code> class) the links wrap onto more rows when they do not fit. On touch screens (<code>pointer: coarse</code>) every link is at least 44px square. A pagination with <code>siblings</code> set high needs room: keep the default on small screens. The breakpoint is fixed at 576px (<code>SM</code>).</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Pagination keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Tab / Shift+Tab</td><td>Moves between the arrows and the page links; a disabled arrow is skipped.</td></tr>
+<tr><td>Enter / Space</td><td>Goes to the focused page (links also work with Enter).</td></tr>
+</tbody></table>
+<p>After a page change the script keeps focus where the user was: on the same arrow, or on the same page number (its position in the list may move). If that control is now disabled (the first or last page was reached), focus goes to the current page link, so it is never lost to the document body.</p>
+<h3>ARIA</h3>
+<p>The element is a <code>nav</code> landmark with an accessible name (<code>pagination.label</code>), the list is a real <code>ul</code>, and the current page has <code>aria-current="page"</code>. Page links have the name "Page 3" (<code>pagination.page</code>) and the arrows "Previous page" and "Next page", their icons are decoration. The ellipsis items are <code>aria-hidden</code>. Previous and next are disabled (<code>disabled</code>) on the first and last page. The collapsed text is real text, shown instead of the numbers. A visually hidden <code>role="status"</code> region announces "Page 3 of 10" after a page change made by the user (clicks and keys; not for changes made through the API).</p>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader</strong> (NVDA, VoiceOver or similar). Also not tested: Safari, Firefox and real touch devices. The component does not move focus to the content that changed: when the new page replaces a list or a table, that is the page's responsibility (for example, make the list's heading focusable and move focus there).</p>
+
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+
+    <script>
+var cases = [
+    { total: 95, perPage: 10, page: 1 },
+    { total: 95, perPage: 10, page: 5 },
+    { total: 95, perPage: 10, page: 10 },
+    { total: 500, perPage: 10, page: 25, siblings: 2 },
+    { total: 20, perPage: 10, page: 2 }
+];
+var lines = cases.map(function (options) {
+    var model = BUI.paginate(options);
+    var shown = model.items.map(function (item) {
+        if (item.type === 'ellipsis') { return '...'; }
+        return item.current ? '[' + item.page + ']' : String(item.page);
+    });
+    return JSON.stringify(options) + '\n  ' + shown.join(' ') + '   (pages: ' + model.totalPages + ', items ' + model.from + '-' + model.to + ')';
+});
+document.getElementById('paginate-demo').textContent = lines.join('\n');
+    </script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            BUI_DOCS_PLAYGROUND.define('pagination', {
+                title: 'Pagination playground',
+                controls: [
+                    { type: 'number', name: 'total', label: 'Total items', default: 95, min: 0, max: 500 },
+                    { type: 'select', name: 'perPage', label: 'Items per page', default: '10', options: [{ value: '5', label: '5' }, { value: '10', label: '10' }, { value: '20', label: '20' }, { value: '50', label: '50' }] },
+                    { type: 'number', name: 'page', label: 'Page', default: 1, min: 1, max: 100 },
+                    { type: 'range', name: 'siblings', label: 'Siblings', default: 1, min: 0, max: 3 },
+                    { type: 'radio-group', name: 'size', label: 'Size', default: 'md', options: [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }] },
+                    { type: 'radio-group', name: 'align', label: 'Alignment', default: 'start', options: [{ value: 'start', label: 'Start' }, { value: 'center', label: 'Center' }, { value: 'end', label: 'End' }] },
+                    { type: 'switch', name: 'collapse', label: 'Collapse below 576px', default: true }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s) {
+                    var cls = 'bui-pagination';
+                    if (s.size !== 'md') { cls += ' bui-pagination--' + s.size; }
+                    if (s.align !== 'start') { cls += ' bui-pagination--' + s.align; }
+                    var attrs = ['data-bui-pagination', 'data-bui-total="' + s.total + '"'];
+                    if (s.perPage !== '10') { attrs.push('data-bui-per-page="' + s.perPage + '"'); }
+                    if (s.page !== 1) { attrs.push('data-bui-page="' + s.page + '"'); }
+                    if (s.siblings !== 1) { attrs.push('data-bui-siblings="' + s.siblings + '"'); }
+                    if (!s.collapse) { attrs.push('data-bui-collapse="false"'); }
+                    return '<nav class="' + cls + '" ' + attrs.join(' ') + '></nav>';
+                }
+            });
+            /* Docs only: the CSS only example has real links, so a click must not leave the page. */
+            var staticExample = document.getElementById('ex-pagination-static');
+            if (staticExample) {
+                staticExample.addEventListener('click', function (e) { if (e.target.closest('a[href]')) { e.preventDefault(); } });
+            }
+        })();
+    </script>
+    <script>
+/* Fixture: 95 generated sample items, not real data. */
+var sampleItems = [];
+for (var i = 1; i <= 95; i++) { sampleItems.push('Sample item ' + i); }
+var resultsList = document.getElementById('ex-results-list');
+var resultsStatus = document.getElementById('ex-results-status');
+
+function showPage(page) {
+    var model = BUI.paginate({ total: sampleItems.length, perPage: 5, page: page });
+    resultsList.textContent = '';
+    sampleItems.slice(model.from - 1, model.to).forEach(function (text) {
+        var li = document.createElement('li');
+        li.className = 'bui-list-group__item';
+        li.textContent = text;
+        resultsList.appendChild(li);
+    });
+    resultsStatus.textContent = 'Showing ' + model.from + ' to ' + model.to + ' of ' + model.total;
+}
+
+showPage(1);
+BUI.pagination('#ex-results-pagination', { total: sampleItems.length, perPage: 5, onChange: showPage });
+    </script>
+</body>
+</html>

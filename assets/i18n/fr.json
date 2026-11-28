@@ -38,6 +38,13 @@
     "overlay": {
         "loadError": "Le contenu n’a pas pu être chargé."
     },
+    "pagination": {
+        "label": "Pagination",
+        "previous": "Page précédente",
+        "next": "Page suivante",
+        "page": "Page {page}",
+        "status": "Page {page} sur {total}"
+    },
     "select": {
         "clear": "Effacer la sélection",
         "remove": "Retirer {label}",

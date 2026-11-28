@@ -37,6 +37,13 @@
     "overlay": {
         "loadError": "The content could not be loaded."
     },
+    "pagination": {
+        "label": "Pagination",
+        "previous": "Previous page",
+        "next": "Next page",
+        "page": "Page {page}",
+        "status": "Page {page} of {total}"
+    },
     "select": {
         "clear": "Clear selection",
         "remove": "Remove {label}",

@@ -33,3 +33,5 @@
 > Task 16: صفحة الاختبار اليدوي `tests/manual/popover-menu.html` (Fixture معلن). الاختبارات الآلية (Playwright/Chromium) نُفذت خارج المستودع ولم تُشحن لأنها تحتاج Dependency، وملخصها في CHANGELOG. محاكاة اللمس: سياق بـ `has_touch` و`is_mobile` (يفعّل `pointer: coarse`)؛ `Emulation.setEmulatedMedia` لـ `pointer` لم يفعّل الاستعلام في Chromium المستعمل.
 
 > Task 17: صفحة الاختبار اليدوي `tests/manual/select.html` (Fixtures معلنة؛ تحتاج http أو https لقراءة ملف الدول، وتبديل اللغة). الاختبارات الآلية (Playwright/Chromium) نُفذت خارج المستودع ولم تُشحن لأنها تحتاج Dependency، وملخصها في CHANGELOG. لاختبار Remote بشبكة بطيئة وخطأ وفراغ استعمل مفاتيح الصفحة.
+
+> Task 18: صفحة الاختبار اليدوي `tests/manual/accordion-pagination.html` (Fixtures معلنة؛ تعمل من `file://`، ومبدل اللغة فيها يستخدم معجمين مسجلين داخل الصفحة فلا يحتاج http). الاختبارات الآلية (Playwright/Chromium) نُفذت خارج المستودع ولم تُشحن لأنها تحتاج Dependency، وملخصها في CHANGELOG. محاكاة اللمس: سياق بـ `has_touch` و`is_mobile`؛ Forced Colors: `forced_colors='active'` (محاكاة Chromium لا Windows الفعلي).
