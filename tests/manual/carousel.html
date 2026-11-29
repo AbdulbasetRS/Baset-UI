@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--
+    Manual test page for Carousel (Task 19).
+    Test fixture only: slide and fade, loop, autoplay, several slides in view by breakpoint, one slide only, a carousel inside a carousel, slides with
+    form fields and links, API buttons with an event log, slides added and removed at run time (refresh), and a carousel with many slides.
+    DECLARED FIXTURES (not real data): all titles and texts are sample text; the slides are Cards. There are no images and no network requests.
+    The language switch loads assets/i18n/{ar,fr}.json, so it needs the page served over http or https. The selects switch the theme, the mode and
+    the direction of the whole page. Hover, focus, drag and swipe are checked with the pointer, touch or the keyboard.
+-->
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Carousel manual test - Baset-UI</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-carousel.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <style>
+        body { padding: var(--bui-space-3); }
+        .t-bar { display: flex; flex-wrap: wrap; gap: var(--bui-space-2); margin-block-end: var(--bui-space-3); }
+        .t-block { margin-block-end: var(--bui-space-4); max-inline-size: 48rem; }
+        h2 { font-size: var(--bui-font-size-lg); }
+        pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+    <h1>Carousel</h1>
+    <div class="t-bar">
+        <label>Theme <select id="t-theme"><option value="default">default</option><option value="ocean">ocean</option></select></label>
+        <label>Mode <select id="t-mode"><option value="light">light</option><option value="dark">dark</option></select></label>
+        <label>Direction <select id="t-dir"><option value="ltr">ltr</option><option value="rtl">rtl</option></select></label>
+        <label>Language <select id="t-lang"><option value="">none (English fallback)</option><option value="ar">ar</option><option value="fr">fr</option></select></label>
+    </div>
+
+    <section class="t-block"><h2>Slide (default, no loop)</h2><div class="bui-carousel" id="t-basic" data-bui-carousel aria-label="Basic"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--warning"><div class="bui-card__body"><h3 class="bui-card__title">Slide 4</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>Slide with loop</h2><div class="bui-carousel" id="t-loop" data-bui-carousel data-bui-loop="true" aria-label="Loop"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--warning"><div class="bui-card__body"><h3 class="bui-card__title">Slide 4</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>Fade</h2><div class="bui-carousel" id="t-fade" data-bui-carousel data-bui-transition="fade" aria-label="Fade"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>Autoplay (1.5 s, slide)</h2><div class="bui-carousel" id="t-auto" data-bui-carousel data-bui-autoplay="true" data-bui-interval="1500" aria-label="Autoplay"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--warning"><div class="bui-card__body"><h3 class="bui-card__title">Slide 4</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>Autoplay with loop and fade (1.5 s)</h2><div class="bui-carousel" id="t-auto-fade" data-bui-carousel data-bui-autoplay="true" data-bui-interval="1500" data-bui-loop="true" data-bui-transition="fade" aria-label="Autoplay fade"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>Several slides in view (1, 2 from 768px, 3 from 992px)</h2><div class="bui-carousel" id="t-multi" data-bui-carousel data-bui-per-view="1" data-bui-per-view-md="2" data-bui-per-view-lg="3" aria-label="Several"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--warning"><div class="bui-card__body"><h3 class="bui-card__title">Slide 4</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--danger"><div class="bui-card__body"><h3 class="bui-card__title">Slide 5</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--secondary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 6</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 7</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>One slide only (no controls)</h2><div class="bui-carousel" id="t-one" data-bui-carousel aria-label="One"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>Many slides (12)</h2><div class="bui-carousel" id="t-many" data-bui-carousel aria-label="Many"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--warning"><div class="bui-card__body"><h3 class="bui-card__title">Slide 4</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--danger"><div class="bui-card__body"><h3 class="bui-card__title">Slide 5</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--secondary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 6</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 7</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 8</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 9</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--warning"><div class="bui-card__body"><h3 class="bui-card__title">Slide 10</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--danger"><div class="bui-card__body"><h3 class="bui-card__title">Slide 11</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--secondary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 12</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>Slides with fields, buttons and links</h2><div class="bui-carousel" id="t-inter" data-bui-carousel aria-label="Interactive"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card"><div class="bui-card__body"><h3 class="bui-card__title">Form 1</h3><label>Field 1 <input class="bui-input" id="t-inter-in1" value="abc"></label> <button type="button" class="bui-btn bui-btn--sm" id="t-inter-b1">Button 1</button> <a href="#t-inter-hash1" id="t-inter-a1">Link 1</a></div></div></div><div class="bui-carousel__slide"><div class="bui-card"><div class="bui-card__body"><h3 class="bui-card__title">Form 2</h3><label>Field 2 <input class="bui-input" id="t-inter-in2" value="abc"></label> <button type="button" class="bui-btn bui-btn--sm" id="t-inter-b2">Button 2</button> <a href="#t-inter-hash2" id="t-inter-a2">Link 2</a></div></div></div><div class="bui-carousel__slide"><div class="bui-card"><div class="bui-card__body"><h3 class="bui-card__title">Form 3</h3><label>Field 3 <input class="bui-input" id="t-inter-in3" value="abc"></label> <button type="button" class="bui-btn bui-btn--sm" id="t-inter-b3">Button 3</button> <a href="#t-inter-hash3" id="t-inter-a3">Link 3</a></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>Carousel inside a carousel</h2><div class="bui-carousel" id="t-outer" data-bui-carousel aria-label="Outer"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card"><div class="bui-card__body"><h3 class="bui-card__title">Outer 1</h3><div class="bui-carousel" id="t-inner" data-bui-carousel aria-label="Inner carousel"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></div></div></div><div class="bui-carousel__slide"><div class="bui-card"><div class="bui-card__body"><h3 class="bui-card__title">Outer 2</h3><p>No inner carousel.</p></div></div></div></div></div></div></section>
+    <section class="t-block"><h2>No controls, no indicators, no keyboard, no swipe</h2><div class="bui-carousel" id="t-bare" data-bui-carousel data-bui-controls="false" data-bui-indicators="false" data-bui-keyboard="false" data-bui-swipe="false" aria-label="Bare"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div></section>
+    <section class="t-block">
+        <h2>API and events</h2>
+        <div class="bui-carousel" id="t-api" data-bui-carousel data-bui-loop="true" aria-label="API"><div class="bui-carousel__viewport"><div class="bui-carousel__track"><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--primary"><div class="bui-card__body"><h3 class="bui-card__title">Slide 1</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--success"><div class="bui-card__body"><h3 class="bui-card__title">Slide 2</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide 3</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--warning"><div class="bui-card__body"><h3 class="bui-card__title">Slide 4</h3><p class="bui-card__text">Sample text.</p></div></div></div><div class="bui-carousel__slide"><div class="bui-card bui-card--solid bui-card--danger"><div class="bui-card__body"><h3 class="bui-card__title">Slide 5</h3><p class="bui-card__text">Sample text.</p></div></div></div></div></div></div>
+        <p class="bui-d-flex bui-flex-wrap bui-gap-2 bui-mt-3">
+            <button type="button" class="bui-btn bui-btn--sm" id="a-next">next()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-prev">prev()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-go2">goTo(2)</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-go99">goTo(99)</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-play">play()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-pause">pause()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-fade">update fade</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-slide">update slide</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-add">add slide + refresh()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-remove">remove last + refresh()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-destroy">destroy()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-init">BUI.carousel()</button>
+        </p>
+        <pre id="t-log" aria-live="off">Event log</pre>
+    </section>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-carousel.js"></script>
+    <script>
+        (function () {
+            var log = document.getElementById('t-log');
+            function line(text) { log.textContent += '\n' + text; }
+            ['slide', 'play', 'pause'].forEach(function (name) {
+                document.addEventListener('bui:carousel:' + name, function (e) {
+                    var d = e.detail;
+                    line(name + ' ' + e.target.id + (d.index !== undefined ? ' ' + d.previousIndex + '->' + d.index + ' of ' + d.count + ' view ' + d.perView : '') + ' (' + d.source + ')');
+                });
+            });
+            function api() { return BUI.getInstance(document.getElementById('t-api'), 'carousel'); }
+            function on(id, fn) { document.getElementById(id).addEventListener('click', fn); }
+            on('a-next', function () { line('next() -> ' + api().next()); });
+            on('a-prev', function () { line('prev() -> ' + api().prev()); });
+            on('a-go2', function () { line('goTo(2) -> ' + api().goTo(2)); });
+            on('a-go99', function () { line('goTo(99) -> ' + api().goTo(99)); });
+            on('a-play', function () { api().play(); });
+            on('a-pause', function () { api().pause(); });
+            on('a-fade', function () { api().update({ transition: 'fade' }); });
+            on('a-slide', function () { api().update({ transition: 'slide' }); });
+            on('a-add', function () {
+                var track = document.querySelector('#t-api .bui-carousel__track');
+                var n = track.children.length + 1;
+                var d = document.createElement('div');
+                d.className = 'bui-carousel__slide';
+                d.innerHTML = '<div class="bui-card bui-card--solid bui-card--info"><div class="bui-card__body"><h3 class="bui-card__title">Slide ' + n + '</h3><p class="bui-card__text">Added by the page.</p></div></div>';
+                track.appendChild(d);
+                api().refresh();
+                line('added -> count ' + api().getCount());
+            });
+            on('a-remove', function () {
+                var track = document.querySelector('#t-api .bui-carousel__track');
+                if (track.lastElementChild) track.removeChild(track.lastElementChild);
+                api().refresh();
+                line('removed -> count ' + api().getCount() + ', index ' + api().getIndex());
+            });
+            on('a-destroy', function () { var i = api(); if (i) i.destroy(); line('destroyed'); });
+            on('a-init', function () { BUI.carousel('#t-api', { loop: true }); line('BUI.carousel(#t-api)'); });
+
+            document.getElementById('t-theme').addEventListener('change', function (e) { BUI.theme.set(e.target.value); });
+            document.getElementById('t-mode').addEventListener('change', function (e) { BUI.theme.setMode(e.target.value); });
+            document.getElementById('t-dir').addEventListener('change', function (e) { document.documentElement.setAttribute('dir', e.target.value); });
+            document.getElementById('t-lang').addEventListener('change', function (e) {
+                if (!e.target.value) return;
+                BUI.locale.use(e.target.value, { url: '../../assets/i18n/' + e.target.value + '.json' }).then(function () { line('language ' + BUI.locale.get()); });
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -35,6 +35,19 @@
         "statusBusy": "مشغول",
         "statusAway": "بعيد"
     },
+    "carousel": {
+        "label": "عرض الشرائح",
+        "roleCarousel": "عرض شرائح",
+        "roleSlide": "شريحة",
+        "slideLabel": "{current} من {total}",
+        "status": "الشريحة {current} من {total}",
+        "previous": "الشريحة السابقة",
+        "next": "الشريحة التالية",
+        "goTo": "الانتقال إلى الشريحة {slide}",
+        "indicators": "اختيار شريحة",
+        "play": "بدء العرض التلقائي للشرائح",
+        "pause": "إيقاف العرض التلقائي للشرائح"
+    },
     "form": {
         "showPassword": "إظهار كلمة المرور"
     },

@@ -31,6 +31,19 @@
         "statusBusy": "Busy",
         "statusAway": "Away"
     },
+    "carousel": {
+        "label": "Carousel",
+        "roleCarousel": "carousel",
+        "roleSlide": "slide",
+        "slideLabel": "{current} of {total}",
+        "status": "Slide {current} of {total}",
+        "previous": "Previous slide",
+        "next": "Next slide",
+        "goTo": "Go to slide {slide}",
+        "indicators": "Choose a slide",
+        "play": "Start automatic slide show",
+        "pause": "Stop automatic slide show"
+    },
     "form": {
         "showPassword": "Show password"
     },

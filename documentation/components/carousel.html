@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Carousel - Baset-UI Documentation</title>
+    <meta name="description" content="Carousel: a row of slides with previous and next buttons, indicators, optional autoplay with a stop button, swipe and keyboard, in slide or fade mode, with several slides in view by breakpoint.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-carousel.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Carousel</h1>
+                    <p class="bui-docs-lead">A row of slides with previous and next buttons, indicators, optional autoplay with a stop button, swipe and keyboard. It moves with slide or fade, and can show several slides at once on wider screens.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>Carousel is an Extension, so load its two files after the Core files. The Extension registers itself with <code>BUI.register</code> and the Core does not know it. The Button and Card rules the controls and the examples use are in <code>baset-ui.css</code>. No icon file is needed: the arrows, the play and the pause glyphs are CSS masks.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-carousel.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-carousel.js"&gt;&lt;/script&gt;</code></pre>
+<p>Load the script before <code>DOMContentLoaded</code> (at the end of <code>&lt;body&gt;</code> is fine) so the automatic init finds it, or call <code>BUI.init()</code> after it loads. Sizes: about 31 KB for the script and 8.6 KB for the CSS, unminified.</p>
+<p>The component has texts of its own (button names, the slide labels, the announcements). They are English by default, and with a language loaded by <code>BUI.locale</code> they come from the <code>carousel.*</code> keys of the language files (<code>en</code>, <code>ar</code> and <code>fr</code> include them). All the slides in this page use sample text; no images are used.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<p>Change an option and the preview and the code below it follow. Every control matches an option documented in section 04.</p>
+<div data-docs-playground="carousel"></div>
+<p>The preview is a container, not a viewport: the <code>perView</code> shown here is the base value, and the per-breakpoint options (<code>perViewSm</code> and the others) follow the browser width, not the width of the preview. In <em>fade</em> mode only one slide is in view, so <em>Slides in view</em> is ignored (the code output leaves it out). With fewer slides than the number in view there is nothing to move, so the controls are not drawn. Autoplay stops when you prefer reduced motion: use the play button to start it.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>Three things are needed: the <code>bui-carousel</code> element with <code>data-bui-carousel</code>, a viewport and a track, and the slides. Give the carousel a name with <code>aria-label</code> (the script uses a generic name if you do not). Slides can hold any content.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-carousel" data-bui-carousel aria-label="Basic carousel">
+  <div class="bui-carousel__viewport">
+  <div class="bui-carousel__track">
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--primary">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 1</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--success">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 2</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--info">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 3</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-carousel" data-bui-carousel aria-label="Basic carousel"&gt;
+  &lt;div class="bui-carousel__viewport"&gt;
+  &lt;div class="bui-carousel__track"&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--primary"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 1&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--success"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 2&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--info"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 3&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3>Classes</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Carousel classes</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Applies to</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui-carousel</code></td><td>Container</td><td>The carousel. Add <code>data-bui-carousel</code> to initialize it from HTML.</td></tr>
+<tr><td><code>bui-carousel__viewport</code></td><td>Child of the container</td><td>The clipping window. It must be a direct child of the container.</td></tr>
+<tr><td><code>bui-carousel__track</code></td><td>Viewport</td><td>The row that moves. It must be a direct child of the viewport.</td></tr>
+<tr><td><code>bui-carousel__slide</code></td><td>Child of the track</td><td>One slide. Slides share the height of the tallest one.</td></tr>
+<tr><td><code>bui-carousel--fade</code></td><td>Container</td><td>Fade mode. Set by the script from <code>transition</code>; write the option, not the class.</td></tr>
+<tr><td><code>bui-carousel__controls</code></td><td>Built by the script</td><td>The bar under the viewport that holds the buttons and the indicators.</td></tr>
+<tr><td><code>bui-carousel__control--prev</code>, <code>--next</code></td><td>Built by the script</td><td>The previous and next buttons (Button: outline, secondary, icon).</td></tr>
+<tr><td><code>bui-carousel__toggle</code></td><td>Built by the script</td><td>The start and stop button of the autoplay (Button, with <code>is-playing</code> while it runs).</td></tr>
+<tr><td><code>bui-carousel__indicators</code>, <code>bui-carousel__indicator</code></td><td>Built by the script</td><td>The row of dots. The current one has <code>aria-current="true"</code>.</td></tr>
+<tr><td><code>is-active</code></td><td>Slide</td><td>Set on every slide in view. The other slides are <code>inert</code> and <code>aria-hidden</code>.</td></tr>
+<tr><td><code>is-dragging</code></td><td>Container</td><td>Set while a swipe or drag runs.</td></tr>
+</tbody></table>
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Carousel options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>interval</code></td><td>number</td><td>5000</td><td><code>data-bui-interval</code></td><td>Milliseconds between automatic slides. At least 500.</td></tr>
+<tr><td><code>autoplay</code></td><td>boolean</td><td>false</td><td><code>data-bui-autoplay</code></td><td>Moves on by itself. The start and stop button is always drawn when this is on. It does not start when the user prefers reduced motion.</td></tr>
+<tr><td><code>loop</code></td><td>boolean</td><td>false</td><td><code>data-bui-loop</code></td><td>After the last position, next goes to the first (and previous from the first goes to the last). Without it, autoplay stops at the end.</td></tr>
+<tr><td><code>transition</code></td><td>string</td><td>"slide"</td><td><code>data-bui-transition</code></td><td><code>"slide"</code> or <code>"fade"</code>. Fade shows one slide at a time.</td></tr>
+<tr><td><code>controls</code></td><td>boolean</td><td>true</td><td><code>data-bui-controls</code></td><td>Draw the previous and next buttons.</td></tr>
+<tr><td><code>indicators</code></td><td>boolean</td><td>true</td><td><code>data-bui-indicators</code></td><td>Draw the indicators (one per position).</td></tr>
+<tr><td><code>keyboard</code></td><td>boolean</td><td>true</td><td><code>data-bui-keyboard</code></td><td>Left, Right, Home and End on the carousel controls.</td></tr>
+<tr><td><code>swipe</code></td><td>boolean</td><td>true</td><td><code>data-bui-swipe</code></td><td>Swipe or drag the slides with touch, pen or mouse.</td></tr>
+<tr><td><code>pauseOnHover</code></td><td>boolean</td><td>true</td><td><code>data-bui-pause-on-hover</code></td><td>Pause autoplay while a mouse pointer is over the carousel. Keyboard focus inside always pauses it.</td></tr>
+<tr><td><code>perView</code></td><td>number</td><td>1</td><td><code>data-bui-per-view</code></td><td>Slides in view. Ignored in fade mode.</td></tr>
+<tr><td><code>perViewSm</code>, <code>perViewMd</code>, <code>perViewLg</code>, <code>perViewXl</code></td><td>number</td><td>null</td><td><code>data-bui-per-view-sm</code>, <code>-md</code>, <code>-lg</code>, <code>-xl</code></td><td>Slides in view from 576, 768, 992 and 1200px. <code>null</code> keeps the value of the smaller size.</td></tr>
+<tr><td><code>index</code></td><td>number</td><td>0</td><td><code>data-bui-index</code></td><td>The first slide shown (0 is the first).</td></tr>
+</tbody></table>
+<p>The buttons use the Button component, so its tokens (<code>--bui-btn-*</code>) also change them. Slides have no styling of their own: they take any markup, such as a Card.</p>
+<h3>Tokens</h3>
+<p>Component tokens are defined in Layer 3 of <code>baset-ui.css</code> and a theme can redefine them.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Carousel tokens</caption>
+<thead><tr><th scope="col">Token</th><th scope="col">Controls</th></tr></thead>
+<tbody>
+<tr><td><code>--bui-carousel-gap</code></td><td>Space between slides (when several are in view, and while sliding).</td></tr>
+<tr><td><code>--bui-carousel-radius</code></td><td>Corner radius of the viewport clip.</td></tr>
+<tr><td><code>--bui-carousel-duration</code>, <code>--bui-carousel-easing</code></td><td>Slide and fade timing. Reduced Motion sets the duration to nearly zero.</td></tr>
+<tr><td><code>--bui-carousel-controls-gap</code>, <code>--bui-carousel-controls-margin</code></td><td>Space between the controls, and between the viewport and the controls.</td></tr>
+<tr><td><code>--bui-carousel-indicator-size</code>, <code>--bui-carousel-indicator-dot</code></td><td>Size of an indicator target and of its dot.</td></tr>
+<tr><td><code>--bui-carousel-indicator-color</code>, <code>--bui-carousel-indicator-active-color</code></td><td>Idle ring and current dot colors.</td></tr>
+<tr><td><code>--bui-carousel-touch-size</code></td><td>Indicator target size on touch screens (<code>pointer: coarse</code>).</td></tr>
+</tbody></table>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<h3>Looping</h3>
+<p>With <code>data-bui-loop="true"</code> the buttons never end. Wrapping slides back through all the slides (there are no clones).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-carousel" data-bui-carousel data-bui-loop="true" aria-label="Looping carousel">
+  <div class="bui-carousel__viewport">
+  <div class="bui-carousel__track">
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--primary">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 1</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--success">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 2</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--info">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 3</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--warning">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 4</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-carousel" data-bui-carousel data-bui-loop="true" aria-label="Looping carousel"&gt;
+  &lt;div class="bui-carousel__viewport"&gt;
+  &lt;div class="bui-carousel__track"&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--primary"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 1&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--success"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 2&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--info"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 3&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--warning"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 4&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<h3>Fade with autoplay</h3>
+<p>Autoplay needs the stop button, so it is drawn. Autoplay pauses while the pointer is over the carousel or focus is inside it, and does not start with reduced motion.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-carousel" data-bui-carousel data-bui-transition="fade" data-bui-autoplay="true" data-bui-interval="4000" aria-label="Fading carousel with autoplay">
+  <div class="bui-carousel__viewport">
+  <div class="bui-carousel__track">
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--primary">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 1</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--success">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 2</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--info">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 3</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-carousel" data-bui-carousel data-bui-transition="fade" data-bui-autoplay="true" data-bui-interval="4000" aria-label="Fading carousel with autoplay"&gt;
+  &lt;div class="bui-carousel__viewport"&gt;
+  &lt;div class="bui-carousel__track"&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--primary"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 1&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--success"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 2&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--info"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 3&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<h3>Several slides in view</h3>
+<p>One slide on small screens, two from 768px and three from 992px. The indicators count positions (here 6, 5 or 4 depending on the width). Resize the window to see it.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-carousel" data-bui-carousel data-bui-per-view="1" data-bui-per-view-md="2" data-bui-per-view-lg="3" aria-label="Carousel with several slides in view">
+  <div class="bui-carousel__viewport">
+  <div class="bui-carousel__track">
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--primary">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 1</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--success">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 2</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--info">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 3</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--warning">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 4</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--danger">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 5</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--secondary">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 6</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-carousel" data-bui-carousel data-bui-per-view="1" data-bui-per-view-md="2" data-bui-per-view-lg="3" aria-label="Carousel with several slides in view"&gt;
+  &lt;div class="bui-carousel__viewport"&gt;
+  &lt;div class="bui-carousel__track"&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--primary"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 1&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--success"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 2&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--info"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 3&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--warning"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 4&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--danger"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 5&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--secondary"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 6&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<h3>Controlling it from JavaScript</h3>
+<p>The buttons and the log below belong to this page, not to the component. The script is shown under the markup.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-carousel" id="ex-api" data-bui-carousel aria-label="Carousel controlled from JavaScript">
+  <div class="bui-carousel__viewport">
+  <div class="bui-carousel__track">
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--primary">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 1</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--success">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 2</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--info">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 3</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bui-carousel__slide">
+      <div class="bui-card bui-card--solid bui-card--warning">
+        <div class="bui-card__body">
+          <h3 class="bui-card__title">Slide 4</h3>
+          <p class="bui-card__text">Sample text for this slide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+<p class="bui-d-flex bui-flex-wrap bui-gap-2 bui-mt-3">
+  <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-api-first">Go to slide 1</button>
+  <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-api-last">Go to slide 4</button>
+  <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-api-play">Play</button>
+  <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-api-pause">Pause</button>
+</p>
+<p id="ex-api-log" role="status">Event log: nothing yet.</p>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-carousel" id="ex-api" data-bui-carousel aria-label="Carousel controlled from JavaScript"&gt;
+  &lt;div class="bui-carousel__viewport"&gt;
+  &lt;div class="bui-carousel__track"&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--primary"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 1&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--success"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 2&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--info"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 3&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bui-carousel__slide"&gt;
+      &lt;div class="bui-card bui-card--solid bui-card--warning"&gt;
+        &lt;div class="bui-card__body"&gt;
+          &lt;h3 class="bui-card__title"&gt;Slide 4&lt;/h3&gt;
+          &lt;p class="bui-card__text"&gt;Sample text for this slide.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre class="bui-docs-code" data-lang="javascript"><code>var el = document.getElementById('ex-api');
+var carousel = BUI.carousel(el); // returns the instance that auto-init made, or creates one
+
+el.addEventListener('bui:carousel:slide', function (event) {
+    var d = event.detail;
+    log.textContent = 'slide: ' + (d.previousIndex + 1) + ' to ' + (d.index + 1) + ' (' + d.source + ')';
+});
+document.getElementById('ex-api-first').addEventListener('click', function () { carousel.goTo(0); });
+document.getElementById('ex-api-last').addEventListener('click', function () { carousel.goTo(3); });
+document.getElementById('ex-api-play').addEventListener('click', function () { carousel.play(); });
+document.getElementById('ex-api-pause').addEventListener('click', function () { carousel.pause(); });</code></pre>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<p>Initialization from HTML is automatic with <code>data-bui-carousel</code>. From JavaScript:</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>var carousel = BUI.carousel('#featured', { loop: true, autoplay: true, interval: 4000, perViewMd: 2 });
+carousel.goTo(2);
+carousel.destroy();</code></pre>
+<p>Options and their HTML attributes are in section 04. The events bubble from the carousel element.</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Carousel methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>next()</code>, <code>prev()</code></td><td>boolean</td><td>Move one position. <code>false</code> at the end without loop.</td></tr>
+<tr><td><code>goTo(index)</code></td><td>boolean</td><td>Show the slide at the index (0 is the first). An index past the last position shows the last position. <code>false</code> for a number with no slide (with a warning) or when nothing moved.</td></tr>
+<tr><td><code>play()</code>, <code>pause()</code></td><td>instance</td><td>Start or stop autoplay. <code>play()</code> also draws the start and stop button if it was missing, and works with reduced motion because it is an explicit request.</td></tr>
+<tr><td><code>isPlaying()</code></td><td>boolean</td><td>Whether autoplay is on (a hover or focus pause does not change it).</td></tr>
+<tr><td><code>getIndex()</code>, <code>getCount()</code></td><td>number</td><td>The current position and the number of slides.</td></tr>
+<tr><td><code>refresh()</code></td><td>instance</td><td>Read the slides again after you added or removed some.</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>Change options. Unknown names are ignored with a warning, invalid values keep the previous one.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>Remove the buttons, the live region, the listeners and the timers, and restore the attributes the script changed.</td></tr>
+</tbody></table>
+<h3>Events</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Carousel events</caption>
+<thead><tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:carousel:slide</code></td><td><code>index</code>, <code>previousIndex</code>, <code>count</code>, <code>perView</code>, <code>slide</code>, <code>slides</code>, <code>source</code></td><td>Fired when the position changes, as the move starts. <code>source</code> is <code>user</code>, <code>api</code> or <code>autoplay</code>. Not fired at start.</td></tr>
+<tr><td><code>bui:carousel:play</code>, <code>bui:carousel:pause</code></td><td><code>source</code></td><td>Autoplay was turned on or off. <code>source</code> is <code>user</code>, <code>api</code>, <code>end</code> (the last slide without loop) or <code>reduced-motion</code>.</td></tr>
+</tbody></table>
+<p>Slides added or removed later are picked up by <code>refresh()</code> (there is no observer). A <code>position: fixed</code> element inside a slide is positioned against the track, because the track is moved with a transform; floating components (Popover, Menu, Select) are moved out of it and are not affected.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>The slides take the width of the viewport divided by <code>perView</code>, so the carousel follows its container at every width. <code>perViewSm</code> to <code>perViewXl</code> change the number in view from 576, 768, 992 and 1200px (Mobile First: each one applies from its width up). When the number in view changes, the position is kept inside the new range and the indicators are redrawn.</p>
+<p>The controls wrap onto more lines on a narrow screen. On touch screens (<code>pointer: coarse</code>) the indicator targets are 44px. The viewport lets the browser handle vertical scrolling and takes horizontal swipes.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Carousel keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Tab</td><td>Moves through the start and stop button, previous, the current indicator (the others are skipped), next, then the content of the slides in view. Slides out of view are not reachable.</td></tr>
+<tr><td>Enter, Space</td><td>Activate the focused button or indicator.</td></tr>
+<tr><td>Right, Left</td><td>With focus on a carousel control: next and previous slide (swapped in RTL). On an indicator, focus follows to the new indicator.</td></tr>
+<tr><td>Home, End</td><td>First and last position.</td></tr>
+</tbody></table>
+<p>The keys are not handled when focus is inside a slide, so a field or a nested control keeps its own arrow keys.</p>
+<h3>ARIA</h3>
+<p>The carousel is <code>role="region"</code> with <code>aria-roledescription="carousel"</code> and a name (yours, or "Carousel"). Each slide is <code>role="group"</code> with <code>aria-roledescription="slide"</code> and the name "1 of 5". Slides out of view are <code>inert</code> and <code>aria-hidden="true"</code>. The buttons have names ("Previous slide", "Go to slide 2", "Stop automatic slide show"); previous and next use <code>aria-disabled</code> at the ends so they keep focus. The current indicator is <code>aria-current="true"</code>. All these texts and the two role descriptions come from <code>carousel.*</code> in the language files.</p>
+<p>A visually hidden live region announces "Slide 2 of 5" after a change. It is <code>aria-live="off"</code> while autoplay is actually running and <code>"polite"</code> otherwise, as the WAI-ARIA Authoring Practices advise.</p>
+<h3>Motion and autoplay</h3>
+<p>Autoplay always has the start and stop button. It pauses while the pointer is over the carousel (option), while focus is inside it, while a drag runs and while the page is hidden. It does not start, and stops, when the user prefers reduced motion; the slide moves become instant. Starting it with the button while the pointer or focus is over the carousel works: the temporary pause is ignored until the pointer or focus leaves.</p>
+<h3>Screen reader</h3>
+<p>Not tested with a screen reader. The pattern follows the WAI-ARIA Authoring Practices carousel, but how a reader announces the live region and the slide names was not checked. Known limits: the viewport clips focus rings of elements at the slide edges; the carousel is a region (many carousels on one page add many landmarks); swiping has no keyboard-free alternative other than the buttons, which are always present unless you turn them off.</p>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-carousel.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            var COLORS = ['primary', 'success', 'info', 'warning', 'danger', 'secondary'];
+            BUI_DOCS_PLAYGROUND.define('carousel', {
+                title: 'Carousel playground',
+                controls: [
+                    { type: 'radio-group', name: 'transition', label: 'Transition', default: 'slide', options: [{ value: 'slide', label: 'Slide' }, { value: 'fade', label: 'Fade' }] },
+                    { type: 'range', name: 'count', label: 'Slides', default: 4, min: 2, max: 6 },
+                    { type: 'range', name: 'perView', label: 'Slides in view', default: 1, min: 1, max: 3 },
+                    { type: 'switch', name: 'loop', label: 'Loop', default: false },
+                    { type: 'switch', name: 'autoplay', label: 'Autoplay', default: false },
+                    { type: 'range', name: 'interval', label: 'Interval', default: 5000, min: 1000, max: 10000, step: 500, unit: 'ms' },
+                    { type: 'switch', name: 'controls', label: 'Previous and next buttons', default: true },
+                    { type: 'switch', name: 'indicators', label: 'Indicators', default: true },
+                    { type: 'switch', name: 'keyboard', label: 'Keyboard', default: true },
+                    { type: 'switch', name: 'swipe', label: 'Swipe and drag', default: true },
+                    { type: 'switch', name: 'pauseOnHover', label: 'Pause on hover', default: true }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s, h) {
+                    var attrs = ['data-bui-carousel'];
+                    if (s.transition === 'fade') attrs.push('data-bui-transition="fade"');
+                    if (s.transition === 'slide' && s.perView > 1) attrs.push('data-bui-per-view="' + s.perView + '"');
+                    if (s.loop) attrs.push('data-bui-loop="true"');
+                    if (s.autoplay) attrs.push('data-bui-autoplay="true"');
+                    if (s.autoplay && s.interval !== 5000) attrs.push('data-bui-interval="' + s.interval + '"');
+                    if (!s.controls) attrs.push('data-bui-controls="false"');
+                    if (!s.indicators) attrs.push('data-bui-indicators="false"');
+                    if (!s.keyboard) attrs.push('data-bui-keyboard="false"');
+                    if (!s.swipe) attrs.push('data-bui-swipe="false"');
+                    if (!s.pauseOnHover) attrs.push('data-bui-pause-on-hover="false"');
+                    var out = ['<div class="bui-carousel" ' + attrs.join(' ') + ' aria-label="Playground carousel">', '  <div class="bui-carousel__viewport">', '    <div class="bui-carousel__track">'];
+                    for (var i = 0; i < s.count; i++) {
+                        out.push('      <div class="bui-carousel__slide">');
+                        out.push('        <div class="bui-card bui-card--solid bui-card--' + COLORS[i % COLORS.length] + '">');
+                        out.push('          <div class="bui-card__body">');
+                        out.push('            <h3 class="bui-card__title">Slide ' + (i + 1) + '</h3>');
+                        out.push('            <p class="bui-card__text">Sample text for this slide.</p>');
+                        out.push('          </div>');
+                        out.push('        </div>');
+                        out.push('      </div>');
+                    }
+                    out.push('    </div>', '  </div>', '</div>');
+                    return out.join('\n');
+                }
+            });
+        })();
+    </script>
+    <script>
+        (function () {
+            /* Docs only: the buttons and the log of the JavaScript example. */
+            var el = document.getElementById('ex-api');
+            var log = document.getElementById('ex-api-log');
+            var carousel = BUI.carousel(el); // returns the instance that auto-init made, or creates one
+            if (!el || !carousel) return;
+            el.addEventListener('bui:carousel:slide', function (event) {
+                var d = event.detail;
+                log.textContent = 'Event log: slide ' + (d.previousIndex + 1) + ' to ' + (d.index + 1) + ' (' + d.source + ')';
+            });
+            document.getElementById('ex-api-first').addEventListener('click', function () { carousel.goTo(0); });
+            document.getElementById('ex-api-last').addEventListener('click', function () { carousel.goTo(3); });
+            document.getElementById('ex-api-play').addEventListener('click', function () { carousel.play(); });
+            document.getElementById('ex-api-pause').addEventListener('click', function () { carousel.pause(); });
+        })();
+    </script>
+</body>
+</html>

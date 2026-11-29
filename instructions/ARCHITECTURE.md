@@ -150,6 +150,13 @@ Baset-UI/
 - أمثلة صفحة Pagination تحتوي Fixture معلناً أيضاً: 95 عنصراً مولداً بالسكربت داخل الصفحة (يُذكر في نصها).
 - النمط المرجعي في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 18).
 
+### Carousel (Task 19)
+- **ملفان جديدان في مجلدي الـ Extensions الموجودين:** `assets/js/extensions/baset-ui-carousel.js` و`assets/css/extensions/baset-ui-carousel.css` (أول Extension بـ JavaScript، وأُزيل `.gitkeep` من `assets/js/extensions/` لأنه لم يعد فارغاً). القرار Extension لا Core في [CORE_ASSETS.md](CORE_ASSETS.md). لا تعديل على `baset-ui.js` ولا `baset-ui.css`.
+- صفحة واحدة `documentation/components/carousel.html` مفعلة في `nav.js` (قسم Components). تحمّل الصفحة ملفي الـ Extension في `<head>` وآخر `<body>`.
+- **ملف جديد: `tests/manual/carousel.html`** (خارج قائمة ملفات المهمة). السبب: [TESTING.md](TESTING.md) يطلب Checklist يدوي لكل مكون في `tests/manual/{component}.html`، والمصفوفة (Slide وFade وLoop وAutoplay وعدة شرائح بحسب العرض وشريحة واحدة وتداخل وحقول وروابط داخل الشرائح وأزرار API مع سجل أحداث وإضافة/حذف شرائح وعدد كبير) لا تتسع في صفحة التوثيق. **Fixtures معلنة** في رأسه: كل النصوص نص عينة والشرائح Cards بلا صور ولا طلبات شبكة (تبديل اللغة يقرأ ملفي ar وfr فيحتاج http). لا يُشحن كمكون ولا يحمّله شيء.
+- أمثلة صفحة التوثيق شرائح Card بنص عينة، وكتل الكود فيها صريحة (Markup الكاتب فقط) لأن `docs.js` يولد الكود من DOM بعد التهيئة فكان سيعرض الضوابط المولدة.
+- النمط المرجعي في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 19).
+
 ### قرار المسارات في الصفحات المتداخلة
 - كل صفحة تضع `data-root="../../"` على `<html>`: المسار **من الصفحة نفسها** إلى جذر الموقع (مجلد `index.html`). يُقرأ في `docs.js` ويُبنى عليه كل رابط (Sidebar، Breadcrumb، Previous/Next، رابط الشعار).
 - إن غابت السمة يستنتج `docs.js` الجذر من مسار سكربت `docs.js` نفسه (دائماً ثلاثة مستويات تحت الجذر)، فتبقى الصفحة تعمل. السمة هي المصدر الأساسي لأنها صريحة ولا تعتمد على موضع السكربت.

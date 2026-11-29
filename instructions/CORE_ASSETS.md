@@ -54,6 +54,9 @@ Extension سكربت مستقل يُحمَّل بعد `baset-ui.js` ويسجل �
 - الاسم kebab-case، ويُنشئ `BUI.dataTable` وسمة `data-bui-data-table` والأحداث `bui:data-table:*`. تعريف `create/defaults/variants` في [JAVASCRIPT_API.md](JAVASCRIPT_API.md).
 - يلتزم بـ `destroy()` الذي يزيل كل ما أضافه.
 
+### Extensions المنفذة
+الأيقونات (Task 07، CSS فقط) وCarousel (Task 19، CSS وJavaScript، انظر قرار Task 19 أدناه).
+
 ### أول Extension منفذ: الأيقونات (Task 07)
 `assets/css/extensions/baset-ui-icons.css` (CSS فقط، مولَّد). **استثناء موثق:** لا يسجل بـ `BUI.register` ولا يحتوي JavaScript لأنه لا سلوك له؛ التسجيل لازم فقط للمكونات ذات JS. يُحمَّل بعد `baset-ui.css`. التفاصيل في [ICONS_SYSTEM.md](ICONS_SYSTEM.md).
 
@@ -79,3 +82,6 @@ Extension سكربت مستقل يُحمَّل بعد `baset-ui.js` ويسجل �
 
 ### قرار Task 18: Accordion وPagination في الـ Core لا Extension
 الإضافة 28,007 بايت خام JS (6,233 gzip) و15,223 بايت خام CSS (3,039 gzip) (`baset-ui.js` 253,532 بايت خام و55,077 gzip، و`baset-ui.css` 302,148 خام و42,963 gzip بعد Task 18، بقياس gzip مستوى 9)، أي يتجاوز حد 15KB (الشرط 1). لكن الشرط 2 غير متحقق: الأكورديون والترقيم مما تحتاجه معظم المواقع. وأهم من ذلك أن `BUI.paginate` ستستعملها DataTable (Task 21، Extension) والـ Core لا يعرف الـ Extensions فيجب أن تكون الدالة في الـ Core. المطلوب شرطان على الأقل للجعل Extension، فيبقيان في الـ Core. الملف يُسلَّم غير مضغوط وبتعليقات كثيرة (التصغير يحتاج موافقة على أداة).
+
+### قرار Task 19: Carousel Extension لا Core
+الحجم 30,921 بايت خام JS و8,625 بايت خام CSS (نحو 39.5KB)، أي يتجاوز حد 15KB (الشرط 1). والشرط 2 متحقق: معظم الصفحات والتطبيقات لا تحتاج Carousel (عكس Dialog وSelect وAlert التي يحتاجها معظم المواقع). فيتحقق شرطان فيكون Extension. ولا شيء في الـ Core يعتمد عليه (على عكس `BUI.paginate` التي تستعملها DataTable)، ولا يحتاج الـ Core تصدير أي دالة داخلية: الـ Extension يستعمل الواجهة العامة فقط (`BUI.register` و`BUI.locale` و`BUI.utils.isPlainObject` و`ctx.log` و`ctx.trigger`) ويكرر دالتين صغيرتين (`listen` وجلب النص الاحتياطي) بدل الاعتماد على دوال داخلية. **الملفات:** `assets/js/extensions/baset-ui-carousel.js` و`assets/css/extensions/baset-ui-carousel.css`؛ يُحمَّلان بعد `baset-ui.js` و`baset-ui.css`، والـ CSS يعتمد على Button في الـ Core (الأزرار) وعلى Tokens الـ Core، وTokens `--bui-carousel-*` معرفة في الطبقة 3 داخل ملف الـ Extension نفسه بنفس نمط الـ Core (`:root, [data-bui-mode], [data-bui-theme]`). **اعتماد الـ Markup:** الأزرار تُرسم بأقنعة CSS (لا يعتمد على Extension الأيقونات). ملف الـ JS يحذّر ولا يرمي إن حُمِّل بلا `baset-ui.js` (مختبر). مفاتيح i18n في ملفات اللغات الأساسية (`carousel.*`) كباقي المكونات. الملفات تُسلَّم غير مضغوطة (التصغير يحتاج موافقة على أداة).

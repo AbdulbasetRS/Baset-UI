@@ -32,6 +32,19 @@
         "statusBusy": "Occupé",
         "statusAway": "Absent"
     },
+    "carousel": {
+        "label": "Carrousel",
+        "roleCarousel": "carrousel",
+        "roleSlide": "diapositive",
+        "slideLabel": "{current} sur {total}",
+        "status": "Diapositive {current} sur {total}",
+        "previous": "Diapositive précédente",
+        "next": "Diapositive suivante",
+        "goTo": "Aller à la diapositive {slide}",
+        "indicators": "Choisir une diapositive",
+        "play": "Démarrer le diaporama automatique",
+        "pause": "Arrêter le diaporama automatique"
+    },
     "form": {
         "showPassword": "Afficher le mot de passe"
     },

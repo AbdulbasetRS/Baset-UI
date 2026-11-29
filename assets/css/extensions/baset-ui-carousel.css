@@ -1,0 +1,163 @@
+/*!
+ * Baset-UI - Extension: Carousel
+ * Version: 0.0.0-foundation
+ *
+ * Task 19. Load after baset-ui.css (it uses the Button and Card rules and the tokens of the Core) and use it with assets/js/extensions/baset-ui-carousel.js.
+ * Component tokens are in Layer 3, redeclared on every scope like the Core ones (instructions/RTL_LTR_AND_THEMES.md).
+ */
+
+/* Component tokens (Layer 3: var() only) */
+:root,
+[data-bui-mode],
+[data-bui-theme] {
+    --bui-carousel-gap: var(--bui-space-3);
+    --bui-carousel-radius: var(--bui-radius-md);
+    --bui-carousel-duration: var(--bui-duration-slow);
+    --bui-carousel-easing: var(--bui-easing-standard);
+    --bui-carousel-controls-gap: var(--bui-space-2);
+    --bui-carousel-controls-margin: var(--bui-space-3);
+    --bui-carousel-indicator-size: var(--bui-space-4);
+    --bui-carousel-indicator-dot: calc(var(--bui-space-2) + var(--bui-space-1) / 2);
+    --bui-carousel-indicator-color: var(--bui-color-border-strong);
+    --bui-carousel-indicator-active-color: var(--bui-color-primary);
+    --bui-carousel-touch-size: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+}
+
+/* ---------------------------------------------------------------------
+ * Carousel (Task 19). A row of slides with previous/next buttons, indicators, optional autoplay, swipe and keyboard (BUI.carousel, data-bui-carousel).
+ *   - Component tokens: --bui-carousel-* (Layer 3, themeable). Private values: --bui-carousel-_* (internal; the script sets _per-view, _index and _drag).
+ *   - Markup: <div class="bui-carousel" data-bui-carousel aria-label="Featured"><div class="bui-carousel__viewport"><div class="bui-carousel__track">
+ *     <div class="bui-carousel__slide">...</div>...</div></div></div>. The script adds the controls bar (toggle, previous, indicators, next) and a live region.
+ *   - Slide: the track is a flex row moved by a transform (the offset is in percent of the viewport, so nothing is measured). The direction flag
+ *     --bui-carousel-_dir is -1 in LTR and 1 in RTL (:dir), so the same rule works in both. Fade: the slides share one grid cell and only opacity changes.
+ *   - State: .is-active on every slide in view (the others are inert), .is-dragging on the carousel while a drag runs, .is-playing on the toggle button,
+ *     aria-current on the current indicator, aria-disabled on a previous/next button at the end (without loop).
+ *   - The buttons are Button (outline, secondary, icon). Their glyphs are CSS masks: the caret paths of the icon set and a play and a pause in the same style
+ *     (Phosphor, MIT, see THIRD_PARTY.md). The duration token is zeroed by Reduced Motion (the moves become instant).
+ * --------------------------------------------------------------------- */
+.bui-carousel {
+    --bui-carousel-_per-view: 1;
+    --bui-carousel-_index: 0;
+    --bui-carousel-_drag: 0px;
+    --bui-carousel-_dir: -1;
+    --bui-carousel-_slide: calc((100% - (var(--bui-carousel-_per-view) - 1) * var(--bui-carousel-gap)) / var(--bui-carousel-_per-view));
+
+    position: relative;
+    margin: 0;
+}
+.bui-carousel:dir(rtl) { --bui-carousel-_dir: 1; }
+
+.bui-carousel__viewport {
+    overflow: hidden;
+    border-radius: var(--bui-carousel-radius);
+    touch-action: pan-y;
+}
+.bui-carousel__viewport:focus-visible { outline-offset: calc(var(--bui-focus-ring-width) * -1); }
+.bui-carousel.is-dragging .bui-carousel__viewport { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
+.bui-carousel__track {
+    display: flex;
+    gap: var(--bui-carousel-gap);
+    inline-size: 100%;
+    transform: translateX(calc(var(--bui-carousel-_dir) * var(--bui-carousel-_index) * (var(--bui-carousel-_slide) + var(--bui-carousel-gap)) + var(--bui-carousel-_drag)));
+    transition: transform var(--bui-carousel-duration) var(--bui-carousel-easing);
+}
+.bui-carousel.is-dragging .bui-carousel__track { transition: none; }
+.bui-carousel__slide {
+    flex: 0 0 var(--bui-carousel-_slide);
+    min-inline-size: 0;
+    box-sizing: border-box;
+}
+
+/* Fade: the slides are stacked in one grid cell. The hidden ones are invisible after the fade (visibility waits for the end of the transition). */
+.bui-carousel--fade .bui-carousel__track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    transform: none;
+    transition: none;
+}
+.bui-carousel--fade .bui-carousel__slide {
+    grid-area: 1 / 1;
+    flex: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--bui-carousel-duration) var(--bui-carousel-easing), visibility 0s linear var(--bui-carousel-duration);
+}
+.bui-carousel--fade .bui-carousel__slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+/* The controls bar sits under the viewport. */
+.bui-carousel__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bui-carousel-controls-gap);
+    margin-block-start: var(--bui-carousel-controls-margin);
+}
+.bui-carousel__indicators {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+}
+/* An indicator is a 24px target with a small ring inside: hollow when idle and filled when current (the shape differs, not only the color). */
+.bui-carousel__indicator {
+    display: grid;
+    place-items: center;
+    inline-size: var(--bui-carousel-indicator-size);
+    block-size: var(--bui-carousel-indicator-size);
+    margin: 0;
+    padding: 0;
+    color: var(--bui-carousel-indicator-color);
+    background: transparent;
+    border: 0;
+    border-radius: var(--bui-radius-full);
+    cursor: pointer;
+}
+.bui-carousel__indicator::before {
+    content: "";
+    box-sizing: border-box;
+    inline-size: var(--bui-carousel-indicator-dot);
+    block-size: var(--bui-carousel-indicator-dot);
+    border: calc(var(--bui-border-width) * 2) solid currentColor;
+    border-radius: var(--bui-radius-full);
+    background-color: transparent;
+    transition: background-color var(--bui-duration-fast) var(--bui-easing-standard), transform var(--bui-duration-fast) var(--bui-easing-standard);
+}
+.bui-carousel__indicator[aria-current="true"] { color: var(--bui-carousel-indicator-active-color); }
+.bui-carousel__indicator[aria-current="true"]::before { background-color: currentColor; transform: scale(1.25); }
+@media (hover: hover) {
+    .bui-carousel__indicator:hover::before { background-color: currentColor; }
+}
+
+/* The glyphs. */
+.bui-carousel__icon {
+    display: block;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    background-color: currentColor;
+    -webkit-mask: var(--bui-carousel-_icon) center / contain no-repeat;
+    mask: var(--bui-carousel-_icon) center / contain no-repeat;
+}
+.bui-carousel__control--prev { --bui-carousel-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z'/%3E%3C/svg%3E"); }
+.bui-carousel__control--next { --bui-carousel-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z'/%3E%3C/svg%3E"); }
+.bui-carousel__control .bui-carousel__icon:dir(rtl) { transform: scaleX(-1); }
+.bui-carousel__toggle { --bui-carousel-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M80,48H64a16,16,0,0,0-16,16V192a16,16,0,0,0,16,16H80a16,16,0,0,0,16-16V64A16,16,0,0,0,80,48Zm112,0H176a16,16,0,0,0-16,16V192a16,16,0,0,0,16,16h16a16,16,0,0,0,16-16V64A16,16,0,0,0,192,48Z'/%3E%3C/svg%3E"); }
+.bui-carousel__toggle:not(.is-playing) { --bui-carousel-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232,128a16,16,0,0,1-7.5,13.6L88.6,226.9A16,16,0,0,1,64,213.3V42.7A16,16,0,0,1,88.6,29.1l135.9,85.3A16,16,0,0,1,232,128Z'/%3E%3C/svg%3E"); }
+
+@media (pointer: coarse) {
+    .bui-carousel__indicator { inline-size: var(--bui-carousel-touch-size); block-size: var(--bui-carousel-touch-size); }
+}
+
+/* Forced Colors: the masks and the indicator fills are backgrounds, which the system would replace, so they are painted with system colors. */
+@media (forced-colors: active) {
+    .bui-carousel__icon { forced-color-adjust: none; background-color: ButtonText; }
+    .bui-carousel__control[aria-disabled="true"] .bui-carousel__icon { background-color: GrayText; }
+    .bui-carousel__indicator { forced-color-adjust: none; color: ButtonText; }
+    .bui-carousel__indicator[aria-current="true"] { color: Highlight; }
+}
