@@ -73,5 +73,42 @@
     },
     "toast": {
         "region": "Notifications"
+    },
+    "calendar": {
+        "label": "Calendrier",
+        "prevMonth": "Mois précédent",
+        "nextMonth": "Mois suivant",
+        "prevYear": "Année précédente",
+        "nextYear": "Année suivante",
+        "prevDecade": "Décennie précédente",
+        "nextDecade": "Décennie suivante",
+        "chooseMonth": "{title}, choisir un mois",
+        "chooseYear": "{title}, choisir une année",
+        "dateSelected": "{date} sélectionné",
+        "dateUnselected": "{date} désélectionné",
+        "rangeStart": "Date de début {date} sélectionnée. Choisissez la date de fin.",
+        "rangeSelected": "Période du {start} au {end} sélectionnée"
+    },
+    "datePicker": {
+        "choose": "Choisir une date",
+        "clear": "Effacer la date",
+        "panel": "Sélecteur de date",
+        "today": "Aujourd'hui",
+        "invalid": "Saisissez une date au format {format}.",
+        "rangeInvalid": "Saisissez une période au format {format}.",
+        "unavailable": "Cette date n'est pas disponible."
+    },
+    "timePicker": {
+        "choose": "Choisir l'heure",
+        "clear": "Effacer l'heure",
+        "panel": "Sélecteur d'heure",
+        "now": "Maintenant",
+        "done": "Terminé",
+        "hours": "Heures",
+        "minutes": "Minutes",
+        "seconds": "Secondes",
+        "period": "AM/PM",
+        "invalid": "Saisissez une heure au format {format}.",
+        "stepMismatch": "Les minutes doivent être un multiple de {step}."
     }
 }

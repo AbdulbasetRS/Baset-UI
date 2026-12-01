@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Time Picker - Baset-UI Documentation</title>
+    <meta name="description" content="Time Picker: a text field with hour, minute, second and AM/PM lists. 12 or 24 hours, minute step, typed or picked times, and a machine value for forms.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-datetime.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Time Picker</h1>
+                    <p class="bui-docs-lead">A text field with lists of hours, minutes, seconds and AM/PM in a popup. It accepts typed or picked times, in 12 or 24 hours, with a minute step, and sends HH:mm with the form.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+<p>Time Picker is part of the date and time <strong>Extension</strong> (see the Calendar page for the decisions). Load its CSS after <code>baset-ui.css</code> and its JavaScript after <code>baset-ui.js</code>. It shares the field, the popup and the floating layer with the Date Picker (the <code>bui-picker</code> block, through <code>BUI.floating</code>), so it also opens inside a Dialog. The clock and clear icons are CSS masks.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-datetime.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-datetime.js"&gt;&lt;/script&gt;</code></pre>
+<p>The Extension is 107,426 bytes of JavaScript (24,243 gzip) and 24,811 bytes of CSS (5,255 gzip), both unminified. Texts come from the <code>timePicker.*</code> keys when a language is loaded with <code>BUI.locale</code>. The AM and PM texts come from <code>Intl</code> for the language (for Arabic, the Arabic morning and evening markers).</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+<p>Change the options and the field and the code update together. Open the popup to see the lists.</p>
+<div data-docs-playground="time-picker"></div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+<p>Put the attribute on a text input with a label. The input is the one submitted: it keeps its <code>name</code>, <code>id</code>, <code>required</code> and <code>disabled</code> and holds <code>HH:mm</code> in 24 hours (like <code>type="time"</code>), whatever the display. The display is 12 or 24 hours by the language.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="tp-default">Time</label>
+<input class="bui-input" id="tp-default" name="time" data-bui-time-picker>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="tp-default"&gt;Time&lt;/label&gt;
+&lt;input class="bui-input" id="tp-default" name="time" data-bui-time-picker&gt;</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Time Picker options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>hour12</code></td><td>boolean</td><td>the language</td><td><code>data-bui-hour12</code></td><td><code>true</code> for 12 hours with AM/PM, <code>false</code> for 24 hours. Not set: what <code>Intl</code> says for the language.</td></tr>
+<tr><td><code>minuteStep</code></td><td>number</td><td>1</td><td><code>data-bui-minute-step</code></td><td>Minutes are listed in steps of this size. It must divide 60 (1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30), or 1 is used with a warning. A minute that is not a multiple is not valid, like the native <code>step</code>.</td></tr>
+<tr><td><code>secondStep</code></td><td>number</td><td>1</td><td><code>data-bui-second-step</code></td><td>The same for seconds.</td></tr>
+<tr><td><code>seconds</code></td><td>boolean</td><td>false</td><td><code>data-bui-seconds</code></td><td>Shows seconds in the text and adds a list. The value becomes <code>HH:mm:ss</code>.</td></tr>
+<tr><td><code>placeholder</code></td><td>string</td><td>the format</td><td><code>data-bui-placeholder</code></td><td>The hint (the native <code>placeholder</code> is used when empty).</td></tr>
+<tr><td><code>size</code></td><td>string</td><td><code>md</code></td><td><code>data-bui-size</code></td><td><code>sm</code>, <code>md</code> or <code>lg</code>.</td></tr>
+<tr><td><code>clearable</code></td><td>boolean</td><td>false</td><td><code>data-bui-clearable</code></td><td>A clear button when there is a value.</td></tr>
+<tr><td><code>showNow</code></td><td>boolean</td><td>true</td><td><code>data-bui-show-now</code></td><td>A "Now" button in the popup. It uses the current time rounded down to the steps.</td></tr>
+<tr><td><code>placement</code></td><td>string</td><td><code>bottom-start</code></td><td><code>data-bui-placement</code></td><td>Where the popup opens.</td></tr>
+<tr><td><code>onChange</code></td><td>function</td><td>none</td><td>(JavaScript only)</td><td><code>onChange(value, { source })</code>.</td></tr>
+</tbody>
+</table>
+<h3>The value and the text</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Time Picker value and text</caption>
+<thead><tr><th scope="col">Where</th><th scope="col">Content</th></tr></thead>
+<tbody>
+<tr><td>Native input value (form)</td><td><code>14:30</code>, or <code>14:30:15</code> with seconds, always 24 hours. Empty when there is no time.</td></tr>
+<tr><td><code>getValue()</code></td><td>The same string, or <code>null</code>.</td></tr>
+<tr><td>Text, 24 hours</td><td><code>14:30</code></td></tr>
+<tr><td>Text, 12 hours</td><td><code>2:30 PM</code> (the AM and PM of the language)</td></tr>
+<tr><td>Typed</td><td><code>14:30</code>, <code>2:30 PM</code>, <code>2.30 pm</code>. A text without AM/PM is read as 24 hours (so <code>2:30</code> is 02:30). Latin and Arabic-Indic digits work.</td></tr>
+</tbody>
+</table>
+<p>There is no min or max time and no time zone: the component deals with a time of day only.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+<h3>24 hours</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="tp-24">Opening time</label>
+<input class="bui-input" id="tp-24" name="open" data-bui-time-picker data-bui-hour12="false" data-bui-clearable value="08:30">
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="tp-24"&gt;Opening time&lt;/label&gt;
+&lt;input class="bui-input" id="tp-24" name="open" data-bui-time-picker data-bui-hour12="false" data-bui-clearable value="08:30"&gt;</code></pre>
+<h3>12 hours with a step</h3>
+<p>Minutes in steps of 15. Typing <code>9:50</code> shows an error because 50 is not a multiple of 15.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="tp-12">Meeting</label>
+<input class="bui-input" id="tp-12" name="meeting" data-bui-time-picker data-bui-hour12="true" data-bui-minute-step="15" value="14:30">
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="tp-12"&gt;Meeting&lt;/label&gt;
+&lt;input class="bui-input" id="tp-12" name="meeting" data-bui-time-picker data-bui-hour12="true" data-bui-minute-step="15" value="14:30"&gt;</code></pre>
+<h3>With seconds</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="tp-sec">Exact time</label>
+<input class="bui-input" id="tp-sec" name="exact" data-bui-time-picker data-bui-hour12="false" data-bui-seconds="true" value="08:05:30">
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="tp-sec"&gt;Exact time&lt;/label&gt;
+&lt;input class="bui-input" id="tp-sec" name="exact" data-bui-time-picker data-bui-hour12="false" data-bui-seconds="true" value="08:05:30"&gt;</code></pre>
+<h3>Date and time in one form</h3>
+<p>A Date Picker and a Time Picker side by side. The form below shows what would be sent (it does not send anything).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<form id="tp-form" novalidate>
+<div class="bui-row">
+<div class="bui-col-12 bui-col-md-6"><div class="bui-form-group"><label class="bui-form-label" for="tp-f-date">Date</label><input class="bui-input" id="tp-f-date" name="date" data-bui-date-picker required></div></div>
+<div class="bui-col-12 bui-col-md-6"><div class="bui-form-group"><label class="bui-form-label" for="tp-f-time">Time</label><input class="bui-input" id="tp-f-time" name="time" data-bui-time-picker data-bui-minute-step="5" required></div></div>
+</div>
+<button class="bui-btn" type="submit">Send</button>
+<button class="bui-btn bui-btn--outline bui-btn--secondary" type="reset">Reset</button>
+<p class="bui-form-text" id="tp-form-out" role="status">Nothing sent yet.</p>
+</form>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-row"&gt;
+  &lt;div class="bui-col-12 bui-col-md-6"&gt;
+    &lt;label class="bui-form-label" for="date"&gt;Date&lt;/label&gt;
+    &lt;input class="bui-input" id="date" name="date" data-bui-date-picker required&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-col-12 bui-col-md-6"&gt;
+    &lt;label class="bui-form-label" for="time"&gt;Time&lt;/label&gt;
+    &lt;input class="bui-input" id="time" name="time" data-bui-time-picker data-bui-minute-step="5" required&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<h3>In JavaScript</h3>
+<pre class="bui-docs-code" data-lang="javascript"><code>var picker = BUI.timePicker('#time', {
+    hour12: false,
+    minuteStep: 15,
+    onChange: function (value, detail) { console.log(value); } // "14:15"
+});
+picker.setValue('09:30');</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+<h3>Initialization</h3>
+<p>From HTML with <code>data-bui-time-picker</code> on an <code>&lt;input&gt;</code>, or <code>BUI.timePicker(target, options)</code>. <code>destroy()</code> restores the original input.</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Time Picker methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>getValue()</code></td><td>string | null</td><td></td><td><code>"HH:mm"</code> or <code>"HH:mm:ss"</code>.</td></tr>
+<tr><td><code>setValue(value)</code></td><td>instance</td><td></td><td>Accepts <code>"H:mm"</code> or <code>"HH:mm:ss"</code> strings, a JavaScript Date (its local time) and <code>{ hour, minute, second }</code>. A value that is not valid, or whose minutes do not fit the step, is ignored with a warning. Fires <code>change</code> (source <code>api</code>).</td></tr>
+<tr><td><code>clear()</code></td><td>instance</td><td></td><td></td></tr>
+<tr><td><code>open()</code></td><td>boolean</td><td></td><td>Opens the popup and focuses the hours list.</td></tr>
+<tr><td><code>close()</code></td><td>boolean</td><td></td><td></td></tr>
+<tr><td><code>toggle()</code></td><td>boolean</td><td></td><td></td></tr>
+<tr><td><code>isOpen()</code></td><td>boolean</td><td></td><td></td></tr>
+<tr><td><code>focus()</code></td><td>instance</td><td></td><td>Focuses the text field.</td></tr>
+<tr><td><code>refresh()</code></td><td>instance</td><td></td><td>Writes the text again.</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td></td><td>Changes options (for example <code>hour12</code>), redraws the lists, and clears the value with a warning if it no longer fits.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td></td><td></td></tr>
+</tbody>
+</table>
+<h3>Events</h3>
+<p>Fired on the native input, they bubble. The native <code>input</code> and <code>change</code> events fire for user changes (not for <code>setValue()</code>).</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Time Picker events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:time-picker:change</code></td><td>CustomEvent</td><td></td><td><code>detail</code>: <code>value</code>, <code>source</code> (<code>user</code> or <code>api</code>). Fired at every choice in a list, since the value follows the focus.</td></tr>
+<tr><td><code>bui:time-picker:invalid</code></td><td>CustomEvent</td><td></td><td>The typed text is not valid or its minutes do not fit the step.</td></tr>
+<tr><td><code>bui:time-picker:beforeopen</code></td><td>CustomEvent</td><td></td><td>Cancelable.</td></tr>
+<tr><td><code>bui:time-picker:open</code></td><td>CustomEvent</td><td></td><td></td></tr>
+<tr><td><code>bui:time-picker:beforeclose</code></td><td>CustomEvent</td><td></td><td>Cancelable.</td></tr>
+<tr><td><code>bui:time-picker:close</code></td><td>CustomEvent</td><td></td><td></td></tr>
+</tbody>
+</table>
+<div class="bui-docs-callout bui-docs-callout--warning" role="note">
+<p class="bui-docs-callout__title">Warning</p>
+<p>As with any control in the browser, a server must validate the time it receives.</p>
+</div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+<p>The field fills its container like an Input. The popup has the lists side by side (two to four columns of 4.5rem plus the buttons: about 15rem at most) and is placed from the viewport, flipping and shifting to stay on screen, so it fits at 320px. The lists scroll inside themselves (limited height) and do not scroll the page. With a coarse pointer the options and buttons reach 44px.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Time Picker keyboard</caption>
+<thead><tr><th scope="col">Where</th><th scope="col">Keys</th><th scope="col">Behavior</th></tr></thead>
+<tbody>
+<tr><td>Text field</td><td>Type a time</td><td>Checked on blur or Enter.</td></tr>
+<tr><td>Text field</td><td>Enter / Arrow Down</td><td>Enter commits a changed text (no submit), a second Enter submits the form. Arrow Down opens the popup.</td></tr>
+<tr><td>A list</td><td>Arrow Up / Down</td><td>Moves to the previous or next option and selects it at once (the selection follows the focus).</td></tr>
+<tr><td>A list</td><td>Home / End, Page Up / Page Down</td><td>First or last option; five options back or forward.</td></tr>
+<tr><td>A list</td><td>Digits</td><td>Jump to the option: <code>1</code> then <code>7</code> in the hours list chooses 17.</td></tr>
+<tr><td>A list</td><td>Arrow Left / Right</td><td>Move to the list on the side (reversed in RTL).</td></tr>
+<tr><td>A list</td><td>Enter</td><td>Closes the popup.</td></tr>
+<tr><td>Popup</td><td>Esc</td><td>Closes and returns the focus to the field or the button that opened it.</td></tr>
+<tr><td>Popup</td><td>Tab</td><td>Goes through the lists and the buttons. Tab past the last control closes the popup and goes on after the field.</td></tr>
+</tbody>
+</table>
+<h3>ARIA</h3>
+<p>Each list is a <code>role="listbox"</code> named "Hours", "Minutes", "Seconds" or "AM/PM", with <code>aria-activedescendant</code> and options with <code>aria-selected</code>. The field, the toggle button and the popup follow the same pattern as the Date Picker (the popup is a <code>dialog</code> named "Time picker", not modal). The selection that follows the focus means a screen reader hears the new option as you move.</p>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader.</strong> The lists are a custom design: a user who prefers typing can ignore them entirely, and the text field accepts the common forms. Touch was only checked with an emulated coarse pointer.</p>
+                    </section>
+
+                </div>
+                <!-- Previous / Next links are appended here by docs.js from the order in nav.js. -->
+            </div>
+            <!-- "On this page" is appended here by docs.js (visible from the XL breakpoint). -->
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-datetime.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('tp-form');
+            var out = document.getElementById('tp-form-out');
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!form.reportValidity()) { out.textContent = 'Not sent: the form is not valid.'; return; }
+                var data = new FormData(form);
+                out.textContent = 'Would send date=' + data.get('date') + ' and time=' + data.get('time');
+            });
+            form.addEventListener('reset', function () { out.textContent = 'Nothing sent yet.'; });
+            BUI_DOCS_PLAYGROUND.define('time-picker', {
+                title: 'Time Picker playground',
+                controls: [
+                    { type: 'radio-group', name: 'hours', label: 'Hours', default: 'auto', options: [{ value: 'auto', label: 'Language' }, { value: '12', label: '12-hour' }, { value: '24', label: '24-hour' }] },
+                    { type: 'select', name: 'minuteStep', label: 'Minute step', default: '1', options: ['1', '5', '10', '15', '30'] },
+                    { type: 'switch', name: 'seconds', label: 'Seconds', default: false },
+                    { type: 'radio-group', name: 'size', label: 'Size', default: 'md', options: [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }] },
+                    { type: 'text', name: 'value', label: 'Value (HH:mm)', default: '14:30', maxLength: 8 },
+                    { type: 'switch', name: 'clearable', label: 'Clearable', default: false },
+                    { type: 'switch', name: 'showNow', label: 'Now button', default: true },
+                    { type: 'switch', name: 'required', label: 'Required', default: false },
+                    { type: 'switch', name: 'disabled', label: 'Disabled', default: false }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s, h) {
+                    var attrs = ['class="bui-input"', 'id="pg-time"', 'name="time"', 'data-bui-time-picker'];
+                    if (s.hours !== 'auto') { attrs.push('data-bui-hour12="' + (s.hours === '12') + '"'); }
+                    if (s.minuteStep !== '1') { attrs.push('data-bui-minute-step="' + s.minuteStep + '"'); }
+                    if (s.seconds) { attrs.push('data-bui-seconds'); }
+                    if (s.size !== 'md') { attrs.push('data-bui-size="' + s.size + '"'); }
+                    if (s.clearable) { attrs.push('data-bui-clearable'); }
+                    if (!s.showNow) { attrs.push('data-bui-show-now="false"'); }
+                    if (s.value) { attrs.push('value="' + h.escape(s.value) + '"'); }
+                    if (s.required) { attrs.push('required'); }
+                    if (s.disabled) { attrs.push('disabled'); }
+                    return '<label class="bui-form-label" for="pg-time">Time</label>\n<input ' + attrs.join(' ') + '>';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

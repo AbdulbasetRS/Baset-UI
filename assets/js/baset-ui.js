@@ -2872,6 +2872,9 @@
         };
     }
 
+    /* The floating layer is public (an Extension, such as the date and time pickers, builds on it). Its contract is in instructions/JAVASCRIPT_API.md. */
+    BUI.floating = floatingController;
+
     /* Adds a listener and returns what removes it. */
     function listen(target, type, handler, opts) {
         target.addEventListener(type, handler, opts);

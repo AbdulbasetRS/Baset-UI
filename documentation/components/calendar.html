@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calendar - Baset-UI Documentation</title>
+    <meta name="description" content="Calendar: a month, year and decade grid that selects one date, a range or several dates, with limits, disabled dates, events and full keyboard support.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-datetime.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Calendar</h1>
+                    <p class="bui-docs-lead">A month grid with year and decade views. It selects one date, a range or several dates, marks simple events, and works with the keyboard as an ARIA grid. Dates are calendar dates (YYYY-MM-DD) with no time zone.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+<p>Calendar is part of the date and time <strong>Extension</strong> (<code>baset-ui-datetime</code>), together with the Date Engine (<code>BUI.date</code>), the Date Picker and the Time Picker. Load its CSS after <code>baset-ui.css</code> and its JavaScript after <code>baset-ui.js</code>. It registers itself with the public <code>BUI.register()</code>, so the Core does not need to change or even know it. It draws its arrows with CSS masks, so the icon Extension is not required.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-datetime.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-datetime.js"&gt;&lt;/script&gt;</code></pre>
+<p>The Extension is 107,426 bytes of JavaScript (24,243 gzip) and 24,811 bytes of CSS (5,255 gzip), both unminified. The pickers need <code>BUI.floating</code> (the floating layer of the Core, also used by Select, Menu and Popover), so use the <code>baset-ui.js</code> of this version.</p>
+<p>The component has texts of its own (button names, the announcements). They are English by default, and with a language loaded by <code>BUI.locale</code> they come from the <code>calendar.*</code> keys of the language files (<code>en</code>, <code>ar</code> and <code>fr</code> include them: the keys stay in the base language files). Month and weekday names, the numerals and the first day of the week come from <code>Intl</code> for the active language.</p>
+<p>Decisions that apply to the three date and time components:</p>
+<ul>
+<li><strong>Extension, not Core.</strong> By the owner decision the whole date and time code is one Extension outside the size limit of the Core. The popups of the pickers use <code>BUI.floating</code>, so they also open inside a Dialog or a Drawer.</li>
+<li><strong>Time zone.</strong> A date is a calendar date with no time and no zone, written <code>YYYY-MM-DD</code>. The engine never converts zones, and the arithmetic is done on UTC day numbers, so a daylight-saving change never moves a date. "Today" is the local date of the device, or the date in an IANA zone when you give <code>timeZone</code>.</li>
+<li><strong>Gregorian only.</strong> The Hijri calendar is a future decision that has to be raised before it is built.</li>
+</ul>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+<p>Change the options and the calendar and the code update together. The preview is a real calendar. The options that need a function (<code>disabledDates</code> as a function, <code>events</code>, <code>onChange</code>) are JavaScript only and are not in the playground.</p>
+<div data-docs-playground="calendar"></div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+<p>A bare element is enough. It shows the current month and selects one date.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-calendar" data-bui-calendar aria-label="Calendar"></div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-calendar" data-bui-calendar aria-label="Calendar"&gt;&lt;/div&gt;</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+<h3>Views</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Calendar views</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">What it shows</th><th scope="col">How to reach it</th></tr></thead>
+<tbody>
+<tr><td><code>month</code></td><td>The days of a month in six weeks (a fixed height)</td><td>Default. Click a year view cell, or choose a day</td></tr>
+<tr><td><code>year</code></td><td>The twelve months of a year</td><td>Click the title in the month view</td></tr>
+<tr><td><code>decade</code></td><td>Twelve years (the ten of the decade and one on each side)</td><td>Click the title in the year view</td></tr>
+</tbody>
+</table>
+<h3>Selection</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Selection modes</caption>
+<thead><tr><th scope="col">Value of selection</th><th scope="col">Behavior</th><th scope="col">Value format</th></tr></thead>
+<tbody>
+<tr><td><code>single</code></td><td>One date. Selecting another replaces it.</td><td><code>"2026-11-29"</code></td></tr>
+<tr><td><code>range</code></td><td>The first click sets the start, the second sets the end (reversed clicks are swapped). A third click starts again.</td><td><code>{ start, end }</code> (input also accepts <code>"a/b"</code>)</td></tr>
+<tr><td><code>multiple</code></td><td>Each click adds or removes a date.</td><td><code>["2026-11-03", "2026-11-05"]</code> (input also accepts <code>"a,b"</code>)</td></tr>
+</tbody>
+</table>
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Calendar options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>selection</code></td><td>string</td><td><code>single</code></td><td><code>data-bui-selection</code></td><td><code>single</code>, <code>range</code> or <code>multiple</code>.</td></tr>
+<tr><td><code>value</code></td><td>string | array | object</td><td>none</td><td><code>data-bui-value</code></td><td>The initial value, in the format of the selection mode. A disabled or invalid value is ignored with a warning.</td></tr>
+<tr><td><code>min</code></td><td>string</td><td>none</td><td><code>data-bui-min</code></td><td>The earliest date (YYYY-MM-DD). Earlier days are disabled and the navigation stops there.</td></tr>
+<tr><td><code>max</code></td><td>string</td><td>none</td><td><code>data-bui-max</code></td><td>The latest date. If min is after max both are ignored with a warning.</td></tr>
+<tr><td><code>disabledDates</code></td><td>array | string | function</td><td>none</td><td><code>data-bui-disabled-dates</code></td><td>Dates that cannot be selected: an array, a comma separated list, or a function <code>(date, iso) =&gt; boolean</code> (called with a JavaScript Date at local noon and the ISO string). In HTML only the list forms work.</td></tr>
+<tr><td><code>weekStart</code></td><td>number</td><td>-1</td><td><code>data-bui-week-start</code></td><td>The first day of the week: 0 (Sunday) to 6 (Saturday). -1 uses the active language.</td></tr>
+<tr><td><code>view</code></td><td>string</td><td><code>month</code></td><td><code>data-bui-view</code></td><td>The first view: <code>month</code>, <code>year</code> or <code>decade</code>.</td></tr>
+<tr><td><code>showOutsideDays</code></td><td>boolean</td><td>true</td><td><code>data-bui-show-outside-days</code></td><td>Shows the days of the neighbor months in the first and last week. They can be selected.</td></tr>
+<tr><td><code>events</code></td><td>array</td><td>none</td><td>(JavaScript only)</td><td><code>[{ date, label, variant }]</code>: a dot under the day (up to three) and the label in the accessible name. <code>variant</code>: primary, secondary, success, warning, danger or info.</td></tr>
+<tr><td><code>timeZone</code></td><td>string</td><td>none</td><td><code>data-bui-time-zone</code></td><td>An IANA zone (for example <code>Africa/Cairo</code>) used only to find "today".</td></tr>
+<tr><td><code>label</code></td><td>string</td><td>"Calendar"</td><td><code>data-bui-label</code></td><td>The accessible name, when the element has no <code>aria-label</code> or <code>aria-labelledby</code>.</td></tr>
+<tr><td><code>onChange</code></td><td>function</td><td>none</td><td>(JavaScript only)</td><td><code>onChange(value, detail)</code>, called with the event detail.</td></tr>
+</tbody>
+</table>
+<h3>States</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Calendar states</caption>
+<thead><tr><th scope="col">State</th><th scope="col">How it is set</th><th scope="col">How it looks</th></tr></thead>
+<tbody>
+<tr><td>Selected</td><td><code>aria-selected="true"</code></td><td>Filled circle (every day inside a range is selected, and the range is also tinted)</td></tr>
+<tr><td>Today</td><td><code>aria-current="date"</code></td><td>A ring (not only color)</td></tr>
+<tr><td>Disabled</td><td><code>aria-disabled="true"</code></td><td>Struck through and muted</td></tr>
+<tr><td>Outside the month</td><td>class <code>is-outside</code></td><td>Muted</td></tr>
+<tr><td>Has events</td><td>class <code>has-event</code></td><td>Colored dots under the number</td></tr>
+</tbody>
+</table>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+<h3>Range</h3>
+<p>Click a start day and move the pointer: the days in between are previewed. The result is read with <code>getValue()</code>.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-calendar" data-bui-calendar data-bui-selection="range" data-bui-value="2026-11-05/2026-11-12" aria-label="Choose a range"></div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-calendar" data-bui-calendar data-bui-selection="range" data-bui-value="2026-11-05/2026-11-12" aria-label="Choose a range"&gt;&lt;/div&gt;</code></pre>
+<h3>Several dates</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-calendar" data-bui-calendar data-bui-selection="multiple" data-bui-value="2026-11-03,2026-11-05,2026-11-19" aria-label="Choose dates"></div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-calendar" data-bui-calendar data-bui-selection="multiple" data-bui-value="2026-11-03,2026-11-05,2026-11-19" aria-label="Choose dates"&gt;&lt;/div&gt;</code></pre>
+<h3>Limits and disabled dates</h3>
+<p>Only the days from 10 to 20 of November 2026 can be chosen, and the 12th and 13th are disabled. The previous and next buttons stop at the limits.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-calendar" data-bui-calendar data-bui-value="2026-11-15" data-bui-min="2026-11-10" data-bui-max="2026-11-20" data-bui-disabled-dates="2026-11-12,2026-11-13" aria-label="Limited calendar"></div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-calendar" data-bui-calendar data-bui-value="2026-11-15" data-bui-min="2026-11-10" data-bui-max="2026-11-20" data-bui-disabled-dates="2026-11-12,2026-11-13" aria-label="Limited calendar"&gt;&lt;/div&gt;</code></pre>
+<h3>Week start</h3>
+<p>The first day of the week follows the language (Saturday for Arabic, Sunday for English in the US, Monday for French). Set it explicitly with <code>weekStart</code>.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-calendar" data-bui-calendar data-bui-value="2026-11-15" data-bui-week-start="6" aria-label="Week starting on Saturday"></div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-calendar" data-bui-calendar data-bui-value="2026-11-15" data-bui-week-start="6" aria-label="Week starting on Saturday"&gt;&lt;/div&gt;</code></pre>
+<h3>Events</h3>
+<p>Events are passed from JavaScript. The days and labels below are sample data of this page, not real events.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-calendar" id="ex-events" aria-label="Calendar with events"></div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-calendar" id="events" aria-label="Calendar with events"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+    BUI.calendar(document.getElementById('events'), {
+        value: '2026-11-15',
+        events: [
+            { date: '2026-11-18', label: 'Release', variant: 'success' },
+            { date: '2026-11-18', label: 'Review' },
+            { date: '2026-11-24', label: 'Deadline', variant: 'danger' }
+        ]
+    });
+&lt;/script&gt;</code></pre>
+<h3>A disabled rule as a function</h3>
+<p>No Sundays and no Fridays (a sample rule, written for this page). The function receives a JavaScript Date and the ISO string.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-calendar" id="ex-fn" aria-label="Calendar without Fridays and Sundays"></div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="javascript"><code>BUI.calendar(document.getElementById('weekdays'), {
+    disabledDates: function (date, iso) {
+        return date.getDay() === 0 || date.getDay() === 5;
+    }
+});</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+<h3>Initialization</h3>
+<p>From HTML with <code>data-bui-calendar</code> (the automatic init), or from JavaScript. The element is filled by the component and restored by <code>destroy()</code>.</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>var calendar = BUI.calendar('#my-calendar', {
+    selection: 'range',
+    min: '2026-01-01',
+    onChange: function (value, detail) { console.log(value, detail.complete); }
+});</code></pre>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Calendar methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>getValue()</code></td><td>value</td><td></td><td>The value: a string or <code>null</code> (single), <code>{ start, end }</code> (range), an array (multiple).</td></tr>
+<tr><td><code>setValue(value)</code></td><td>instance</td><td></td><td>Sets the value without events. A value that is not valid or is disabled is ignored with a warning. The view moves to it.</td></tr>
+<tr><td><code>clear()</code></td><td>instance</td><td></td><td>Clears the selection and fires <code>change</code> with source <code>api</code>.</td></tr>
+<tr><td><code>getView()</code></td><td>string</td><td></td><td>The current view.</td></tr>
+<tr><td><code>setView(view)</code></td><td>instance</td><td></td><td>Changes to <code>month</code>, <code>year</code> or <code>decade</code>.</td></tr>
+<tr><td><code>goTo(date)</code></td><td>instance</td><td></td><td>Shows the month of a date (clamped to min and max) without selecting it.</td></tr>
+<tr><td><code>next()</code></td><td>instance</td><td></td><td>Next month, year or decade, by the view. Does nothing past the limits.</td></tr>
+<tr><td><code>prev()</code></td><td>instance</td><td></td><td>The previous one.</td></tr>
+<tr><td><code>focus()</code></td><td>instance</td><td></td><td>Moves the focus to the focusable day.</td></tr>
+<tr><td><code>refresh()</code></td><td>instance</td><td></td><td>Draws again, for example after the language changed outside the Locale Manager.</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td></td><td>Changes options. Unknown names are reported. The value is kept when it still fits.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td></td><td>Removes the listeners and the timers and restores the element.</td></tr>
+</tbody>
+</table>
+<h3>Events</h3>
+<p>The events are fired on the element and bubble. None can be canceled.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Calendar events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:calendar:change</code></td><td>CustomEvent</td><td></td><td><code>detail</code>: <code>value</code>, <code>source</code> (<code>user</code> or <code>api</code>), <code>complete</code> (false while a range has only its start), <code>date</code> (the clicked day, for user changes).</td></tr>
+<tr><td><code>bui:calendar:navigate</code></td><td>CustomEvent</td><td></td><td>The shown month, year or decade changed. <code>detail</code>: <code>year</code>, <code>month</code>, <code>view</code>.</td></tr>
+<tr><td><code>bui:calendar:view</code></td><td>CustomEvent</td><td></td><td>The view changed. <code>detail</code>: <code>view</code>, <code>previousView</code>.</td></tr>
+</tbody>
+</table>
+<h3>Date Engine (BUI.date)</h3>
+<p>The pure functions that the Calendar and the pickers use are public, so applications can reuse them. A date is a string <code>YYYY-MM-DD</code>; a JavaScript <code>Date</code> is read by its local year, month and day and <code>{ year, month, day }</code> is accepted too.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">BUI.date functions</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>today(timeZone?)</code></td><td>string</td><td></td><td>Today as an ISO date, local or in an IANA zone.</td></tr>
+<tr><td><code>toISO(value)</code></td><td>string</td><td></td><td>The ISO date, or <code>""</code> when it is not a real date.</td></tr>
+<tr><td><code>isValid(value)</code></td><td>boolean</td><td></td><td>True for a real calendar date (no 31 February).</td></tr>
+<tr><td><code>parse(text, format?, lang?)</code></td><td>string</td><td></td><td>Text to ISO with the format tokens (below). <code>""</code> when the text is not a date. Reads Latin, Arabic-Indic and Persian digits, and always accepts the ISO form.</td></tr>
+<tr><td><code>format(value, format?, lang?)</code></td><td>string</td><td></td><td>An ISO date to text with the format tokens.</td></tr>
+<tr><td><code>isLeapYear(year)</code></td><td>boolean</td><td></td><td></td></tr>
+<tr><td><code>daysInMonth(year, month)</code></td><td>number</td><td></td><td>Month is 1 to 12.</td></tr>
+<tr><td><code>dayOfWeek(value)</code></td><td>number</td><td></td><td>0 (Sunday) to 6, or -1.</td></tr>
+<tr><td><code>firstDayOfWeek(lang?)</code></td><td>number</td><td></td><td>0 (Sunday) to 6, from <code>Intl.Locale</code> with a region table as a fallback.</td></tr>
+<tr><td><code>monthNames(lang?, style?)</code></td><td>array</td><td></td><td>Twelve names, January first. Style: long, short or narrow.</td></tr>
+<tr><td><code>weekdayNames(lang?, style?)</code></td><td>array</td><td></td><td>Seven names, Sunday first.</td></tr>
+<tr><td><code>monthMatrix(year, month, weekStart?, lang?)</code></td><td>array</td><td></td><td>Six weeks of seven <code>{ iso, y, m, d, outside }</code> days.</td></tr>
+<tr><td><code>addDays(value, n)</code></td><td>string</td><td></td><td>Also <code>addMonths</code> (the day is clamped: 31 January plus a month is 28 February) and <code>addYears</code>.</td></tr>
+<tr><td><code>diffDays(a, b)</code></td><td>number</td><td></td><td>Days from a to b. <code>NaN</code> for invalid dates.</td></tr>
+<tr><td><code>compare(a, b)</code></td><td>number</td><td></td><td>-1, 0 or 1.</td></tr>
+<tr><td><code>isDisabled(value, constraints)</code></td><td>boolean</td><td></td><td>Checks <code>{ min, max, disabledDates }</code>.</td></tr>
+</tbody>
+</table>
+<p>Format tokens: <code>YYYY</code> <code>YY</code> <code>MMMM</code> <code>MMM</code> <code>MM</code> <code>M</code> <code>DD</code> <code>D</code> <code>dddd</code> <code>ddd</code>, and <code>[text]</code> for a literal. Names and digits follow the language.</p>
+<div class="bui-docs-callout bui-docs-callout--note" role="note">
+<p class="bui-docs-callout__title">Note</p>
+<p>The engine and its structures are documented here as a public API, but the format tokens are the only formatting language: other Intl styles are not exposed. Anything that changes the time zone or the calendar system is out of scope.</p>
+</div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+<p>The calendar fills its container up to <code>--bui-calendar-width</code> (16.5rem) and the weeks never wrap or overflow: at 320px it stays inside its container. With a coarse pointer (touch) the days, the title and the buttons grow to 44px targets, and the maximum width grows with them. Month names are never shortened. The year and decade views use wider cells.</p>
+<p>The six-week grid has a fixed height, so changing the month does not move what is below the calendar.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Calendar keyboard</caption>
+<thead><tr><th scope="col">Keys</th><th scope="col">Month view</th><th scope="col">Year and decade views</th></tr></thead>
+<tbody>
+<tr><td>Arrow Left / Right</td><td>Previous or next day (reversed in RTL)</td><td>Previous or next month or year (reversed in RTL)</td></tr>
+<tr><td>Arrow Up / Down</td><td>Previous or next week</td><td>Three cells up or down</td></tr>
+<tr><td>Home / End</td><td>First or last day of the week</td><td>First or last cell of the row</td></tr>
+<tr><td>Page Up / Page Down</td><td>Previous or next month</td><td>Previous or next year (year view) or decade (decade view)</td></tr>
+<tr><td>Shift + Page Up / Page Down</td><td>Previous or next year</td><td></td></tr>
+<tr><td>Enter / Space</td><td>Select the day</td><td>Open that month (from the year view) or year (from the decade view)</td></tr>
+<tr><td>Tab</td><td>The grid is one tab stop (roving tabindex); Tab also reaches the title and the previous and next buttons</td><td></td></tr>
+</tbody>
+</table>
+<p>Disabled days can be focused (so a keyboard user can find out why) but cannot be selected. The focus never leaves the min and max limits.</p>
+<h3>ARIA</h3>
+<p>The element is a <code>group</code> with a name. The grid is a <code>table</code> with <code>role="grid"</code> labelled by the title, the column headers carry the full weekday name, and every day is a <code>gridcell</code> with <code>aria-selected</code>, the full date as its name (and the event labels), <code>aria-current="date"</code> for today and <code>aria-disabled</code>. The title is a live region, so a change of month is announced, and a hidden status region announces selections ("2 December 2026 selected", the start of a range, a finished range). The previous and next buttons use <code>aria-disabled</code> at the limits so the focus is not lost.</p>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader.</strong> The structure follows the WAI-ARIA Authoring Practices date picker, but what NVDA, JAWS or VoiceOver announce has not been verified. The measured contrast is in the changelog. Today and disabled days do not depend on color alone (a ring and a strike-through).</p>
+                    </section>
+
+                </div>
+                <!-- Previous / Next links are appended here by docs.js from the order in nav.js. -->
+            </div>
+            <!-- "On this page" is appended here by docs.js (visible from the XL breakpoint). -->
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-datetime.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            BUI.calendar(document.getElementById('ex-events'), {
+                value: '2026-11-15',
+                events: [
+                    { date: '2026-11-18', label: 'Release', variant: 'success' },
+                    { date: '2026-11-18', label: 'Review' },
+                    { date: '2026-11-24', label: 'Deadline', variant: 'danger' }
+                ]
+            });
+            BUI.calendar(document.getElementById('ex-fn'), {
+                disabledDates: function (date) { return date.getDay() === 0 || date.getDay() === 5; }
+            });
+            BUI_DOCS_PLAYGROUND.define('calendar', {
+                title: 'Calendar playground',
+                controls: [
+                    { type: 'radio-group', name: 'selection', label: 'Selection', default: 'single', options: [{ value: 'single', label: 'Single' }, { value: 'range', label: 'Range' }, { value: 'multiple', label: 'Multiple' }] },
+                    { type: 'radio-group', name: 'view', label: 'First view', default: 'month', options: [{ value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }, { value: 'decade', label: 'Decade' }] },
+                    { type: 'select', name: 'weekStart', label: 'Week starts on', default: '-1', options: [{ value: '-1', label: 'The language' }, { value: '0', label: 'Sunday' }, { value: '1', label: 'Monday' }, { value: '6', label: 'Saturday' }] },
+                    { type: 'text', name: 'value', label: 'Value (YYYY-MM-DD, a/b or a,b)', default: '2026-11-15', maxLength: 32 },
+                    { type: 'text', name: 'min', label: 'Min (YYYY-MM-DD)', default: '', maxLength: 10 },
+                    { type: 'text', name: 'max', label: 'Max (YYYY-MM-DD)', default: '', maxLength: 10 },
+                    { type: 'text', name: 'disabled', label: 'Disabled dates (a,b)', default: '', maxLength: 60 },
+                    { type: 'switch', name: 'outside', label: 'Show outside days', default: true }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s, h) {
+                    var attrs = ['class="bui-calendar"', 'data-bui-calendar', 'aria-label="Calendar"'];
+                    if (s.selection !== 'single') { attrs.push('data-bui-selection="' + s.selection + '"'); }
+                    if (s.view !== 'month') { attrs.push('data-bui-view="' + s.view + '"'); }
+                    if (s.weekStart !== '-1') { attrs.push('data-bui-week-start="' + s.weekStart + '"'); }
+                    if (s.value) { attrs.push('data-bui-value="' + h.escape(s.value) + '"'); }
+                    if (s.min) { attrs.push('data-bui-min="' + h.escape(s.min) + '"'); }
+                    if (s.max) { attrs.push('data-bui-max="' + h.escape(s.max) + '"'); }
+                    if (s.disabled) { attrs.push('data-bui-disabled-dates="' + h.escape(s.disabled) + '"'); }
+                    if (!s.outside) { attrs.push('data-bui-show-outside-days="false"'); }
+                    return '<div ' + attrs.join(' ') + '></div>';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+/*!
+ * Baset-UI - Extension: Date and time (Calendar, Date Picker, Time Picker)
+ * Version: 0.0.0-foundation
+ *
+ * Task 20. Load after baset-ui.css (it uses the Button rules, the visually hidden utility and the tokens of the Core) and use it with assets/js/extensions/baset-ui-datetime.js.
+ * Component tokens are in Layer 3, redeclared on every scope like the Core ones (instructions/RTL_LTR_AND_THEMES.md).
+ */
+
+/* Component tokens (Layer 3: var() only) */
+:root,
+[data-bui-mode],
+[data-bui-theme] {
+    /* Calendar tokens (Task 20). */
+    --bui-calendar-bg: var(--bui-color-bg);
+    --bui-calendar-color: var(--bui-color-text);
+    --bui-calendar-muted-color: var(--bui-color-text-muted);
+    --bui-calendar-border-color: var(--bui-color-border);
+    --bui-calendar-border-width: var(--bui-border-width);
+    --bui-calendar-radius: var(--bui-radius-md);
+    --bui-calendar-padding: var(--bui-space-2);
+    --bui-calendar-width: calc(var(--bui-space-6) * 5.5);
+    --bui-calendar-font-size: var(--bui-font-size-base);
+    --bui-calendar-cell-size: var(--bui-space-5);
+    --bui-calendar-touch-cell-size: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-calendar-nav-size: var(--bui-space-5);
+    --bui-calendar-hover-bg: var(--bui-color-surface);
+    --bui-calendar-selected-bg: var(--bui-color-primary);
+    --bui-calendar-selected-color: var(--bui-color-primary-contrast);
+    --bui-calendar-selected-hover-bg: var(--bui-color-primary-hover);
+    --bui-calendar-range-bg: var(--bui-color-primary-subtle);
+    --bui-calendar-today-ring: var(--bui-color-primary);
+    --bui-calendar-duration: var(--bui-duration-fast);
+    --bui-calendar-easing: var(--bui-easing-standard);
+
+    /* Picker tokens (Task 20), shared by Date Picker and Time Picker: the control follows the Input and Select look, the panel the Select list look. */
+    --bui-picker-font-size-sm: var(--bui-font-size-sm);
+    --bui-picker-font-size-md: var(--bui-font-size-base);
+    --bui-picker-font-size-lg: var(--bui-font-size-lg);
+    --bui-picker-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
+    --bui-picker-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
+    --bui-picker-height-lg: var(--bui-space-6);
+    --bui-picker-touch-height-sm: calc(var(--bui-space-5) + var(--bui-space-2));
+    --bui-picker-touch-height-md: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-picker-touch-height-lg: var(--bui-space-6);
+    --bui-picker-padding-x-sm: var(--bui-space-2);
+    --bui-picker-padding-x-md: calc(var(--bui-space-2) + var(--bui-space-1));
+    --bui-picker-padding-x-lg: var(--bui-space-3);
+    --bui-picker-border-width: var(--bui-border-width);
+    --bui-picker-radius: var(--bui-radius-md);
+    --bui-picker-bg: var(--bui-color-bg);
+    --bui-picker-color: var(--bui-color-text);
+    --bui-picker-border-color: var(--bui-color-border-strong);
+    --bui-picker-hover-border-color: var(--bui-color-neutral-700);
+    --bui-picker-focus-border-color: var(--bui-color-focus);
+    --bui-picker-placeholder-color: var(--bui-color-text-muted);
+    --bui-picker-disabled-bg: var(--bui-color-surface);
+    --bui-picker-disabled-color: var(--bui-color-text-muted);
+    --bui-picker-disabled-border-color: var(--bui-color-border);
+    --bui-picker-valid-color: var(--bui-color-success);
+    --bui-picker-invalid-color: var(--bui-color-danger);
+    --bui-picker-icon-size: var(--bui-space-3);
+    --bui-picker-icon-color: var(--bui-color-text-muted);
+    --bui-picker-gap: var(--bui-space-1);
+    --bui-picker-panel-bg: var(--bui-color-bg);
+    --bui-picker-panel-color: var(--bui-color-text);
+    --bui-picker-panel-border-color: var(--bui-color-border);
+    --bui-picker-panel-border-width: var(--bui-border-width);
+    --bui-picker-panel-radius: var(--bui-radius-md);
+    --bui-picker-panel-shadow: var(--bui-shadow-lg);
+    --bui-picker-panel-padding: var(--bui-space-2);
+    --bui-picker-z: var(--bui-z-dropdown);
+    --bui-picker-duration: var(--bui-duration-base);
+    --bui-picker-easing: var(--bui-easing-standard);
+
+    /* Time Picker list tokens (Task 20). */
+    --bui-time-picker-column-width: calc(var(--bui-space-6) + var(--bui-space-2));
+    --bui-time-picker-column-height: calc(var(--bui-space-6) * 4.5);
+    --bui-time-picker-option-height: var(--bui-space-5);
+    --bui-time-picker-touch-option-height: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-time-picker-gap: var(--bui-space-1);
+    --bui-time-picker-hover-bg: var(--bui-color-surface);
+    --bui-time-picker-selected-bg: var(--bui-color-primary);
+    --bui-time-picker-selected-color: var(--bui-color-primary-contrast);
+}
+
+/* ---------------------------------------------------------------------
+ * Calendar (Task 20). A month grid with a year and a decade view (BUI.calendar, data-bui-calendar). The script draws the header and the grid into the element.
+ *   - Component tokens: --bui-calendar-* (Layer 3, themeable). Internal --bui-calendar-_* are not API.
+ *   - State by attribute: aria-selected (selected, and every day inside a range), aria-current="date" (today), aria-disabled; classes is-outside, is-empty,
+ *     is-range-start, is-range-end, is-in-range, is-in-preview and has-event (set by the script, no standard attribute exists for them).
+ *   - Today is a ring and a disabled day is struck through, so neither depends on color alone. Arrows are CSS masks (no icon Extension needed) and
+ *     flip in RTL. The focus ring is drawn inside the cell.
+ * --------------------------------------------------------------------- */
+.bui-calendar {
+    --bui-calendar-_cell: var(--bui-calendar-cell-size);
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--bui-calendar-width);
+    padding: var(--bui-calendar-padding);
+    color: var(--bui-calendar-color);
+    font-size: var(--bui-calendar-font-size);
+    line-height: var(--bui-line-height-snug);
+    background-color: var(--bui-calendar-bg);
+    border: var(--bui-calendar-border-width) solid var(--bui-calendar-border-color);
+    border-radius: var(--bui-calendar-radius);
+    text-align: start;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.bui-calendar__header { display: flex; align-items: center; gap: var(--bui-space-1); margin-block-end: var(--bui-space-1); }
+.bui-calendar__title { flex: 1 1 auto; min-inline-size: 0; }
+.bui-calendar__heading,
+.bui-calendar__nav {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--bui-radius-sm);
+    cursor: pointer;
+}
+.bui-calendar__heading { inline-size: 100%; min-block-size: var(--bui-calendar-nav-size); padding-inline: var(--bui-space-2); font-weight: var(--bui-font-weight-semibold); text-align: center; }
+.bui-calendar__heading[aria-disabled="true"] { cursor: default; }
+.bui-calendar__nav { flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: var(--bui-calendar-nav-size); block-size: var(--bui-calendar-nav-size); }
+.bui-calendar__nav[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.bui-calendar__icon {
+    display: block;
+    inline-size: var(--bui-space-3);
+    block-size: var(--bui-space-3);
+    background-color: currentColor;
+    -webkit-mask: var(--bui-calendar-_icon) center / contain no-repeat;
+    mask: var(--bui-calendar-_icon) center / contain no-repeat;
+}
+.bui-calendar__nav--prev .bui-calendar__icon { --bui-calendar-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z'/%3E%3C/svg%3E"); }
+.bui-calendar__nav--next .bui-calendar__icon { --bui-calendar-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z'/%3E%3C/svg%3E"); }
+.bui-calendar__nav:dir(rtl) .bui-calendar__icon { transform: scaleX(-1); }
+@media (hover: hover) {
+    .bui-calendar__heading:not([aria-disabled="true"]):hover,
+    .bui-calendar__nav:not([aria-disabled="true"]):hover { background-color: var(--bui-calendar-hover-bg); }
+}
+.bui-calendar__heading:focus-visible,
+.bui-calendar__nav:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: 0; }
+
+.bui-calendar__grid { inline-size: 100%; border-collapse: collapse; table-layout: fixed; }
+.bui-calendar__weekday { padding-block: var(--bui-space-1); color: var(--bui-calendar-muted-color); font-size: 0.875em; font-weight: var(--bui-font-weight-medium); text-align: center; }
+.bui-calendar__cell { position: relative; padding: 0; text-align: center; vertical-align: middle; cursor: pointer; }
+.bui-calendar__cell.is-empty { cursor: default; }
+.bui-calendar__day {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--bui-calendar-_cell);
+    block-size: var(--bui-calendar-_cell);
+    border-radius: 50%;
+    transition: background-color var(--bui-calendar-duration) var(--bui-calendar-easing);
+}
+.bui-calendar__cell.is-outside { color: var(--bui-calendar-muted-color); }
+.bui-calendar__cell[aria-current="date"] .bui-calendar__day { box-shadow: inset 0 0 0 var(--bui-border-width-thick) var(--bui-calendar-today-ring); }
+.bui-calendar__cell[aria-selected="true"]:not(.is-in-range) .bui-calendar__day { color: var(--bui-calendar-selected-color); background-color: var(--bui-calendar-selected-bg); }
+.bui-calendar__cell.is-in-range,
+.bui-calendar__cell.is-in-preview { background-color: var(--bui-calendar-range-bg); }
+.bui-calendar__cell[aria-disabled="true"] { color: var(--bui-calendar-muted-color); text-decoration: line-through; cursor: not-allowed; }
+@media (hover: hover) {
+    .bui-calendar__cell:not([aria-disabled="true"]):not(.is-empty):hover .bui-calendar__day { background-color: var(--bui-calendar-hover-bg); }
+    .bui-calendar__cell[aria-selected="true"]:not(.is-in-range):not([aria-disabled="true"]):hover .bui-calendar__day { background-color: var(--bui-calendar-selected-hover-bg); }
+}
+.bui-calendar__cell:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: -2px; border-radius: var(--bui-radius-sm); }
+.bui-calendar__dots { position: absolute; inset-block-end: 1px; inset-inline: 0; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
+.bui-calendar__dot { inline-size: 4px; block-size: 4px; background-color: var(--bui-color-primary); border-radius: 50%; }
+.bui-calendar__dot--secondary { background-color: var(--bui-color-secondary); }
+.bui-calendar__dot--success { background-color: var(--bui-color-success); }
+.bui-calendar__dot--warning { background-color: var(--bui-color-warning); }
+.bui-calendar__dot--danger { background-color: var(--bui-color-danger); }
+.bui-calendar__dot--info { background-color: var(--bui-color-info); }
+.bui-calendar__cell[aria-selected="true"]:not(.is-in-range) .bui-calendar__dot { background-color: var(--bui-calendar-selected-color); }
+.bui-calendar__grid--year .bui-calendar__cell,
+.bui-calendar__grid--decade .bui-calendar__cell { padding-block: var(--bui-space-1); }
+.bui-calendar__grid--year .bui-calendar__day,
+.bui-calendar__grid--decade .bui-calendar__day { inline-size: calc(100% - var(--bui-space-2)); block-size: calc(var(--bui-calendar-_cell) * 1.25); border-radius: var(--bui-radius-md); }
+@media (pointer: coarse) {
+    .bui-calendar { --bui-calendar-_cell: max(var(--bui-calendar-cell-size), var(--bui-calendar-touch-cell-size)); }
+    .bui-calendar__nav { inline-size: max(var(--bui-calendar-nav-size), var(--bui-calendar-touch-cell-size)); block-size: max(var(--bui-calendar-nav-size), var(--bui-calendar-touch-cell-size)); }
+    .bui-calendar__heading { min-block-size: max(var(--bui-calendar-nav-size), var(--bui-calendar-touch-cell-size)); }
+    .bui-calendar { max-inline-size: calc(var(--bui-calendar-touch-cell-size) * 7 + var(--bui-calendar-padding) * 2 + var(--bui-calendar-border-width) * 2); }
+}
+@media (forced-colors: active) {
+    .bui-calendar__icon { background-color: ButtonText; }
+    .bui-calendar__cell[aria-selected="true"] .bui-calendar__day { color: HighlightText; background-color: Highlight; forced-color-adjust: none; }
+    .bui-calendar__cell[aria-current="date"] .bui-calendar__day { outline: 2px solid CanvasText; outline-offset: -2px; }
+    .bui-calendar__cell.is-in-range { background-color: transparent; outline: 1px dashed Highlight; outline-offset: -2px; }
+    .bui-calendar__dot { background-color: CanvasText; }
+}
+
+/* ---------------------------------------------------------------------
+ * Date Picker (Task 20), and the shared Picker control that the Time Picker (below) also uses (BUI.datePicker, data-bui-date-picker). The script wraps the
+ * native <input> (kept for forms, hidden and out of the Tab order, like Select) and adds the control (.bui-picker__control: text input, clear and
+ * toggle buttons) and the floating panel (.bui-picker__panel) that holds the Calendar.
+ *   - Tokens: --bui-picker-* (shared by Date Picker and Time Picker). Sizes: --sm and --lg (the default is md). Internal --bui-picker-_* are not API.
+ *   - State: is-open (panel), is-valid, is-invalid, is-disabled, is-readonly and has-value on the wrapper; aria-expanded on the toggle.
+ *   - The panel is moved out of the wrapper while open (to the page, or into the open Dialog), so its styles never depend on the wrapper.
+ *   - Icons (calendar, clock, clear) are CSS masks, so the component does not need the icon Extension.
+ * --------------------------------------------------------------------- */
+@keyframes bui-picker-in { from { opacity: 0; transform: translateY(calc(var(--bui-space-1) * -1)); } }
+@keyframes bui-picker-in-up { from { opacity: 0; transform: translateY(var(--bui-space-1)); } }
+.bui-picker {
+    --bui-picker-_height: var(--bui-picker-height-md);
+    --bui-picker-_touch-height: var(--bui-picker-touch-height-md);
+    --bui-picker-_font-size: var(--bui-picker-font-size-md);
+    --bui-picker-_padding-x: var(--bui-picker-padding-x-md);
+    --bui-picker-_ring: 0 0 #0000;
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    font-size: var(--bui-picker-_font-size);
+    line-height: var(--bui-input-line-height);
+}
+.bui-picker--sm { --bui-picker-_height: var(--bui-picker-height-sm); --bui-picker-_touch-height: var(--bui-picker-touch-height-sm); --bui-picker-_font-size: var(--bui-picker-font-size-sm); --bui-picker-_padding-x: var(--bui-picker-padding-x-sm); }
+.bui-picker--lg { --bui-picker-_height: var(--bui-picker-height-lg); --bui-picker-_touch-height: var(--bui-picker-touch-height-lg); --bui-picker-_font-size: var(--bui-picker-font-size-lg); --bui-picker-_padding-x: var(--bui-picker-padding-x-lg); }
+
+/* The native element stays under the control so the browser can anchor its validation message there, but it is not seen or reached. */
+.bui-picker__native {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+.bui-picker__control {
+    display: flex;
+    align-items: center;
+    gap: var(--bui-picker-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--bui-picker-_height);
+    padding-inline: var(--bui-picker-_padding-x);
+    color: var(--bui-picker-color);
+    background-color: var(--bui-picker-bg);
+    border: var(--bui-picker-border-width) solid var(--bui-picker-border-color);
+    border-radius: var(--bui-picker-radius);
+    box-shadow: var(--bui-picker-_ring);
+    transition-property: border-color, background-color, box-shadow;
+    transition-duration: var(--bui-duration-fast);
+    transition-timing-function: var(--bui-easing-standard);
+}
+@media (hover: hover) {
+    .bui-picker:not(.is-disabled):not(.is-invalid):not(.is-valid) .bui-picker__control:hover { border-color: var(--bui-picker-hover-border-color); }
+}
+.bui-picker__control:focus-within {
+    border-color: var(--bui-picker-focus-border-color);
+    outline: var(--bui-focus-ring-width) solid var(--bui-color-focus);
+    outline-offset: 0;
+}
+.bui-picker__input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    text-overflow: ellipsis;
+}
+.bui-picker__input::placeholder { color: var(--bui-picker-placeholder-color); opacity: 1; }
+.bui-picker__clear,
+.bui-picker__toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--bui-space-4);
+    block-size: var(--bui-space-4);
+    padding: 0;
+    margin: 0;
+    color: var(--bui-picker-icon-color);
+    background: transparent;
+    border: 0;
+    border-radius: var(--bui-radius-sm);
+    cursor: pointer;
+}
+.bui-picker__clear[hidden] { display: none; }
+.bui-picker__clear::before,
+.bui-picker__icon {
+    content: "";
+    display: block;
+    inline-size: var(--bui-picker-icon-size);
+    block-size: var(--bui-picker-icon-size);
+    background-color: currentColor;
+    -webkit-mask: var(--bui-picker-_icon) center / contain no-repeat;
+    mask: var(--bui-picker-_icon) center / contain no-repeat;
+}
+.bui-picker__clear { --bui-picker-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 3.5l9 9M12.5 3.5l-9 9' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.bui-picker__clear::before { inline-size: 0.75rem; block-size: 0.75rem; }
+.bui-date-picker .bui-picker__icon { --bui-picker-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z'/%3E%3C/svg%3E"); }
+.bui-time-picker .bui-picker__icon { --bui-picker-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z'/%3E%3C/svg%3E"); }
+@media (hover: hover) {
+    .bui-picker__clear:hover,
+    .bui-picker__toggle:hover { color: var(--bui-picker-color); background-color: var(--bui-calendar-hover-bg); }
+}
+.bui-picker__clear:focus-visible,
+.bui-picker__toggle:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: 0; }
+.bui-picker__toggle[aria-expanded="true"] { color: var(--bui-picker-color); }
+
+/* Validation: the ring is inside the border (more than color alone), like the Input and Select. */
+.bui-picker.is-valid { --bui-picker-_ring: inset 0 0 0 var(--bui-border-width) var(--bui-picker-valid-color); }
+.bui-picker.is-valid .bui-picker__control { border-color: var(--bui-picker-valid-color); }
+.bui-picker.is-invalid { --bui-picker-_ring: inset 0 0 0 var(--bui-border-width) var(--bui-picker-invalid-color); }
+.bui-picker.is-invalid .bui-picker__control { border-color: var(--bui-picker-invalid-color); }
+.bui-picker.is-valid .bui-picker__control:focus-within { outline-color: var(--bui-picker-valid-color); }
+.bui-picker.is-invalid .bui-picker__control:focus-within { outline-color: var(--bui-picker-invalid-color); }
+.bui-picker.is-disabled .bui-picker__control {
+    color: var(--bui-picker-disabled-color);
+    background-color: var(--bui-picker-disabled-bg);
+    border-color: var(--bui-picker-disabled-border-color);
+    cursor: not-allowed;
+}
+.bui-picker.is-disabled .bui-picker__input { cursor: not-allowed; -webkit-text-fill-color: var(--bui-picker-disabled-color); }
+.bui-picker.is-disabled .bui-picker__toggle { cursor: not-allowed; }
+.bui-picker.is-readonly .bui-picker__toggle { cursor: default; }
+
+/* The panel. Floating: fixed, placed by BUI.position, which sets data-bui-side and the available size variables. */
+.bui-picker__panel {
+    display: none;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    z-index: var(--bui-picker-z);
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(100vw - var(--bui-space-2), var(--bui-position-available-width, 100vw));
+    max-block-size: var(--bui-position-available-height, 100vh);
+    padding: var(--bui-picker-panel-padding);
+    overflow: auto;
+    color: var(--bui-picker-panel-color);
+    background-color: var(--bui-picker-panel-bg);
+    border: var(--bui-picker-panel-border-width) solid var(--bui-picker-panel-border-color);
+    border-radius: var(--bui-picker-panel-radius);
+    box-shadow: var(--bui-picker-panel-shadow);
+    font-size: var(--bui-font-size-base);
+    line-height: var(--bui-line-height-snug);
+    text-align: start;
+}
+.bui-picker__panel:focus { outline: none; }
+.bui-picker__panel.is-open { display: block; animation: bui-picker-in var(--bui-picker-duration) var(--bui-picker-easing); }
+.bui-picker__panel[data-bui-detached] { visibility: hidden; pointer-events: none; }
+.bui-picker__panel[data-bui-side="top"].is-open { animation-name: bui-picker-in-up; }
+.bui-date-picker__calendar.bui-calendar { inline-size: var(--bui-calendar-width); max-inline-size: 100%; padding: 0; background: transparent; border: 0; border-radius: 0; }
+.bui-date-picker__footer,
+.bui-time-picker__footer { display: flex; justify-content: space-between; gap: var(--bui-space-2); margin-block-start: var(--bui-space-2); padding-block-start: var(--bui-space-2); border-block-start: var(--bui-border-width) solid var(--bui-picker-panel-border-color); }
+.bui-time-picker__footer { justify-content: flex-end; }
+@media (pointer: coarse) {
+    .bui-picker__control { min-block-size: max(var(--bui-picker-_height), var(--bui-picker-_touch-height)); }
+    .bui-picker__clear,
+    .bui-picker__toggle { inline-size: var(--bui-picker-_touch-height); block-size: var(--bui-picker-_touch-height); }
+    .bui-picker__control { padding-inline-end: 0; }
+    .bui-date-picker__calendar.bui-calendar { inline-size: calc(var(--bui-calendar-touch-cell-size) * 7); max-inline-size: 100%; }
+}
+@media (forced-colors: active) {
+    .bui-picker__icon,
+    .bui-picker__clear::before { background-color: ButtonText; }
+    .bui-picker.is-disabled .bui-picker__icon { background-color: GrayText; }
+}
+
+/* ---------------------------------------------------------------------
+ * Time Picker (Task 20). The Picker control above, with lists of hours, minutes, seconds and AM/PM in the panel (BUI.timePicker, data-bui-time-picker).
+ *   - Tokens: --bui-picker-* (shared, see Date Picker) and --bui-time-picker-* (the lists).
+ *   - The lists are role="listbox" columns; the selected option is aria-selected and is filled (the fill, not only the color, marks it).
+ * --------------------------------------------------------------------- */
+.bui-time-picker__columns { display: flex; gap: var(--bui-time-picker-gap); }
+.bui-time-picker__column {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: var(--bui-time-picker-column-width);
+    max-block-size: var(--bui-time-picker-column-height);
+    padding: var(--bui-space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--bui-border-width) solid var(--bui-picker-panel-border-color);
+    border-radius: var(--bui-radius-sm);
+}
+.bui-time-picker__column:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: 0; }
+.bui-time-picker__option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--bui-time-picker-option-height);
+    padding-inline: var(--bui-space-2);
+    border-radius: var(--bui-radius-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.bui-time-picker__option[aria-selected="true"] { color: var(--bui-time-picker-selected-color); background-color: var(--bui-time-picker-selected-bg); font-weight: var(--bui-font-weight-semibold); }
+@media (hover: hover) {
+    .bui-time-picker__option[aria-selected="false"]:hover { background-color: var(--bui-time-picker-hover-bg); }
+}
+@media (pointer: coarse) {
+    .bui-time-picker__option { min-block-size: max(var(--bui-time-picker-option-height), var(--bui-time-picker-touch-option-height)); }
+}
+@media (forced-colors: active) {
+    .bui-time-picker__option[aria-selected="true"] { color: HighlightText; background-color: Highlight; forced-color-adjust: none; }
+}

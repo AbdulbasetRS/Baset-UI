@@ -157,6 +157,12 @@ Baset-UI/
 - أمثلة صفحة التوثيق شرائح Card بنص عينة، وكتل الكود فيها صريحة (Markup الكاتب فقط) لأن `docs.js` يولد الكود من DOM بعد التهيئة فكان سيعرض الضوابط المولدة.
 - النمط المرجعي في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 19).
 
+### Date Engine وCalendar وDate Picker وTime Picker (Task 20)
+- **Extension واحد في مجلدي الـ Extensions الموجودين:** `assets/js/extensions/baset-ui-datetime.js` (107,426 بايت خام، 24,243 gzip) و`assets/css/extensions/baset-ui-datetime.css` (24,811 خام، 5,255 gzip)، بنفس نمط Carousel: يُحمَّلان بعد `baset-ui.js` و`baset-ui.css`، ويسجل المكونات `calendar` و`date-picker` و`time-picker` بـ `BUI.register` ويضيف `BUI.date`، ويستعمل الواجهة العامة فقط. القرار والأرقام في [CORE_ASSETS.md](CORE_ASSETS.md) (قرار المالك النهائي: Extension، بعد أن نُفذت المهمة أولاً في الـ Core). **التعديل الوحيد على الـ Core:** `baset-ui.js` يصدّر الطبقة العائمة كـ `BUI.floating` (3 أسطر: تعليق وسطر وفراغ، +195 بايت؛ `baset-ui.css` لم يتغير)، لأن لوحات المنتقيات تحتاجها لتعمل داخل Dialog وDrawer.
+- صفحات `documentation/components/calendar.html` و`date-picker.html` و`time-picker.html` مفعلة في `nav.js` (Calendar في Data Display، والآخران في Forms؛ القاعدة: كلها داخل `components/`) وتحمّل ملفي الـ Extension. مفاتيح i18n `calendar.*` و`datePicker.*` و`timePicker.*` تبقى في ملفات اللغات الأساسية (قرار المالك). لا مجلدات جديدة.
+- **ملف جديد: `tests/manual/date-time.html`** (خارج قائمة ملفات المهمة). السبب: [TESTING.md](TESTING.md) يطلب Checklist يدوي لكل مكون في `tests/manual/{component}.html`، والمصفوفة (كل أوضاع Calendar وأيام بداية الأسبوع والسنة الكبيسة وعرضا السنة والعقد، وأحجام المنتقيات وصيغها وحالاتها، ونموذج بسجل Submit/Reset، والفتح لأعلى قرب أسفل الشاشة وداخل حاوية تمرير وDialog وDrawer، ومخرجات `BUI.date` للحالات الحدية) لا تتسع في صفحات التوثيق. ملف واحد للثلاثة لأنها تتشارك المحرك والصفحة والمبدلات. **Fixtures معلنة** في رأسه: كل التواريخ والأوقات والأسماء نص عينة، بلا صور ولا طلبات شبكة (تبديل اللغة يقرأ ar.json وfr.json فيحتاج http).
+- النمط المرجعي والقرارات في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 20).
+
 ### قرار المسارات في الصفحات المتداخلة
 - كل صفحة تضع `data-root="../../"` على `<html>`: المسار **من الصفحة نفسها** إلى جذر الموقع (مجلد `index.html`). يُقرأ في `docs.js` ويُبنى عليه كل رابط (Sidebar، Breadcrumb، Previous/Next، رابط الشعار).
 - إن غابت السمة يستنتج `docs.js` الجذر من مسار سكربت `docs.js` نفسه (دائماً ثلاثة مستويات تحت الجذر)، فتبقى الصفحة تعمل. السمة هي المصدر الأساسي لأنها صريحة ولا تعتمد على موضع السكربت.

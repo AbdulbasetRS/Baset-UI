@@ -80,5 +80,42 @@
     },
     "toast": {
         "region": "الإشعارات"
+    },
+    "calendar": {
+        "label": "التقويم",
+        "prevMonth": "الشهر السابق",
+        "nextMonth": "الشهر التالي",
+        "prevYear": "السنة السابقة",
+        "nextYear": "السنة التالية",
+        "prevDecade": "العقد السابق",
+        "nextDecade": "العقد التالي",
+        "chooseMonth": "{title}، اختر شهراً",
+        "chooseYear": "{title}، اختر سنة",
+        "dateSelected": "تم اختيار {date}",
+        "dateUnselected": "تم إلغاء اختيار {date}",
+        "rangeStart": "تم اختيار تاريخ البداية {date}. اختر تاريخ النهاية.",
+        "rangeSelected": "تم اختيار المدى من {start} إلى {end}"
+    },
+    "datePicker": {
+        "choose": "اختيار التاريخ",
+        "clear": "مسح التاريخ",
+        "panel": "منتقي التاريخ",
+        "today": "اليوم",
+        "invalid": "أدخل التاريخ بصيغة {format}.",
+        "rangeInvalid": "أدخل المدى بصيغة {format}.",
+        "unavailable": "هذا التاريخ غير متاح."
+    },
+    "timePicker": {
+        "choose": "اختيار الوقت",
+        "clear": "مسح الوقت",
+        "panel": "منتقي الوقت",
+        "now": "الآن",
+        "done": "تم",
+        "hours": "الساعات",
+        "minutes": "الدقائق",
+        "seconds": "الثواني",
+        "period": "ص/م",
+        "invalid": "أدخل الوقت بصيغة {format}.",
+        "stepMismatch": "يجب أن تكون الدقائق من مضاعفات {step}."
     }
 }

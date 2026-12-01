@@ -72,5 +72,42 @@
     },
     "toast": {
         "region": "Notifications"
+    },
+    "calendar": {
+        "label": "Calendar",
+        "prevMonth": "Previous month",
+        "nextMonth": "Next month",
+        "prevYear": "Previous year",
+        "nextYear": "Next year",
+        "prevDecade": "Previous decade",
+        "nextDecade": "Next decade",
+        "chooseMonth": "{title}, choose a month",
+        "chooseYear": "{title}, choose a year",
+        "dateSelected": "{date} selected",
+        "dateUnselected": "{date} unselected",
+        "rangeStart": "Start date {date} selected. Choose the end date.",
+        "rangeSelected": "Range from {start} to {end} selected"
+    },
+    "datePicker": {
+        "choose": "Choose date",
+        "clear": "Clear date",
+        "panel": "Date picker",
+        "today": "Today",
+        "invalid": "Enter a date as {format}.",
+        "rangeInvalid": "Enter a range as {format}.",
+        "unavailable": "This date is not available."
+    },
+    "timePicker": {
+        "choose": "Choose time",
+        "clear": "Clear time",
+        "panel": "Time picker",
+        "now": "Now",
+        "done": "Done",
+        "hours": "Hours",
+        "minutes": "Minutes",
+        "seconds": "Seconds",
+        "period": "AM/PM",
+        "invalid": "Enter a time as {format}.",
+        "stepMismatch": "Minutes must be a multiple of {step}."
     }
 }

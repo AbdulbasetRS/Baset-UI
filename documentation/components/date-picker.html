@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Date Picker - Baset-UI Documentation</title>
+    <meta name="description" content="Date Picker: a text field with a Calendar popup. Typed or picked dates, formats, limits, disabled dates, a range, and form integration with a machine value.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-datetime.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Date Picker</h1>
+                    <p class="bui-docs-lead">A text field with a Calendar in a popup. It accepts a typed date or a picked one, validates it, supports a range, and sends a machine value (YYYY-MM-DD) with the form.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+<p>Date Picker is part of the date and time <strong>Extension</strong> (see the Calendar page for the decisions). Load its CSS after <code>baset-ui.css</code> and its JavaScript after <code>baset-ui.js</code>. The calendar, clear and toggle icons are CSS masks, so the icon Extension is not required. The popup uses <code>BUI.floating</code>, the floating layer of Select and Menu, so it also works inside a Dialog or a Drawer.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-datetime.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-datetime.js"&gt;&lt;/script&gt;</code></pre>
+<p>The Extension is 107,426 bytes of JavaScript (24,243 gzip) and 24,811 bytes of CSS (5,255 gzip), both unminified. Texts (button names, messages) are English by default and come from the <code>datePicker.*</code> and <code>calendar.*</code> keys when a language is loaded with <code>BUI.locale</code>.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+<p>Change the options and the field and the code update together. Open the popup in the preview to try the calendar. Options that need a function (<code>disabledDates</code> as a function, <code>onChange</code>) are JavaScript only.</p>
+<div data-docs-playground="date-picker"></div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+<p>Put the attribute on a text input that has a label. The input you write is the one submitted with the form: it keeps its <code>name</code>, <code>id</code>, <code>required</code> and <code>disabled</code>, and holds the value as <code>YYYY-MM-DD</code>. The component adds the visible text field, the buttons and the popup around it.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="dp-default">Date</label>
+<input class="bui-input" id="dp-default" name="date" data-bui-date-picker>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="dp-default"&gt;Date&lt;/label&gt;
+&lt;input class="bui-input" id="dp-default" name="date" data-bui-date-picker&gt;</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+<h3>Sizes and states</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Date Picker sizes and states</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">How</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td>Medium (default)</td><td>none</td><td>Same height as <code>bui-input</code>.</td></tr>
+<tr><td>Small, large</td><td><code>data-bui-size="sm"</code> / <code>lg</code></td><td>Matches the Input sizes.</td></tr>
+<tr><td>Disabled, read only</td><td><code>disabled</code> / <code>readonly</code> on the input</td><td>The toggle and clear buttons are disabled too. Changing the attribute later is followed.</td></tr>
+<tr><td>Valid, invalid</td><td>class <code>is-valid</code> / <code>is-invalid</code> or <code>aria-invalid="true"</code> on the input</td><td>A ring inside the border (not only color). Invalid is also set by the component when the typed text is not valid.</td></tr>
+<tr><td>Required</td><td><code>required</code> on the input</td><td>Checked by the browser on the native value. The visible field gets <code>aria-required</code>.</td></tr>
+</tbody>
+</table>
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Date Picker options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>format</code></td><td>string</td><td><code>YYYY-MM-DD</code></td><td><code>data-bui-format</code></td><td>The display format. Tokens: <code>YYYY YY MMMM MMM MM M DD D dddd ddd</code> and <code>[text]</code>. The value sent with the form is always ISO.</td></tr>
+<tr><td><code>selection</code></td><td>string</td><td><code>single</code></td><td><code>data-bui-selection</code></td><td><code>single</code> or <code>range</code>.</td></tr>
+<tr><td><code>min</code></td><td>string</td><td>none</td><td><code>data-bui-min</code></td><td>Earliest date. The native <code>min</code> attribute is read too.</td></tr>
+<tr><td><code>max</code></td><td>string</td><td>none</td><td><code>data-bui-max</code></td><td>Latest date. The native <code>max</code> attribute is read too.</td></tr>
+<tr><td><code>disabledDates</code></td><td>array | string | function</td><td>none</td><td><code>data-bui-disabled-dates</code></td><td>Dates that are not available (see the Calendar page).</td></tr>
+<tr><td><code>weekStart</code></td><td>number</td><td>-1</td><td><code>data-bui-week-start</code></td><td>First day of the week (-1: the language).</td></tr>
+<tr><td><code>placeholder</code></td><td>string</td><td>the format</td><td><code>data-bui-placeholder</code></td><td>The hint. The native <code>placeholder</code> is used when this is empty.</td></tr>
+<tr><td><code>size</code></td><td>string</td><td><code>md</code></td><td><code>data-bui-size</code></td><td><code>sm</code>, <code>md</code> or <code>lg</code>.</td></tr>
+<tr><td><code>clearable</code></td><td>boolean</td><td>false</td><td><code>data-bui-clearable</code></td><td>Shows a clear button when there is a value.</td></tr>
+<tr><td><code>showToday</code></td><td>boolean</td><td>true</td><td><code>data-bui-show-today</code></td><td>A "Today" button in the popup (single selection only). Disabled when today is not available.</td></tr>
+<tr><td><code>placement</code></td><td>string</td><td><code>bottom-start</code></td><td><code>data-bui-placement</code></td><td>Where the popup opens (flips and shifts to stay on screen).</td></tr>
+<tr><td><code>closeOnSelect</code></td><td>boolean</td><td>true</td><td><code>data-bui-close-on-select</code></td><td>Closes after a date, or after the second date of a range.</td></tr>
+<tr><td><code>timeZone</code></td><td>string</td><td>none</td><td><code>data-bui-time-zone</code></td><td>IANA zone used only for "today".</td></tr>
+<tr><td><code>onChange</code></td><td>function</td><td>none</td><td>(JavaScript only)</td><td><code>onChange(value, { source })</code>.</td></tr>
+</tbody>
+</table>
+<h3>The value</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Date Picker values</caption>
+<thead><tr><th scope="col">Where</th><th scope="col">Single</th><th scope="col">Range</th></tr></thead>
+<tbody>
+<tr><td>Native input value (form)</td><td><code>2026-11-29</code> or empty</td><td><code>2026-11-01/2026-11-10</code> (an ISO 8601 interval) or empty. A partly chosen range is not a value.</td></tr>
+<tr><td><code>getValue()</code></td><td><code>"2026-11-29"</code> or <code>null</code></td><td><code>{ start, end }</code> (both <code>null</code> when empty)</td></tr>
+<tr><td>Typed text</td><td>The format, or the ISO form</td><td><code>start – end</code> with an en dash and spaces; a hyphen or "to" with spaces and the ISO interval are accepted</td></tr>
+</tbody>
+</table>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+<h3>Format</h3>
+<p>The text shows the format and the form receives ISO. Typing <code>5/3/2026</code> is read as 5 March 2026 (one digit is enough).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="dp-fmt">Date of birth</label>
+<input class="bui-input" id="dp-fmt" name="birth" data-bui-date-picker data-bui-format="DD/MM/YYYY" data-bui-clearable value="2026-03-05">
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="dp-fmt"&gt;Date of birth&lt;/label&gt;
+&lt;input class="bui-input" id="dp-fmt" name="birth" data-bui-date-picker data-bui-format="DD/MM/YYYY" data-bui-clearable value="2026-03-05"&gt;</code></pre>
+<h3>A readable format</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="dp-long">Appointment</label>
+<input class="bui-input" id="dp-long" name="appointment" data-bui-date-picker data-bui-format="dddd D MMMM YYYY" value="2026-11-29">
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="dp-long"&gt;Appointment&lt;/label&gt;
+&lt;input class="bui-input" id="dp-long" name="appointment" data-bui-date-picker data-bui-format="dddd D MMMM YYYY" value="2026-11-29"&gt;</code></pre>
+<h3>Limits</h3>
+<p>Only 10 to 20 November 2026, without the 15th. A typed date outside that makes the field invalid and blocks the form.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="dp-limits">Delivery date</label>
+<input class="bui-input" id="dp-limits" name="delivery" data-bui-date-picker data-bui-min="2026-11-10" data-bui-max="2026-11-20" data-bui-disabled-dates="2026-11-15" aria-describedby="dp-limits-help">
+<div class="bui-form-text" id="dp-limits-help">From 10 to 20 November 2026, except the 15th.</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="dp-limits"&gt;Delivery date&lt;/label&gt;
+&lt;input class="bui-input" id="dp-limits" name="delivery" data-bui-date-picker data-bui-min="2026-11-10" data-bui-max="2026-11-20" data-bui-disabled-dates="2026-11-15" aria-describedby="dp-limits-help"&gt;
+&lt;div class="bui-form-text" id="dp-limits-help"&gt;From 10 to 20 November 2026, except the 15th.&lt;/div&gt;</code></pre>
+<h3>Range</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<label class="bui-form-label" for="dp-range">Stay</label>
+<input class="bui-input" id="dp-range" name="stay" data-bui-date-picker data-bui-selection="range" data-bui-clearable value="2026-11-05/2026-11-12">
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;label class="bui-form-label" for="dp-range"&gt;Stay&lt;/label&gt;
+&lt;input class="bui-input" id="dp-range" name="stay" data-bui-date-picker data-bui-selection="range" data-bui-clearable value="2026-11-05/2026-11-12"&gt;</code></pre>
+<h3>In a form</h3>
+<p>Required, with a validation message from the browser. Try to submit it empty, then with a made-up text. The form below shows what would be sent (it does not send anything).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<form id="dp-form" novalidate>
+<div class="bui-form-group">
+<label class="bui-form-label bui-form-label--required" for="dp-req">Start date</label>
+<input class="bui-input" id="dp-req" name="start" data-bui-date-picker required>
+</div>
+<button class="bui-btn" type="submit">Send</button>
+<button class="bui-btn bui-btn--outline bui-btn--secondary" type="reset">Reset</button>
+<p class="bui-form-text" id="dp-form-out" role="status">Nothing sent yet.</p>
+</form>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;form id="booking"&gt;
+  &lt;label class="bui-form-label bui-form-label--required" for="start"&gt;Start date&lt;/label&gt;
+  &lt;input class="bui-input" id="start" name="start" data-bui-date-picker required&gt;
+  &lt;button class="bui-btn" type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+    document.getElementById('booking').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!this.reportValidity()) { return; }
+        console.log(new FormData(this).get('start')); // "2026-11-29"
+    });
+&lt;/script&gt;</code></pre>
+<h3>In JavaScript</h3>
+<pre class="bui-docs-code" data-lang="javascript"><code>var picker = BUI.datePicker('#start', {
+    format: 'DD/MM/YYYY',
+    min: '2026-01-01',
+    disabledDates: function (date) { return date.getDay() === 5; }, // no Fridays
+    onChange: function (value, detail) { console.log(value, detail.source); }
+});
+picker.setValue('2026-12-25');</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+<h3>Initialization</h3>
+<p>From HTML with <code>data-bui-date-picker</code> on an <code>&lt;input&gt;</code>, or <code>BUI.datePicker(target, options)</code>. Any other element is reported as an error. <code>destroy()</code> puts the original input back as it was (its <code>type</code> too: the component sets <code>type="text"</code> on the native input, so a <code>type="date"</code> written for browsers without JavaScript is replaced while it runs).</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Date Picker methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>getValue()</code></td><td>string | object | null</td><td></td><td>The value (see the table in section 04).</td></tr>
+<tr><td><code>setValue(value)</code></td><td>instance</td><td></td><td>Accepts ISO strings, JavaScript Dates, <code>{ year, month, day }</code>, and for a range <code>"a/b"</code>, <code>[a, b]</code> or <code>{ start, end }</code>. A value that is not valid or not available is ignored with a warning. Fires <code>change</code> (source <code>api</code>), no native events.</td></tr>
+<tr><td><code>clear()</code></td><td>instance</td><td></td><td>Same as <code>setValue("")</code>.</td></tr>
+<tr><td><code>open()</code></td><td>boolean</td><td></td><td>Opens the popup and focuses the calendar. False if canceled or disabled.</td></tr>
+<tr><td><code>close()</code></td><td>boolean</td><td></td><td>Closes the popup.</td></tr>
+<tr><td><code>toggle()</code></td><td>boolean</td><td></td><td></td></tr>
+<tr><td><code>isOpen()</code></td><td>boolean</td><td></td><td></td></tr>
+<tr><td><code>focus()</code></td><td>instance</td><td></td><td>Focuses the text field.</td></tr>
+<tr><td><code>refresh()</code></td><td>instance</td><td></td><td>Writes the text again (after a language change outside the Locale Manager).</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td></td><td>Changes options. A value that no longer fits (a new min, a new format) is kept when valid and cleared with a warning otherwise. An open popup is closed.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td></td><td>Removes everything the component added.</td></tr>
+</tbody>
+</table>
+<h3>Events</h3>
+<p>Fired on the native input, they bubble. Besides these, the native <code>input</code> and <code>change</code> events fire when the user changes the value (not for <code>setValue()</code>), so existing form code keeps working.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Date Picker events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:date-picker:change</code></td><td>CustomEvent</td><td></td><td><code>detail</code>: <code>value</code>, <code>source</code> (<code>user</code> or <code>api</code>).</td></tr>
+<tr><td><code>bui:date-picker:invalid</code></td><td>CustomEvent</td><td></td><td>The typed text is not valid. <code>detail</code>: <code>text</code>, <code>message</code>.</td></tr>
+<tr><td><code>bui:date-picker:beforeopen</code></td><td>CustomEvent</td><td></td><td>Cancelable. <code>detail.source</code>: click, input, api.</td></tr>
+<tr><td><code>bui:date-picker:open</code></td><td>CustomEvent</td><td></td><td></td></tr>
+<tr><td><code>bui:date-picker:beforeclose</code></td><td>CustomEvent</td><td></td><td>Cancelable. <code>detail.source</code>: select, toggle, escape, outside, focusout, tab, api, overlay.</td></tr>
+<tr><td><code>bui:date-picker:close</code></td><td>CustomEvent</td><td></td><td></td></tr>
+</tbody>
+</table>
+<h3>Validation</h3>
+<p>The text is checked when the field loses focus or on Enter. If it is not a date in the format (or the ISO form), or the date is not available (min, max, disabled), the native value becomes empty, the field gets <code>is-invalid</code> and <code>aria-invalid="true"</code>, a custom validity message is set on the native input (so <code>checkValidity()</code> is false and a form cannot be submitted), a hidden status region announces the message, and <code>bui:date-picker:invalid</code> fires. Correcting the text clears all of it. Enter first commits a changed text and only submits the form when pressed again.</p>
+<div class="bui-docs-callout bui-docs-callout--warning" role="note">
+<p class="bui-docs-callout__title">Warning</p>
+<p>The validation in the browser is for the user. A server must still validate the date it receives, and the range, since a client can send anything.</p>
+</div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+<p>The field fills its container like an Input. The popup is placed by the Positioning Engine: it flips above the field when there is no room below and shifts to stay inside the screen, and its width is limited to the screen. At 320px the calendar (16.5rem) fits. With a coarse pointer the buttons and the days reach 44px and the popup is wider.</p>
+<p>The popup is positioned from the Viewport, so the Playground preview (a container, not a viewport) shows the same placement as the page.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Date Picker keyboard</caption>
+<thead><tr><th scope="col">Where</th><th scope="col">Keys</th><th scope="col">Behavior</th></tr></thead>
+<tbody>
+<tr><td>Text field</td><td>Type a date</td><td>Checked on blur or Enter.</td></tr>
+<tr><td>Text field</td><td>Enter</td><td>Commits a changed text (no submit); a second Enter submits the form as usual.</td></tr>
+<tr><td>Text field</td><td>Arrow Down</td><td>Opens the popup and focuses the calendar.</td></tr>
+<tr><td>Toggle button</td><td>Enter / Space</td><td>Opens or closes the popup. Focus moves to the calendar.</td></tr>
+<tr><td>Popup</td><td>Calendar keys</td><td>See the Calendar page.</td></tr>
+<tr><td>Popup</td><td>Esc</td><td>Closes and returns the focus to the field or the button that opened it.</td></tr>
+<tr><td>Popup</td><td>Tab</td><td>Moves through the title, the calendar and "Today". Tab past the last control closes the popup and goes on after the date field; Shift+Tab from the first control goes back to the text field.</td></tr>
+</tbody>
+</table>
+<h3>ARIA</h3>
+<p>The native input stays for forms and is hidden from assistive technology. The visible text field takes the name of the native input's <code>&lt;label&gt;</code> (through <code>aria-labelledby</code>), <code>aria-describedby</code>, <code>aria-required</code> and <code>aria-invalid</code>. The toggle button is named "Choose date", has <code>aria-haspopup="dialog"</code>, <code>aria-expanded</code> and <code>aria-controls</code>; the popup is a <code>role="dialog"</code> named "Date picker" (not modal). The state is announced through the calendar status region. The picker warns in the console if the input has no accessible name.</p>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader.</strong> The popup is not modal: the page behind it stays reachable, and Tab leaving it closes it. Touch devices were checked with an emulated coarse pointer only.</p>
+                    </section>
+
+                </div>
+                <!-- Previous / Next links are appended here by docs.js from the order in nav.js. -->
+            </div>
+            <!-- "On this page" is appended here by docs.js (visible from the XL breakpoint). -->
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-datetime.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('dp-form');
+            var out = document.getElementById('dp-form-out');
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!form.reportValidity()) { out.textContent = 'Not sent: ' + (document.getElementById('dp-req').validationMessage || 'the form is not valid.'); return; }
+                out.textContent = 'Would send start=' + new FormData(form).get('start');
+            });
+            form.addEventListener('reset', function () { out.textContent = 'Nothing sent yet.'; });
+            BUI_DOCS_PLAYGROUND.define('date-picker', {
+                title: 'Date Picker playground',
+                controls: [
+                    { type: 'radio-group', name: 'selection', label: 'Selection', default: 'single', options: [{ value: 'single', label: 'Single' }, { value: 'range', label: 'Range' }] },
+                    { type: 'select', name: 'format', label: 'Format', default: 'YYYY-MM-DD', options: ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'D MMM YYYY', 'dddd D MMMM YYYY'] },
+                    { type: 'radio-group', name: 'size', label: 'Size', default: 'md', options: [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }] },
+                    { type: 'text', name: 'value', label: 'Value (YYYY-MM-DD or a/b)', default: '2026-11-29', maxLength: 21 },
+                    { type: 'text', name: 'min', label: 'Min (YYYY-MM-DD)', default: '', maxLength: 10 },
+                    { type: 'text', name: 'max', label: 'Max (YYYY-MM-DD)', default: '', maxLength: 10 },
+                    { type: 'text', name: 'disabledDates', label: 'Disabled dates (a,b)', default: '', maxLength: 60 },
+                    { type: 'select', name: 'weekStart', label: 'Week starts on', default: '-1', options: [{ value: '-1', label: 'The language' }, { value: '0', label: 'Sunday' }, { value: '1', label: 'Monday' }, { value: '6', label: 'Saturday' }] },
+                    { type: 'switch', name: 'clearable', label: 'Clearable', default: false },
+                    { type: 'switch', name: 'showToday', label: 'Today button', default: true },
+                    { type: 'switch', name: 'closeOnSelect', label: 'Close on select', default: true },
+                    { type: 'switch', name: 'required', label: 'Required', default: false },
+                    { type: 'switch', name: 'disabled', label: 'Disabled', default: false }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s, h) {
+                    var attrs = ['class="bui-input"', 'id="pg-date"', 'name="date"', 'data-bui-date-picker'];
+                    if (s.selection !== 'single') { attrs.push('data-bui-selection="range"'); }
+                    if (s.format !== 'YYYY-MM-DD') { attrs.push('data-bui-format="' + h.escape(s.format) + '"'); }
+                    if (s.size !== 'md') { attrs.push('data-bui-size="' + s.size + '"'); }
+                    if (s.min) { attrs.push('data-bui-min="' + h.escape(s.min) + '"'); }
+                    if (s.max) { attrs.push('data-bui-max="' + h.escape(s.max) + '"'); }
+                    if (s.disabledDates) { attrs.push('data-bui-disabled-dates="' + h.escape(s.disabledDates) + '"'); }
+                    if (s.weekStart !== '-1') { attrs.push('data-bui-week-start="' + s.weekStart + '"'); }
+                    if (s.clearable) { attrs.push('data-bui-clearable'); }
+                    if (!s.showToday && s.selection === 'single') { attrs.push('data-bui-show-today="false"'); }
+                    if (!s.closeOnSelect) { attrs.push('data-bui-close-on-select="false"'); }
+                    /* A range needs a/b and a single date must not have one: the other shape would only produce a console warning. */
+                    if (s.value && (s.selection === 'range') === (s.value.indexOf('/') > -1)) { attrs.push('value="' + h.escape(s.value) + '"'); }
+                    if (s.required) { attrs.push('required'); }
+                    if (s.disabled) { attrs.push('disabled'); }
+                    return '<label class="bui-form-label" for="pg-date">Date</label>\n<input ' + attrs.join(' ') + '>';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
