@@ -117,5 +117,35 @@
         "period": "ص/م",
         "invalid": "أدخل الوقت بصيغة {format}.",
         "stepMismatch": "يجب أن تكون الدقائق من مضاعفات {step}."
+    },
+    "datatable": {
+        "label": "جدول بيانات",
+        "search": "بحث في الجدول",
+        "perPage": "عدد الصفوف في الصفحة",
+        "columns": "الأعمدة",
+        "selectAll": "تحديد كل صفوف هذه الصفحة",
+        "selectRow": "تحديد الصف {row}",
+        "selected": {
+            "zero": "لا صفوف محددة",
+            "one": "تم تحديد صف واحد",
+            "two": "تم تحديد صفين",
+            "few": "تم تحديد {count} صفوف",
+            "many": "تم تحديد {count} صفاً",
+            "other": "تم تحديد {count} صف"
+        },
+        "results": {
+            "zero": "لا توجد نتائج",
+            "one": "نتيجة واحدة",
+            "two": "نتيجتان",
+            "few": "{count} نتائج",
+            "many": "{count} نتيجة",
+            "other": "{count} نتيجة"
+        },
+        "empty": "لا توجد بيانات لعرضها",
+        "loadError": "تعذر تحميل البيانات.",
+        "retry": "حاول مرة أخرى",
+        "sortAscending": "مرتب حسب {column} تصاعدياً",
+        "sortDescending": "مرتب حسب {column} تنازلياً",
+        "sortNone": "تم إلغاء الترتيب"
     }
 }

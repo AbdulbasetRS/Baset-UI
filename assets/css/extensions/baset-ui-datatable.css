@@ -1,0 +1,194 @@
+/*!
+ * Baset-UI - Extension: DataTable
+ * Version: 0.0.0-foundation
+ *
+ * Task 21. Load after baset-ui.css (it uses the Button, Input, Checkbox, Select, Popover and Pagination rules and the tokens of the Core) and use it with
+ * assets/js/extensions/baset-ui-datatable.js. Component tokens are in Layer 3, redeclared on every scope like the Core ones (instructions/RTL_LTR_AND_THEMES.md).
+ */
+
+/* Component tokens (Layer 3: var() only) */
+:root,
+[data-bui-mode],
+[data-bui-theme] {
+    --bui-datatable-cell-padding-x: var(--bui-space-3);
+    --bui-datatable-cell-padding-y: var(--bui-space-2);
+    --bui-datatable-cell-padding-x-sm: var(--bui-space-2);
+    --bui-datatable-cell-padding-y-sm: var(--bui-space-1);
+    --bui-datatable-cell-padding-x-lg: var(--bui-space-4);
+    --bui-datatable-cell-padding-y-lg: var(--bui-space-3);
+    --bui-datatable-radius: var(--bui-radius-md);
+    --bui-datatable-border-color: var(--bui-color-border);
+    --bui-datatable-header-bg: var(--bui-color-surface);
+    --bui-datatable-header-color: var(--bui-color-text);
+    --bui-datatable-bg: var(--bui-color-bg);
+    --bui-datatable-color: var(--bui-color-text);
+    --bui-datatable-muted-color: var(--bui-color-text-muted);
+    --bui-datatable-stripe-bg: var(--bui-color-surface);
+    --bui-datatable-hover-bg: var(--bui-color-surface);
+    --bui-datatable-selected-bg: var(--bui-color-primary-subtle);
+    --bui-datatable-gap: var(--bui-space-3);
+    --bui-datatable-max-height: 24rem;
+    --bui-datatable-duration: var(--bui-duration-fast);
+}
+
+/* ---------------------------------------------------------------------
+ * DataTable (Task 21). Search, sort, pagination, page size, row selection, sticky header and column visibility over a native <table>
+ * (BUI.datatable, data-bui-datatable).
+ *   - Component tokens: --bui-datatable-* (Layer 3, themeable). Private values: --bui-datatable-_* (internal).
+ *   - Markup: <table data-bui-datatable> with <thead><tr><th data-bui-key data-bui-sortable>..</th></tr></thead><tbody>..</tbody>. The script wraps the table in
+ *     .bui-datatable (toolbar, a focusable scroll region, a footer with the info text and the Pagination) and keeps only the current page in the DOM.
+ *   - Responsive decision: the scroll region scrolls horizontally (a real table stays a real table). The first column is not pinned.
+ *   - State: .is-selected on a row, .is-col-hidden on a hidden column's cells, .is-loading on the wrapper (and aria-busy), aria-sort on the sorted th.
+ *   - The sort glyphs are CSS masks of the caret paths of the icon set (Phosphor, MIT, see THIRD_PARTY.md), so the component does not need the icon Extension.
+ *     In RTL the layout follows because everything uses Logical Properties.
+ * --------------------------------------------------------------------- */
+.bui-datatable {
+    --bui-datatable-_px: var(--bui-datatable-cell-padding-x);
+    --bui-datatable-_py: var(--bui-datatable-cell-padding-y);
+    --bui-datatable-_caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+    display: block;
+    min-inline-size: 0;
+    color: var(--bui-datatable-color);
+    font-size: var(--bui-font-size-sm);
+}
+.bui-datatable--sm { --bui-datatable-_px: var(--bui-datatable-cell-padding-x-sm); --bui-datatable-_py: var(--bui-datatable-cell-padding-y-sm); }
+.bui-datatable--lg { --bui-datatable-_px: var(--bui-datatable-cell-padding-x-lg); --bui-datatable-_py: var(--bui-datatable-cell-padding-y-lg); font-size: var(--bui-font-size-base); }
+
+/* Toolbar */
+.bui-datatable__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bui-datatable-gap);
+    margin-block-end: var(--bui-datatable-gap);
+}
+.bui-datatable__toolbar[hidden] { display: none; }
+.bui-datatable__toolbar-start,
+.bui-datatable__toolbar-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bui-datatable-gap); min-inline-size: 0; }
+.bui-datatable__toolbar-start { flex: 1 1 14rem; }
+.bui-datatable__search { inline-size: 100%; max-inline-size: 20rem; }
+.bui-datatable__size { display: flex; align-items: center; gap: var(--bui-space-2); }
+.bui-datatable__size-label { white-space: nowrap; color: var(--bui-datatable-muted-color); }
+.bui-datatable__size .bui-select { min-inline-size: 5rem; }
+.bui-datatable__columns { min-inline-size: 12rem; }
+.bui-datatable__columns .bui-checkbox { margin-block-end: var(--bui-space-1); }
+
+/* Scroll region (focusable, so a keyboard user can scroll it) */
+.bui-datatable__scroll {
+    overflow: auto;
+    max-inline-size: 100%;
+    border: var(--bui-border-width, 1px) solid var(--bui-datatable-border-color);
+    border-radius: var(--bui-datatable-radius);
+    background: var(--bui-datatable-bg);
+}
+.bui-datatable.has-max-height .bui-datatable__scroll { max-block-size: var(--bui-datatable-max-height); }
+.bui-datatable__scroll:focus-visible { outline: var(--bui-focus-ring-width, 2px) solid var(--bui-color-focus); outline-offset: -2px; }
+
+/* Table */
+.bui-datatable__table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    font-size: inherit;
+    line-height: var(--bui-line-height-snug);
+    color: inherit;
+    background: transparent;
+}
+.bui-datatable__table caption { padding: var(--bui-datatable-_py) var(--bui-datatable-_px); text-align: start; color: var(--bui-datatable-muted-color); caption-side: top; }
+.bui-datatable__table th,
+.bui-datatable__table td {
+    padding: var(--bui-datatable-_py) var(--bui-datatable-_px);
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: var(--bui-border-width, 1px) solid var(--bui-datatable-border-color);
+}
+.bui-datatable__table tbody tr:last-child > td { border-block-end: 0; }
+.bui-datatable__table thead th {
+    background: var(--bui-datatable-header-bg);
+    color: var(--bui-datatable-header-color);
+    font-weight: var(--bui-font-weight-semibold);
+    white-space: nowrap;
+}
+.bui-datatable.bui-datatable--sticky thead th { position: sticky; inset-block-start: 0; z-index: 1; }
+.bui-datatable .bui-datatable__cell--center { text-align: center; }
+.bui-datatable .bui-datatable__cell--end { text-align: end; }
+.bui-datatable .is-col-hidden { display: none; }
+.bui-datatable--striped .bui-datatable__table tbody tr:nth-child(even) > td { background: var(--bui-datatable-stripe-bg); }
+.bui-datatable__table tbody tr.is-selected > td,
+.bui-datatable--striped .bui-datatable__table tbody tr.is-selected:nth-child(even) > td { background: var(--bui-datatable-selected-bg); }
+@media (hover: hover) {
+    .bui-datatable__table tbody tr:not(.is-selected):not(.bui-datatable__state):hover > td { background: var(--bui-datatable-hover-bg); }
+}
+
+/* Selection column */
+.bui-datatable__table .bui-datatable__select { inline-size: 1%; white-space: nowrap; }
+.bui-datatable__select .bui-checkbox { margin: 0; min-block-size: 0; }
+@media (pointer: coarse) {
+    /* A 24px box (WCAG 2.2 target size minimum) with room around it; the Core size tokens are not changed. */
+    .bui-datatable__select { padding-inline: var(--bui-space-3); }
+    .bui-datatable__select .bui-checkbox { --bui-check-_size: 1.5rem; }
+}
+
+/* Sort button: a real <button> inside the th (the th keeps the column name and aria-sort) */
+.bui-datatable__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bui-space-1);
+    margin: calc(var(--bui-datatable-_py) * -1) calc(var(--bui-datatable-_px) * -1);
+    padding: var(--bui-datatable-_py) var(--bui-datatable-_px);
+    inline-size: calc(100% + var(--bui-datatable-_px) * 2);
+    min-block-size: 24px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.bui-datatable__sort:focus-visible { outline: var(--bui-focus-ring-width, 2px) solid var(--bui-color-focus); outline-offset: -2px; }
+@media (pointer: coarse) { .bui-datatable__sort { min-block-size: 44px; } }
+.bui-datatable__sort-icon {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    background-color: currentColor;
+    opacity: 0.4;
+    -webkit-mask: var(--bui-datatable-_caret) center / contain no-repeat;
+    mask: var(--bui-datatable-_caret) center / contain no-repeat;
+}
+.bui-datatable__sort:hover .bui-datatable__sort-icon { opacity: 0.7; }
+th[aria-sort] .bui-datatable__sort-icon { opacity: 1; }
+th[aria-sort="ascending"] .bui-datatable__sort-icon { transform: scaleY(-1); }
+.bui-datatable .bui-datatable__cell--end .bui-datatable__sort { justify-content: flex-end; }
+.bui-datatable .bui-datatable__cell--center .bui-datatable__sort { justify-content: center; }
+
+/* States */
+.bui-datatable__state > td { padding-block: var(--bui-space-5); text-align: center; color: var(--bui-datatable-muted-color); }
+.bui-datatable__state-text { display: inline-block; margin-inline-end: var(--bui-space-3); }
+.bui-datatable.is-loading .bui-datatable__table tbody { opacity: 0.55; transition: opacity var(--bui-datatable-duration) var(--bui-easing-standard); }
+
+/* Footer */
+.bui-datatable__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bui-datatable-gap);
+    margin-block-start: var(--bui-datatable-gap);
+}
+.bui-datatable__info { color: var(--bui-datatable-muted-color); min-inline-size: 0; }
+.bui-datatable__pager { margin-inline-start: auto; }
+.bui-datatable__pager[hidden] { display: none; }
+.bui-datatable__pager.bui-pagination { margin: 0; }
+
+@media (forced-colors: active) {
+    .bui-datatable__scroll { border-color: CanvasText; }
+    .bui-datatable__table tbody tr.is-selected > td { outline: 2px solid Highlight; outline-offset: -2px; }
+    .bui-datatable__sort-icon { background-color: ButtonText; forced-color-adjust: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bui-datatable.is-loading .bui-datatable__table tbody { transition: none; }
+}

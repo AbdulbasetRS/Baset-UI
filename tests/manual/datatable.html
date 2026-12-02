@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!--
+    Manual test page for DataTable (Task 21).
+    Test fixture only: a static table (search, sort, selection, columns toggle), a table without <tbody>, columns and data from JavaScript with render,
+    a sticky header, an empty table, a table with a mixed-type column (numbers, empty cells, Arabic digits), a table with a very long cell, API buttons with
+    an event log, a remote table with switches for delay, failure and empty answers, and a generator of 1,000 / 10,000 / 50,000 client rows.
+    DECLARED FIXTURES (not real data): every name, department, number and date is generated sample text in this page (see generate()). The remote table is
+    answered by a fetch replacement in this page for "api/employees" (the switches control it); there is no server and no other network request.
+    The language switch loads assets/i18n/{ar,fr}.json, so it needs the page served over http or https. The selects switch the theme, the mode and the direction.
+-->
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DataTable manual test - Baset-UI</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-datatable.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <style>
+        body { padding: var(--bui-space-3); }
+        .t-bar { display: flex; flex-wrap: wrap; gap: var(--bui-space-2); margin-block-end: var(--bui-space-3); align-items: center; }
+        .t-block { margin-block-end: var(--bui-space-5); }
+        h2 { font-size: var(--bui-font-size-lg); }
+        pre { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 12rem; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>DataTable</h1>
+    <div class="t-bar">
+        <label>Theme <select id="t-theme"><option value="default">default</option><option value="ocean">ocean</option></select></label>
+        <label>Mode <select id="t-mode"><option value="light">light</option><option value="dark">dark</option></select></label>
+        <label>Direction <select id="t-dir"><option value="ltr">ltr</option><option value="rtl">rtl</option></select></label>
+        <label>Language <select id="t-lang"><option value="">none (English fallback)</option><option value="ar">ar</option><option value="fr">fr</option></select></label>
+    </div>
+
+    <section class="t-block"><h2>Static (searchable, selectable, column toggle, striped, initial sort)</h2>
+    <table id="t-static" data-bui-datatable data-bui-searchable data-bui-selectable data-bui-column-toggle data-bui-striped data-bui-per-page="5" data-bui-sort="name:asc">
+        <caption>Employees (static, generated rows)</caption>
+        <thead><tr><th data-bui-key="name" data-bui-sortable>Name</th><th data-bui-key="department" data-bui-sortable>Department</th><th data-bui-key="salary" data-bui-sortable data-bui-align="end">Salary</th><th data-bui-key="joined" data-bui-sortable data-bui-type="date">Joined</th><th data-bui-key="status" data-bui-hidden>Status</th></tr></thead>
+        <tbody id="t-static-body"></tbody>
+    </table></section>
+
+    <section class="t-block"><h2>Without thead/tbody wrapper rows: table made from data (columns option)</h2><table id="t-data" aria-label="From data"></table></section>
+
+    <section class="t-block"><h2>Sticky header (16rem)</h2><table id="t-sticky" aria-label="Sticky"></table></section>
+
+    <section class="t-block"><h2>Empty table</h2>
+    <table id="t-empty" data-bui-datatable data-bui-searchable><thead><tr><th data-bui-key="a" data-bui-sortable>A</th><th data-bui-key="b">B</th></tr></thead><tbody></tbody></table></section>
+
+    <section class="t-block"><h2>Mixed values (numbers, empty cells, Arabic digits, data-bui-value, a very long word)</h2>
+    <table id="t-mixed" data-bui-datatable data-bui-searchable>
+        <thead><tr><th data-bui-key="label" data-bui-sortable>Label</th><th data-bui-key="n" data-bui-sortable>Number</th><th data-bui-key="d" data-bui-sortable data-bui-type="date">Date</th></tr></thead>
+        <tbody>
+            <tr><td>ten</td><td>10</td><td data-bui-value="2024-03-03">3 Mar 2024</td></tr>
+            <tr><td>two</td><td>2</td><td data-bui-value="2023-12-25">25 Dec 2023</td></tr>
+            <tr><td>empty</td><td></td><td></td></tr>
+            <tr><td>arabic digits</td><td>٣٠</td><td data-bui-value="2025-01-01">1 Jan 2025</td></tr>
+            <tr><td>thousand</td><td>1,000</td><td data-bui-value="2022-07-07">7 Jul 2022</td></tr>
+            <tr><td>Supercalifragilisticexpialidocious_Supercalifragilisticexpialidocious_Supercalifragilisticexpialidocious</td><td>5</td><td data-bui-value="2021-01-01">1 Jan 2021</td></tr>
+        </tbody></table></section>
+
+    <section class="t-block"><h2>Remote (fixture server)</h2>
+    <div class="t-bar">
+        <label><input type="checkbox" id="fx-fail"> fail (500)</label>
+        <label><input type="checkbox" id="fx-empty"> empty answer</label>
+        <label>delay ms <input id="fx-delay" type="number" value="400" min="0" max="5000" step="100"></label>
+        <button type="button" id="t-reload">reload()</button>
+    </div>
+    <table id="t-remote" data-bui-datatable data-bui-url="api/employees" data-bui-searchable data-bui-selectable data-bui-sort="name:asc" data-bui-per-page="10">
+        <caption>Employees (remote fixture)</caption>
+        <thead><tr><th data-bui-key="name" data-bui-sortable>Name</th><th data-bui-key="department" data-bui-sortable>Department</th><th data-bui-key="salary" data-bui-sortable data-bui-type="number" data-bui-align="end">Salary</th></tr></thead>
+    </table></section>
+
+    <section class="t-block"><h2>Large client set</h2>
+    <div class="t-bar"><button type="button" data-n="1000">1,000</button><button type="button" data-n="10000">10,000</button><button type="button" data-n="50000">50,000</button><span id="t-big-out" role="status"></span></div>
+    <table id="t-big" aria-label="Large"></table></section>
+
+    <section class="t-block"><h2>API and events</h2>
+    <div class="t-bar">
+        <button type="button" data-api="search">search('support')</button>
+        <button type="button" data-api="clear">search('')</button>
+        <button type="button" data-api="sort">sort('salary','desc')</button>
+        <button type="button" data-api="nosort">sort('')</button>
+        <button type="button" data-api="page3">goToPage(3)</button>
+        <button type="button" data-api="size">setPageSize(3)</button>
+        <button type="button" data-api="selected">getSelected()</button>
+        <button type="button" data-api="destroy">destroy() static</button>
+        <button type="button" data-api="init">BUI.dataTable() static again</button>
+    </div>
+    <pre id="t-log" aria-live="off"></pre></section>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-datatable.js"></script>
+    <script>
+        (function () {
+            var FIRST = ['Amira', 'Bilal', 'Chen', 'Dalia', 'Emre', 'Farah', 'Gabriel', 'Hana', 'Ibrahim', 'Jana', 'Karim', 'Layla', 'Mona', 'Nabil', 'Omar', 'Priya', 'Rania', 'Sami', 'Tariq', 'Yara'];
+            var LAST = ['Hassan', 'Mahmoud', 'Wei', 'Said', 'Kaya', 'Nasser', 'Silva', 'Okafor', 'Khalil', 'Novak'];
+            var DEPTS = ['Support', 'Engineering', 'Finance', 'Design', 'Operations'];
+            var STATUS = ['Active', 'Active', 'Remote', 'On leave'];
+            function generate(n) {
+                var out = [];
+                for (var i = 0; i < n; i++) {
+                    var d = new Date(Date.UTC(2017, 0, 1) + ((i * 37) % 2400) * 86400000);
+                    out.push({ id: i + 1, name: FIRST[i % FIRST.length] + ' ' + LAST[Math.floor(i / FIRST.length) % LAST.length] + (i >= 200 ? ' ' + (Math.floor(i / 200) + 1) : ''),
+                        department: DEPTS[(i * 7) % DEPTS.length], salary: 4000 + ((i * 137) % 9000), joined: d.toISOString().slice(0, 10), status: STATUS[(i * 5) % STATUS.length] });
+                }
+                return out;
+            }
+            var EMP = generate(240);
+            var log = document.getElementById('t-log');
+            function line(t) { log.textContent += t + '\n'; log.scrollTop = log.scrollHeight; }
+            window.t_line = line;
+
+            var realFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+                var url = new URL(typeof input === 'string' ? input : input.url, document.baseURI);
+                if (!/\/api\/employees$/.test(url.pathname)) { return realFetch(input, init); }
+                var signal = init && init.signal;
+                return new Promise(function (resolve, reject) {
+                    var delay = Number(document.getElementById('fx-delay').value) || 0;
+                    var timer = setTimeout(function () {
+                        if (document.getElementById('fx-fail').checked) { resolve(new Response('{}', { status: 500 })); return; }
+                        var q = (url.searchParams.get('search') || '').toLowerCase(), page = Number(url.searchParams.get('page')) || 1, per = Number(url.searchParams.get('perPage')) || 10;
+                        var key = url.searchParams.get('sort'), dir = url.searchParams.get('dir') === 'desc' ? -1 : 1;
+                        var hits = document.getElementById('fx-empty').checked ? [] : EMP.filter(function (r) { return !q || (r.name + ' ' + r.department).toLowerCase().indexOf(q) > -1; });
+                        if (key) hits = hits.slice().sort(function (a, b) { return (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0) * dir; });
+                        window.__lastRequest = url.search;
+                        resolve(new Response(JSON.stringify({ items: hits.slice((page - 1) * per, page * per), total: hits.length }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                    }, delay);
+                    if (signal) signal.addEventListener('abort', function () { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); });
+                });
+            };
+
+            document.getElementById('t-static-body').innerHTML = EMP.slice(0, 23).map(function (r) {
+                return '<tr data-bui-id="' + r.id + '"><td>' + r.name + '</td><td>' + r.department + '</td><td>' + r.salary + '</td><td>' + r.joined + '</td><td>' + r.status + '</td></tr>';
+            }).join('');
+
+            var COLS = [{ key: 'name', title: 'Name', sortable: true }, { key: 'department', title: 'Department', sortable: true }, { key: 'salary', title: 'Salary', sortable: true, type: 'number', align: 'end' },
+                { key: 'status', title: 'Status', render: function (v) { var b = document.createElement('span'); b.className = 'bui-badge bui-badge--subtle bui-badge--' + (v === 'Active' ? 'success' : 'secondary'); b.textContent = v; return b; } }];
+            BUI.dataTable('#t-data', { columns: COLS, data: EMP, searchable: true, selectable: true, perPage: 5, size: 'sm' });
+            BUI.dataTable('#t-sticky', { columns: COLS, data: EMP.slice(0, 60), stickyHeader: true, maxHeight: '16rem', paginate: false });
+            BUI.dataTable('#t-big', { columns: [{ key: 'id', title: 'Id', sortable: true, type: 'number' }, { key: 'name', title: 'Name', sortable: true }, { key: 'salary', title: 'Salary', sortable: true, type: 'number' }], data: [], searchable: true, perPage: 25 });
+            BUI.init();
+            ['t-static', 't-remote', 't-data'].forEach(function (id) {
+                ['search', 'sort', 'page', 'pagesize', 'select', 'load', 'loaderror'].forEach(function (n) {
+                    document.getElementById(id).addEventListener('bui:datatable:' + n, function (e) { line(id + ' ' + n + ' ' + JSON.stringify(e.detail)); });
+                });
+            });
+            document.getElementById('t-reload').addEventListener('click', function () { BUI.dataTable('#t-remote').reload(); });
+            document.querySelectorAll('[data-n]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var n = Number(b.getAttribute('data-n')), t0 = performance.now();
+                    BUI.dataTable('#t-big').setData(generate(n));
+                    document.getElementById('t-big-out').textContent = n + ' rows: setData + render ' + (performance.now() - t0).toFixed(1) + ' ms';
+                });
+            });
+            document.querySelectorAll('[data-api]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var a = b.getAttribute('data-api'), dt = BUI.dataTable('#t-static');
+                    if (a === 'search') dt.search('support'); else if (a === 'clear') dt.search(''); else if (a === 'sort') dt.sort('salary', 'desc'); else if (a === 'nosort') dt.sort('');
+                    else if (a === 'page3') dt.goToPage(3); else if (a === 'size') dt.setPageSize(3);
+                    else if (a === 'selected') line('selected ' + JSON.stringify(dt.getSelected().map(function (r) { return r.id; })));
+                    else if (a === 'destroy') BUI.getInstance(document.getElementById('t-static'), 'datatable') && BUI.getInstance(document.getElementById('t-static'), 'datatable').destroy();
+                    else if (a === 'init') { BUI.dataTable('#t-static'); }
+                });
+            });
+            document.getElementById('t-theme').addEventListener('change', function (e) { BUI.theme.set(e.target.value); });
+            document.getElementById('t-mode').addEventListener('change', function (e) { BUI.theme.setMode(e.target.value); });
+            document.getElementById('t-dir').addEventListener('change', function (e) { document.documentElement.setAttribute('dir', e.target.value); });
+            document.getElementById('t-lang').addEventListener('change', function (e) {
+                if (!e.target.value) return;
+                BUI.locale.use(e.target.value, { url: '../../assets/i18n/' + e.target.value + '.json' }).then(function () { line('language ' + BUI.locale.get()); });
+            });
+        })();
+    </script>
+</body>
+</html>

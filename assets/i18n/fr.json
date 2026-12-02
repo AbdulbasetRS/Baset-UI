@@ -110,5 +110,27 @@
         "period": "AM/PM",
         "invalid": "Saisissez une heure au format {format}.",
         "stepMismatch": "Les minutes doivent être un multiple de {step}."
+    },
+    "datatable": {
+        "label": "Tableau de données",
+        "search": "Rechercher dans le tableau",
+        "perPage": "Lignes par page",
+        "columns": "Colonnes",
+        "selectAll": "Sélectionner toutes les lignes de cette page",
+        "selectRow": "Sélectionner la ligne {row}",
+        "selected": {
+            "one": "{count} sélectionnée",
+            "other": "{count} sélectionnées"
+        },
+        "results": {
+            "one": "{count} résultat",
+            "other": "{count} résultats"
+        },
+        "empty": "Aucune donnée à afficher",
+        "loadError": "Impossible de charger les données.",
+        "retry": "Réessayer",
+        "sortAscending": "Trié par {column}, ordre croissant",
+        "sortDescending": "Trié par {column}, ordre décroissant",
+        "sortNone": "Tri supprimé"
     }
 }

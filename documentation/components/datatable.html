@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DataTable - Baset-UI Documentation</title>
+    <meta name="description" content="DataTable: search, sort, pagination, page size, row selection, sticky header, column visibility and remote loading over a native table.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-datatable.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>DataTable</h1>
+                    <p class="bui-docs-lead">Search, sort, pagination, page size, row selection, a sticky header and column visibility over a native table, with client-side or remote (server-side) data.</p>
+                </header>
+
+                <div class="bui-docs-content">
+<section class="bui-docs-section" aria-labelledby="installation-include">
+<h2 id="installation-include">01. Installation &amp; Include</h2>
+<p>DataTable is an Extension, so load its two files after the Core files. The Extension registers itself with <code>BUI.register</code> and the Core does not know it. It uses the Core Pagination, Select, Popover, Checkbox, Input and Button, so no other file is needed (the sort glyphs are CSS masks, it does not need the icon Extension).</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-datatable.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-datatable.js"&gt;&lt;/script&gt;</code></pre>
+<p>Load the script before <code>DOMContentLoaded</code> (at the end of <code>&lt;body&gt;</code> is fine) so the automatic init finds it, or call <code>BUI.init()</code> after it loads. Sizes: see the <em>Extensions</em> row of <code>CORE_ASSETS.md</code>.</p>
+<p>The component has texts of its own (the search label, the page size label, the announcements, the empty and error messages). They are English by default, and with a language loaded by <code>BUI.locale</code> they come from the <code>datatable.*</code> keys (plus <code>common.search</code>, <code>common.loading</code>, <code>common.noResults</code> and <code>common.showing</code>) in <code>assets/i18n/*.json</code>. The registered name is <code>datatable</code>, so the attribute is <code>data-bui-datatable</code> and the events are <code>bui:datatable:*</code>; <code>BUI.dataTable</code> is the same function as <code>BUI.datatable</code>.</p>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="customize">
+<h2 id="customize">02. Customize</h2>
+<p>Change an option and the preview and the code below it follow. Every control matches an option documented in section 04. The rows are the declared sample rows of this page; with <em>Remote</em> on, the same rows are served by the page fixture (see section 05).</p>
+<div data-docs-playground="datatable"></div>
+<p>Notes: <em>Sticky header</em> caps the height of the table region (24rem unless <code>maxHeight</code> is set), because a header can only stick inside a region that scrolls. The preview is a container, not a viewport, but the table never depends on the viewport: it scrolls horizontally inside its own region.</p>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="default">
+<h2 id="default">03. Default</h2>
+<p>A normal table with a <code>&lt;thead&gt;</code> and <code>data-bui-datatable</code>. With no other option it paginates by 10 and shows the page size control; sorting is on only for the columns marked <code>data-bui-sortable</code>.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<table data-bui-datatable data-bui-per-page="5">
+<caption>Employees (sample rows)</caption>
+<thead>
+<tr><th data-bui-key="name" data-bui-sortable>Name</th><th data-bui-key="department">Department</th><th data-bui-key="salary" data-bui-sortable data-bui-type="number" data-bui-align="end">Salary</th><th data-bui-key="joined" data-bui-sortable data-bui-type="date">Joined</th><th data-bui-key="status">Status</th></tr>
+</thead>
+<tbody>
+<tr><td>Amira Hassan</td><td>Support</td><td>5200</td><td>2021-03-14</td><td>Active</td></tr>
+<tr><td>Bilal Mahmoud</td><td>Engineering</td><td>8900</td><td>2019-11-02</td><td>Remote</td></tr>
+<tr><td>Chen Wei</td><td>Finance</td><td>7300</td><td>2020-06-21</td><td>Active</td></tr>
+<tr><td>Dalia Said</td><td>Design</td><td>6400</td><td>2022-01-09</td><td>On leave</td></tr>
+<tr><td>Emre Kaya</td><td>Operations</td><td>5900</td><td>2018-09-30</td><td>Active</td></tr>
+<tr><td>Farah Nasser</td><td>Engineering</td><td>9400</td><td>2017-05-18</td><td>Remote</td></tr>
+<tr><td>Gabriel Silva</td><td>Support</td><td>4800</td><td>2023-02-27</td><td>Active</td></tr>
+<tr><td>Hana Okafor</td><td>Design</td><td>6800</td><td>2021-08-05</td><td>Active</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="variants-options">
+<h2 id="variants-options">04. Variants &amp; Options</h2>
+<h3>Features and states</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Features and states</caption>
+<thead><tr><th scope="col">Feature</th><th scope="col">How</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td>Sort</td><td><code>data-bui-sortable</code> on a th</td><td>One column at a time. Stable: equal values keep their order. Empty values go last in both directions.</td></tr><tr><td>Search</td><td><code>searchable</code></td><td>Client mode searches the values of every column (also hidden ones). The text a column <code>render</code> shows is not searched; the value is.</td></tr><tr><td>Pagination</td><td>Core <code>BUI.pagination</code></td><td>The page list comes from <code>BUI.paginate</code>. Hidden when there is one page.</td></tr><tr><td>Selection</td><td><code>selectable</code></td><td>Selected rows are kept across pages by id. Select-all affects the current page.</td></tr><tr><td>Loading</td><td>remote request in flight</td><td><code>aria-busy="true"</code> on the wrapper and the table; the rows already shown dim, or a "Loading..." row when there are none.</td></tr><tr><td>Empty</td><td>no rows</td><td>"No data to show", or "No results found" when a search is active.</td></tr><tr><td>Error</td><td>remote request failed</td><td>A message and a Try again button inside the table, and the <code>loaderror</code> event.</td></tr><tr><td>Density</td><td><code>size</code></td><td><code>sm</code>, <code>md</code>, <code>lg</code>.</td></tr></tbody>
+</table>
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">DataTable options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody><tr><td><code>searchable</code></td><td>boolean</td><td>false</td><td><code>data-bui-searchable</code></td><td>A search box in the toolbar. Case, accents and Arabic marks are ignored; every word must match some column (client mode), or the text is sent as <code>search</code> (remote).</td></tr><tr><td><code>query</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-query</code></td><td>The initial search text.</td></tr><tr><td><code>perPage</code></td><td>number</td><td><code>10</code></td><td><code>data-bui-per-page</code></td><td>Rows per page (at least 1).</td></tr><tr><td><code>page</code></td><td>number</td><td><code>1</code></td><td><code>data-bui-page</code></td><td>The first page shown (clamped to the last page).</td></tr><tr><td><code>pageSizes</code></td><td>list | string | false</td><td><code>10,25,50,100</code></td><td><code>data-bui-page-sizes</code></td><td>The choices of the rows-per-page control: an array, or a string like <code>"10,25"</code>. <code>false</code> (or <code>"false"</code>, <code>""</code>) hides the control. A <code>perPage</code> that is not in the list is added to it.</td></tr><tr><td><code>sort</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-sort</code></td><td>The initial sort as <code>key</code> or <code>key:desc</code>. The column must be sortable.</td></tr><tr><td><code>selectable</code></td><td>boolean</td><td>false</td><td><code>data-bui-selectable</code></td><td>A checkbox column and a select-all checkbox (all rows of the current page).</td></tr><tr><td><code>stickyHeader</code></td><td>boolean</td><td>false</td><td><code>data-bui-sticky-header</code></td><td>The header row sticks while the body scrolls. Needs a height cap: <code>maxHeight</code>, or 24rem when it is empty.</td></tr><tr><td><code>maxHeight</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-max-height</code></td><td>A CSS length for the height of the table region (for example <code>"20rem"</code>). The region scrolls vertically past it.</td></tr><tr><td><code>columnToggle</code></td><td>boolean</td><td>false</td><td><code>data-bui-column-toggle</code></td><td>A Columns button (a Popover of checkboxes) to show and hide columns. The last visible column cannot be hidden.</td></tr><tr><td><code>paginate</code></td><td>boolean</td><td>true</td><td><code>data-bui-paginate</code></td><td><code>false</code> shows every row (no pager and no page size). Not meant for thousands of rows: the DOM then holds all of them. The name is <code>paginate</code> because <code>data-bui-pagination</code> already initializes the Core Pagination component.</td></tr><tr><td><code>size</code></td><td>string</td><td><code>md</code></td><td><code>data-bui-size</code></td><td>Density: <code>sm</code>, <code>md</code> or <code>lg</code>.</td></tr><tr><td><code>striped</code></td><td>boolean</td><td>false</td><td><code>data-bui-striped</code></td><td>Zebra rows.</td></tr><tr><td><code>url</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-url</code></td><td>Remote mode (section 06). Empty = the rows come from the table or from <code>data</code>.</td></tr><tr><td><code>idKey</code></td><td>string</td><td><code>id</code></td><td><code>data-bui-id-key</code></td><td>The key that identifies a row in <code>data</code> and in remote items (selection keeps it across pages). A static row can set <code>data-bui-id</code> on its <code>&lt;tr&gt;</code>.</td></tr><tr><td><code>columns</code></td><td>array</td><td>null</td><td>-</td><td>JavaScript only. Column definitions (below). Replaces the header row.</td></tr><tr><td><code>data</code></td><td>array</td><td>null</td><td>-</td><td>JavaScript only. An array of objects used instead of the <code>&lt;tbody&gt;</code> rows.</td></tr><tr><td><code>debounce</code></td><td>number</td><td><code>250</code></td><td><code>data-bui-debounce</code></td><td>Milliseconds to wait after typing before the search runs (Enter runs it at once).</td></tr><tr><td><code>label</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-label</code></td><td>The accessible name of the table region. Default: the <code>&lt;caption&gt;</code>, then the table <code>aria-label</code>, then "Data table".</td></tr></tbody>
+</table>
+<h3>Column definitions</h3>
+<p>From the first <code>&lt;thead&gt;</code> row, with these attributes on each <code>&lt;th&gt;</code>:</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Column attributes</caption>
+<thead><tr><th scope="col">Attribute</th><th scope="col">Description</th></tr></thead>
+<tbody><tr><td><code>data-bui-key</code></td><td>The name of the column in the data and in the remote request (<code>sort=key</code>). Default <code>c0</code>, <code>c1</code>...</td></tr><tr><td><code>data-bui-sortable</code></td><td>The column can be sorted: its header becomes a button and the th gets <code>aria-sort</code>. Click: ascending, descending, off.</td></tr><tr><td><code>data-bui-type</code></td><td><code>number</code>, <code>date</code> or <code>string</code>: how the column sorts. Without it numbers are detected (every non-empty value is a number, Latin or Arabic digits), everything else is text.</td></tr><tr><td><code>data-bui-align</code></td><td><code>start</code> (default), <code>center</code> or <code>end</code>.</td></tr><tr><td><code>data-bui-hidden</code></td><td>The column starts hidden (it can be shown with <code>columnToggle</code>).</td></tr><tr><td><code>data-bui-value</code> (on a <code>&lt;td&gt;</code>)</td><td>The value used to sort a cell, when it differs from the text (for example an ISO date shown as "3 Mar").</td></tr></tbody>
+</table>
+<p>Or from the <code>columns</code> option: <code>{ key, title, sortable, type, align, hidden, render(value, row) }</code>. <code>render</code> returns text or an element (never HTML text: a string is inserted as text). The table header is generated from the definitions and restored on <code>destroy()</code>.</p>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="examples">
+<h2 id="examples">05. Examples</h2>
+<p>Sample rows (names, departments, salaries, dates) are declared fixture text generated by the script of this page, not real data. The remote examples read the same rows through a small <code>fetch</code> replacement in this page (a fixture server; it answers only <code>api/employees</code> and is documentation only).</p>
+<h3>Static table with search and sort</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<table id="ex-clients" data-bui-datatable data-bui-searchable data-bui-per-page="5" data-bui-sort="name">
+<caption>Employees (sample rows)</caption>
+<thead>
+<tr><th data-bui-key="name" data-bui-sortable>Name</th><th data-bui-key="department">Department</th><th data-bui-key="salary" data-bui-sortable data-bui-type="number" data-bui-align="end">Salary</th><th data-bui-key="joined" data-bui-sortable data-bui-type="date">Joined</th><th data-bui-key="status">Status</th></tr>
+</thead>
+<tbody>
+<tr><td>Amira Hassan</td><td>Support</td><td>5200</td><td>2021-03-14</td><td>Active</td></tr>
+<tr><td>Bilal Mahmoud</td><td>Engineering</td><td>8900</td><td>2019-11-02</td><td>Remote</td></tr>
+<tr><td>Chen Wei</td><td>Finance</td><td>7300</td><td>2020-06-21</td><td>Active</td></tr>
+<tr><td>Dalia Said</td><td>Design</td><td>6400</td><td>2022-01-09</td><td>On leave</td></tr>
+<tr><td>Emre Kaya</td><td>Operations</td><td>5900</td><td>2018-09-30</td><td>Active</td></tr>
+<tr><td>Farah Nasser</td><td>Engineering</td><td>9400</td><td>2017-05-18</td><td>Remote</td></tr>
+<tr><td>Gabriel Silva</td><td>Support</td><td>4800</td><td>2023-02-27</td><td>Active</td></tr>
+<tr><td>Hana Okafor</td><td>Design</td><td>6800</td><td>2021-08-05</td><td>Active</td></tr>
+</tbody>
+</table>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;table id="ex-clients" data-bui-datatable data-bui-searchable data-bui-per-page="5" data-bui-sort="name"&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th data-bui-key="name" data-bui-sortable&gt;Name&lt;/th&gt;
+      &lt;th data-bui-key="department"&gt;Department&lt;/th&gt;
+      &lt;th data-bui-key="salary" data-bui-sortable data-bui-type="number" data-bui-align="end"&gt;Salary&lt;/th&gt;
+      ...
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt; ...rows... &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+</div>
+<h3>Row selection</h3>
+<p><code>selectable</code> adds the checkboxes. <code>getSelected()</code> returns <code>[{ id, data }]</code> and the <code>select</code> event fires on every change.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<table id="ex-select" data-bui-datatable data-bui-selectable data-bui-per-page="5" data-bui-page-sizes="false"><caption>Employees (sample rows, selectable)</caption>
+<thead>
+<tr><th data-bui-key="name" data-bui-sortable>Name</th><th data-bui-key="department">Department</th><th data-bui-key="salary" data-bui-sortable data-bui-type="number" data-bui-align="end">Salary</th><th data-bui-key="joined" data-bui-sortable data-bui-type="date">Joined</th><th data-bui-key="status">Status</th></tr>
+</thead>
+<tbody id="ex-select-body"></tbody></table>
+<p class="bui-docs-sr-only" id="ex-select-out-sr"></p>
+<p id="ex-select-out" style="margin:.75rem 0 0">Nothing selected yet.</p>
+</div>
+<pre class="bui-docs-code" data-lang="javascript"><code>var table = document.getElementById('ex-select');
+table.addEventListener('bui:datatable:select', function (e) {
+    var chosen = BUI.dataTable(table).getSelected();   // [{ id, data }]
+    out.textContent = e.detail.count + ' selected: ' + chosen.map(function (r) { return r.data.name; }).join(', ');
+});</code></pre></div>
+<h3>Columns from JavaScript, with render</h3>
+<p>The <code>columns</code> and <code>data</code> options replace the markup. <code>render</code> returns an element here (a <code>bui-badge</code>); the search and the sort still use the plain value.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<table id="ex-columns" aria-label="Employees built from data"></table>
+</div>
+<pre class="bui-docs-code" data-lang="javascript"><code>BUI.dataTable('#ex-columns', {
+    searchable: true, perPage: 5, size: 'sm', striped: true,
+    columns: [
+        { key: 'name', title: 'Name', sortable: true },
+        { key: 'salary', title: 'Salary', sortable: true, type: 'number', align: 'end' },
+        { key: 'status', title: 'Status', render: function (value) {
+            var badge = document.createElement('span');
+            badge.className = 'bui-badge bui-badge--subtle bui-badge--' + (value === 'Active' ? 'success' : 'secondary');
+            badge.textContent = value;
+            return badge;
+        } }
+    ],
+    data: employees   // [{ id, name, salary, status, ... }]
+});</code></pre></div>
+<h3>Sticky header</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<table id="ex-sticky" aria-label="Employees with a sticky header"></table>
+</div>
+<pre class="bui-docs-code" data-lang="javascript"><code>BUI.dataTable('#ex-sticky', { stickyHeader: true, maxHeight: '16rem', paginate: false, columns: [ ... ], data: employees.slice(0, 40) });</code></pre></div>
+<h3>Remote (server-side)</h3>
+<p>The table sends <code>page</code>, <code>perPage</code>, <code>search</code>, <code>sort</code> and <code>dir</code> and reads <code>{ items, total }</code>. Use the switches to see the loading, empty and error states.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem">
+<div class="bui-checkbox bui-checkbox--sm"><input class="bui-checkbox__input" type="checkbox" id="fx-fail"><label class="bui-checkbox__label" for="fx-fail">Server fails</label></div>
+<div class="bui-checkbox bui-checkbox--sm"><input class="bui-checkbox__input" type="checkbox" id="fx-empty"><label class="bui-checkbox__label" for="fx-empty">Server returns nothing</label></div>
+<label for="fx-delay">Delay (ms)</label><input class="bui-input bui-input--sm" id="fx-delay" type="number" value="600" min="0" max="5000" step="100" style="inline-size:7rem">
+<button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="fx-reload">Reload</button>
+</div>
+<table id="ex-remote" data-bui-datatable data-bui-url="api/employees" data-bui-searchable data-bui-selectable data-bui-per-page="10" data-bui-sort="name:asc"><caption>Employees (remote fixture)</caption>
+<thead>
+<tr><th data-bui-key="name" data-bui-sortable>Name</th><th data-bui-key="department">Department</th><th data-bui-key="salary" data-bui-sortable data-bui-type="number" data-bui-align="end">Salary</th><th data-bui-key="joined" data-bui-sortable data-bui-type="date">Joined</th><th data-bui-key="status">Status</th></tr>
+</thead>
+</table>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;table data-bui-datatable data-bui-url="api/employees" data-bui-searchable data-bui-selectable data-bui-sort="name:asc"&gt;
+  &lt;thead&gt; ...th with data-bui-key... &lt;/thead&gt;
+&lt;/table&gt;</code></pre><pre class="bui-docs-code" data-lang="text"><code>GET api/employees?page=2&amp;perPage=10&amp;search=eng&amp;sort=salary&amp;dir=desc
+
+200 OK
+{ "items": [ { "id": 41, "name": "...", "salary": 9400, ... } ], "total": 83 }</code></pre></div>
+<h3>10,000 rows on the client</h3>
+<p>Generates 10,000 sample rows and gives them to <code>setData()</code>. The timings are measured in your browser each time (setData, then one search, then one sort of a text column and of a number column).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<p><button type="button" class="bui-btn bui-btn--sm" id="ex-big-load">Load 10,000 rows</button> <span id="ex-big-out" role="status">No measurement yet.</span></p>
+<table id="ex-big" aria-label="Ten thousand sample employees"></table>
+</div>
+<pre class="bui-docs-code" data-lang="javascript"><code>var t0 = performance.now();
+BUI.dataTable('#ex-big').setData(generate(10000));
+console.log('setData + first render', performance.now() - t0, 'ms');</code></pre></div>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="javascript-api">
+<h2 id="javascript-api">06. JavaScript API</h2>
+<p>Initialize from HTML with <code>data-bui-datatable</code> (<code>BUI.init()</code> runs on page load), or from JavaScript. Calling it again on the same table returns the same instance.</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>var users = BUI.dataTable('#users', { searchable: true, selectable: true, perPage: 25, sort: 'name:asc' });
+users.search('cairo');
+users.goToPage(2);
+console.log(users.getSelected());</code></pre>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody><tr><td><code>reload()</code></td><td>-</td><td>Remote: sends the current request again. Client: re-reads the options and renders again.</td></tr><tr><td><code>search(query)</code></td><td>string</td><td>Sets the search text (page 1), updates the box and runs the search. Fires <code>search</code> with <code>source: "api"</code>.</td></tr><tr><td><code>sort(key, direction)</code></td><td>string, "asc"|"desc"</td><td>Sorts by a sortable column (<code>direction</code> default <code>"asc"</code>). <code>sort("")</code> or <code>sort(null)</code> removes the sort.</td></tr><tr><td><code>goToPage(page)</code></td><td>number</td><td>Goes to a page (clamped to the last page in client mode).</td></tr><tr><td><code>setPageSize(n)</code></td><td>number</td><td>Changes the rows per page (back to page 1). A size that is not in the list is added to the control.</td></tr><tr><td><code>getSelected()</code></td><td>-</td><td>Returns <code>[{ id, data }]</code> for every selected row, on every page.</td></tr><tr><td><code>setData(rows, columns?)</code></td><td>array, array</td><td>Replaces the rows with an array of objects (and the columns when the second argument is given). Clears the selection and goes to page 1. Not available in remote mode.</td></tr><tr><td><code>update(partial)</code></td><td>object</td><td>Changes options: <code>searchable query perPage page pageSizes sort selectable stickyHeader maxHeight columnToggle paginate size striped url idKey debounce label</code>. <code>columns</code> and <code>data</code> go through <code>setData()</code>.</td></tr><tr><td><code>destroy()</code></td><td>-</td><td>Removes every listener, timer and element the component added, aborts a running request and puts the table, its header and its rows back where they were.</td></tr></tbody>
+</table>
+<p>Methods that return nothing return the instance, so calls chain. <code>source</code> in an event is <code>"user"</code> or <code>"api"</code>. The events fire on the table and bubble.</p>
+<h3>Events</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Detail</th><th scope="col">Description</th></tr></thead>
+<tbody><tr><td><code>bui:datatable:search</code></td><td><code>{ query, source }</code></td><td>The search text changed.</td></tr><tr><td><code>bui:datatable:sort</code></td><td><code>{ key, direction, source }</code></td><td>The sort changed (<code>direction</code> is <code>"asc"</code>, <code>"desc"</code> or <code>"none"</code>).</td></tr><tr><td><code>bui:datatable:page</code></td><td><code>{ page, perPage, totalPages, source }</code></td><td>The page changed.</td></tr><tr><td><code>bui:datatable:pagesize</code></td><td><code>{ perPage, source }</code></td><td>The rows per page changed.</td></tr><tr><td><code>bui:datatable:select</code></td><td><code>{ count, ids, source }</code></td><td>The selection changed (count and ids cover all pages).</td></tr><tr><td><code>bui:datatable:load</code></td><td><code>{ page, perPage, total, items }</code></td><td>A remote request succeeded.</td></tr><tr><td><code>bui:datatable:loaderror</code></td><td><code>{ error }</code></td><td>A remote request failed (network, HTTP status or an invalid response).</td></tr></tbody>
+</table>
+<h3>Remote contract</h3>
+<p>The request is a <code>GET</code> (a relative <code>url</code> is resolved against the page): <code>page</code> (from 1), <code>perPage</code>, <code>search</code> (only when not empty), <code>sort</code> (the column <code>key</code>) and <code>dir</code> (<code>asc</code> or <code>desc</code>), both only when a sort is active. The response must be JSON <code>{ "items": [ {...} ], "total": number }</code>; <code>total</code> is the number of rows over all pages (without it, it is estimated from the page). A stale response is ignored and a running request is aborted when a new one starts. If a page past the end comes back empty, the table goes to the last page and asks again. Without <code>idKey</code> in the items, a row's id is its position, so the selection is only stable while the server order is.</p>
+<p>The cells of a remote row are the text of <code>item[key]</code> for each column. A column <code>render</code> can return an element.</p>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="responsive-behavior">
+<h2 id="responsive-behavior">07. Responsive Behavior</h2>
+<p><strong>Decision: horizontal scroll inside the component.</strong> The table keeps its real table structure at every width and scrolls sideways inside its own region (which is focusable, so a keyboard user can scroll it). A stacked-cards layout was not chosen: it would remove the header, and with it the sort buttons, the select-all checkbox and the sticky header. The toolbar and the footer wrap (search above the controls, info above the pager) and the Pagination collapses to "Page x of y" under 576px. The page never scrolls sideways because of the table. Hide low-value columns with <code>data-bui-hidden</code> and <code>columnToggle</code> on small screens if you need to.</p>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="accessibility">
+<h2 id="accessibility">08. Accessibility</h2>
+<h3>Keyboard</h3>
+<p>Everything is a native control, so Tab reaches them in reading order: the search box, the Columns button, the page size, the table region (it scrolls with the arrow keys), the sort buttons, the checkboxes and the pager. Enter or Space on a sort button cycles ascending, descending, off. Space toggles a checkbox. Enter in the search box searches at once. Esc closes the Columns popover and the page size list (Select).</p>
+<h3>ARIA</h3>
+<p>The table keeps its native semantics (<code>caption</code>, <code>thead</code>, <code>th scope="col"</code>). The sorted header has <code>aria-sort="ascending"</code> or <code>"descending"</code> (removed when not sorted) and holds a real <code>&lt;button&gt;</code>. The scroll region has <code>role="region"</code>, an accessible name and <code>tabindex="0"</code>. While a request runs, the wrapper and the table have <code>aria-busy="true"</code>. The selection checkboxes are named "Select row n" and "Select all rows on this page" (the header one is indeterminate when some rows are selected). A hidden live region (<code>role="status"</code>) announces the result count after a search, the sort ("Sorted by Name, ascending"), the rows per page, the selection count and a loading or load error. The page change is announced by the Pagination itself.</p>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader.</strong> Known limits: the sort announcement relies on the live region (the button name does not repeat the state, <code>aria-sort</code> on the header does); only the rows of the current page exist in the DOM, so a screen reader's "row count" is the page size, not the total (the info text and the announcements give the total); selection of rows on other pages is only announced as a count.</p>
+</section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-datatable.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            /* ---- Fixture (declared): sample employees generated from these lists. Not real data. ---- */
+            var FIRST = ['Amira', 'Bilal', 'Chen', 'Dalia', 'Emre', 'Farah', 'Gabriel', 'Hana', 'Ibrahim', 'Jana', 'Karim', 'Layla', 'Mona', 'Nabil', 'Omar', 'Priya', 'Rania', 'Sami', 'Tariq', 'Yara'];
+            var LAST = ['Hassan', 'Mahmoud', 'Wei', 'Said', 'Kaya', 'Nasser', 'Silva', 'Okafor', 'Khalil', 'Novak'];
+            var DEPTS = ['Support', 'Engineering', 'Finance', 'Design', 'Operations'];
+            var STATUS = ['Active', 'Active', 'Remote', 'On leave'];
+            function generate(n) {
+                var out = [];
+                for (var i = 0; i < n; i++) {
+                    var d = new Date(Date.UTC(2017, 0, 1) + ((i * 37) % 2400) * 86400000);
+                    out.push({ id: i + 1, name: FIRST[i % FIRST.length] + ' ' + LAST[Math.floor(i / FIRST.length) % LAST.length] + (i >= 200 ? ' ' + (Math.floor(i / 200) + 1) : ''),
+                        department: DEPTS[(i * 7) % DEPTS.length], salary: 4000 + ((i * 137) % 9000), joined: d.toISOString().slice(0, 10), status: STATUS[(i * 5) % STATUS.length] });
+                }
+                return out;
+            }
+            var EMPLOYEES = generate(240);
+
+            /* ---- Fixture server (declared): answers fetch() for "api/employees" from the generated rows. Documentation only. ---- */
+            var realFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+                var url = new URL(typeof input === 'string' ? input : input.url, document.baseURI);
+                if (!/\/api\/employees$/.test(url.pathname)) { return realFetch(input, init); }
+                var signal = init && init.signal;
+                return new Promise(function (resolve, reject) {
+                    var delayEl = document.getElementById('fx-delay');
+                    var delay = delayEl ? (Number(delayEl.value) || 0) : 300;
+                    var timer = setTimeout(function () {
+                        var fail = document.getElementById('fx-fail');
+                        if (fail && fail.checked) { resolve(new Response('{}', { status: 500 })); return; }
+                        var empty = document.getElementById('fx-empty');
+                        var q = (url.searchParams.get('search') || '').toLowerCase();
+                        var page = Number(url.searchParams.get('page')) || 1;
+                        var per = Number(url.searchParams.get('perPage')) || 10;
+                        var key = url.searchParams.get('sort');
+                        var dir = url.searchParams.get('dir') === 'desc' ? -1 : 1;
+                        var hits = empty && empty.checked ? [] : EMPLOYEES.filter(function (r) { return !q || (r.name + ' ' + r.department + ' ' + r.status).toLowerCase().indexOf(q) > -1; });
+                        if (key) { hits = hits.slice().sort(function (a, b) { var x = a[key], y = b[key]; return (x < y ? -1 : x > y ? 1 : 0) * dir; }); }
+                        resolve(new Response(JSON.stringify({ items: hits.slice((page - 1) * per, page * per), total: hits.length }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                    }, delay);
+                    if (signal) { signal.addEventListener('abort', function () { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); }); }
+                });
+            };
+
+            /* A link with href="#" inside a preview must not scroll the page. */
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest ? e.target.closest('a[href="#"]') : null;
+                if (a && a.closest('[data-docs-playground], .bui-docs-example__preview')) { e.preventDefault(); }
+            });
+
+            var COLS = [
+                { key: 'name', title: 'Name', sortable: true },
+                { key: 'salary', title: 'Salary', sortable: true, type: 'number', align: 'end' },
+                { key: 'status', title: 'Status', render: function (value) {
+                    var badge = document.createElement('span');
+                    badge.className = 'bui-badge bui-badge--subtle bui-badge--' + (value === 'Active' ? 'success' : 'secondary');
+                    badge.textContent = value;
+                    return badge;
+                } }
+            ];
+            BUI.dataTable('#ex-columns', { searchable: true, perPage: 5, size: 'sm', striped: true, columns: COLS, data: EMPLOYEES });
+            BUI.dataTable('#ex-sticky', { stickyHeader: true, maxHeight: '16rem', paginate: false, columns: [{ key: 'name', title: 'Name', sortable: true }, { key: 'department', title: 'Department', sortable: true }, { key: 'joined', title: 'Joined', sortable: true, type: 'date' }], data: EMPLOYEES.slice(0, 40) });
+            BUI.dataTable('#ex-big', { searchable: true, perPage: 25, columns: [{ key: 'id', title: 'Id', sortable: true, type: 'number' }, { key: 'name', title: 'Name', sortable: true }, { key: 'salary', title: 'Salary', sortable: true, type: 'number', align: 'end' }], data: [] });
+            var bigOut = document.getElementById('ex-big-out');
+            document.getElementById('ex-big-load').addEventListener('click', function () {
+                var big = generate(10000);
+                var dt = BUI.dataTable('#ex-big');
+                var t0 = performance.now(); dt.setData(big); var t1 = performance.now();
+                dt.search('eng'); var t2 = performance.now(); dt.search('');
+                dt.sort('name'); var t3 = performance.now(); dt.sort('salary'); var t4 = performance.now(); dt.sort('');
+                bigOut.textContent = 'setData + first render ' + (t1 - t0).toFixed(1) + ' ms; search ' + (t2 - t1).toFixed(1) + ' ms; sort by name ' + (t3 - t2).toFixed(1) + ' ms; sort by salary ' + (t4 - t3).toFixed(1) + ' ms (10,000 rows).';
+            });
+
+            /* Selection example: its rows come from setData so the example shows the id handling. */
+            var selTable = document.getElementById('ex-select');
+            var selOut = document.getElementById('ex-select-out');
+            BUI.dataTable(selTable, { columns: [{ key: 'name', title: 'Name', sortable: true }, { key: 'department', title: 'Department' }, { key: 'status', title: 'Status' }], data: EMPLOYEES.slice(0, 14), selectable: true, perPage: 5, pageSizes: false });
+            selTable.addEventListener('bui:datatable:select', function (e) {
+                var chosen = BUI.dataTable(selTable).getSelected();
+                selOut.textContent = e.detail.count ? e.detail.count + ' selected: ' + chosen.map(function (r) { return r.data.name; }).join(', ') : 'Nothing selected yet.';
+            });
+            document.getElementById('fx-reload').addEventListener('click', function () { BUI.dataTable('#ex-remote').reload(); });
+
+            var PG_ROWS = EMPLOYEES.slice(0, 8);
+            function pgRow(r) { return '    <tr><td>' + BUI_DOCS_PLAYGROUND.escape(r.name) + '</td><td>' + r.department + '</td><td>' + r.salary + '</td><td>' + r.joined + '</td><td>' + r.status + '</td></tr>'; }
+            BUI_DOCS_PLAYGROUND.define('datatable', {
+                title: 'DataTable playground',
+                controls: [
+                    { type: 'switch', name: 'remote', label: 'Remote (fixture server)', default: false },
+                    { type: 'switch', name: 'searchable', label: 'Searchable', default: true },
+                    { type: 'switch', name: 'selectable', label: 'Selectable', default: false },
+                    { type: 'switch', name: 'columnToggle', label: 'Column toggle', default: false },
+                    { type: 'switch', name: 'stickyHeader', label: 'Sticky header', default: false },
+                    { type: 'switch', name: 'striped', label: 'Striped', default: false },
+                    { type: 'switch', name: 'paginate', label: 'Paginate', default: true },
+                    { type: 'switch', name: 'pageSizes', label: 'Page size control', default: true },
+                    { type: 'radio-group', name: 'size', label: 'Size', default: 'md', options: [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }] },
+                    { type: 'select', name: 'perPage', label: 'Rows per page', default: '5', options: [{ value: '3', label: '3' }, { value: '5', label: '5' }, { value: '10', label: '10' }, { value: '25', label: '25' }] },
+                    { type: 'select', name: 'sort', label: 'Initial sort', default: '', options: [{ value: '', label: 'None' }, { value: 'name:asc', label: 'Name, ascending' }, { value: 'name:desc', label: 'Name, descending' }, { value: 'salary:desc', label: 'Salary, descending' }, { value: 'joined:asc', label: 'Joined, ascending' }] },
+                    { type: 'text', name: 'query', label: 'Initial search', default: '', maxLength: 20, placeholder: 'e.g. support' }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s, h) {
+                    var a = ['data-bui-datatable'];
+                    if (s.remote) { a.push('data-bui-url="api/employees"'); }
+                    if (s.searchable) { a.push('data-bui-searchable'); }
+                    if (s.selectable) { a.push('data-bui-selectable'); }
+                    if (s.columnToggle) { a.push('data-bui-column-toggle'); }
+                    if (s.stickyHeader) { a.push('data-bui-sticky-header'); }
+                    if (s.striped) { a.push('data-bui-striped'); }
+                    if (!s.paginate) { a.push('data-bui-paginate="false"'); }
+                    if (!s.pageSizes) { a.push('data-bui-page-sizes="false"'); }
+                    if (s.size !== 'md') { a.push('data-bui-size="' + s.size + '"'); }
+                    if (s.perPage !== '10') { a.push('data-bui-per-page="' + s.perPage + '"'); }
+                    if (s.sort) { a.push('data-bui-sort="' + s.sort + '"'); }
+                    if (s.query) { a.push('data-bui-query="' + h.escape(s.query) + '"'); }
+                    var head = '  <thead>\n    <tr><th data-bui-key="name" data-bui-sortable>Name</th><th data-bui-key="department">Department</th><th data-bui-key="salary" data-bui-sortable data-bui-type="number" data-bui-align="end">Salary</th><th data-bui-key="joined" data-bui-sortable data-bui-type="date">Joined</th><th data-bui-key="status">Status</th></tr>\n  </thead>\n';
+                    var rows = s.remote ? '  <tbody></tbody>\n' : '  <tbody>\n' + PG_ROWS.map(pgRow).join('\n') + '\n  </tbody>\n';
+                    return '<table ' + a.join(' ') + '>\n  <caption>Employees (sample rows)</caption>\n' + head + rows + '</table>';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

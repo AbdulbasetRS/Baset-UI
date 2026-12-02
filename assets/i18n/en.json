@@ -109,5 +109,27 @@
         "period": "AM/PM",
         "invalid": "Enter a time as {format}.",
         "stepMismatch": "Minutes must be a multiple of {step}."
+    },
+    "datatable": {
+        "label": "Data table",
+        "search": "Search table",
+        "perPage": "Rows per page",
+        "columns": "Columns",
+        "selectAll": "Select all rows on this page",
+        "selectRow": "Select row {row}",
+        "selected": {
+            "one": "{count} selected",
+            "other": "{count} selected"
+        },
+        "results": {
+            "one": "{count} result",
+            "other": "{count} results"
+        },
+        "empty": "No data to show",
+        "loadError": "The data could not be loaded.",
+        "retry": "Try again",
+        "sortAscending": "Sorted by {column}, ascending",
+        "sortDescending": "Sorted by {column}, descending",
+        "sortNone": "Sorting removed"
     }
 }
