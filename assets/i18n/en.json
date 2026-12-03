@@ -131,5 +131,23 @@
         "sortAscending": "Sorted by {column}, ascending",
         "sortDescending": "Sorted by {column}, descending",
         "sortNone": "Sorting removed"
+    },
+    "chart": {
+        "label": "Chart",
+        "summary": "{type}. Series: {series}. Categories: {count}.",
+        "typeLine": "Line chart",
+        "typeArea": "Area chart",
+        "typeBar": "Bar chart",
+        "typePie": "Pie chart",
+        "typeDonut": "Donut chart",
+        "hint": "Use the arrow keys to move between data points.",
+        "point": "{category}, {series}: {value}",
+        "slice": "{category}: {value} ({percent})",
+        "noValue": "no data",
+        "total": "Total",
+        "empty": "No data to show",
+        "showTable": "Show data table",
+        "showChart": "Show chart",
+        "tableCategory": "Category"
     }
 }

@@ -147,5 +147,23 @@
         "sortAscending": "مرتب حسب {column} تصاعدياً",
         "sortDescending": "مرتب حسب {column} تنازلياً",
         "sortNone": "تم إلغاء الترتيب"
+    },
+    "chart": {
+        "label": "مخطط",
+        "summary": "{type}. السلاسل: {series}. الفئات: {count}.",
+        "typeLine": "مخطط خطي",
+        "typeArea": "مخطط مساحي",
+        "typeBar": "مخطط أعمدة",
+        "typePie": "مخطط دائري",
+        "typeDonut": "مخطط حلقي",
+        "hint": "استخدم مفاتيح الأسهم للتنقل بين نقاط البيانات.",
+        "point": "{category}، {series}: {value}",
+        "slice": "{category}: {value} ({percent})",
+        "noValue": "لا توجد بيانات",
+        "total": "الإجمالي",
+        "empty": "لا توجد بيانات للعرض",
+        "showTable": "عرض جدول البيانات",
+        "showChart": "عرض المخطط",
+        "tableCategory": "الفئة"
     }
 }

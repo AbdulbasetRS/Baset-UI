@@ -1,0 +1,269 @@
+/*!
+ * Baset-UI - Extension: Charts
+ * Version: 0.0.0-foundation
+ *
+ * Task 22. Load after baset-ui.css (it uses the Button rule and the tokens of the Core) and use it with assets/js/extensions/baset-ui-charts.js.
+ * Component tokens are in Layer 3, redeclared on every scope like the Core ones (instructions/RTL_LTR_AND_THEMES.md).
+ */
+
+/* Two extra series hues. They are raw values on purpose: the Core has six semantic hues only and a chart needs eight that stay apart
+ * in both modes. They live in the same two mode scopes as the Core palette (Layer 1), so a theme can override them like any color. */
+:root,
+[data-bui-mode="light"] {
+    --bui-chart-purple: #7a3db8;
+    --bui-chart-teal: #0f766e;
+}
+[data-bui-mode="dark"] {
+    --bui-chart-purple: #c39bff;
+    --bui-chart-teal: #4fd1c5;
+}
+
+/* Fixed values (Layer 2) */
+:root {
+    --bui-chart-area-opacity: 0.18;
+}
+
+/* Component tokens (Layer 3: var() only) */
+:root,
+[data-bui-mode],
+[data-bui-theme] {
+    --bui-chart-1: var(--bui-color-primary);
+    --bui-chart-2: var(--bui-color-success);
+    --bui-chart-3: var(--bui-color-warning);
+    --bui-chart-4: var(--bui-color-info);
+    --bui-chart-5: var(--bui-color-danger);
+    --bui-chart-6: var(--bui-chart-purple);
+    --bui-chart-7: var(--bui-chart-teal);
+    --bui-chart-8: var(--bui-color-secondary);
+    --bui-chart-font-size: var(--bui-font-size-xs);
+    --bui-chart-text: var(--bui-color-text-muted);
+    --bui-chart-grid: var(--bui-color-border);
+    --bui-chart-axis: var(--bui-color-border-strong);
+    --bui-chart-line-width: var(--bui-border-width-thick);
+    --bui-chart-slice-gap: var(--bui-color-bg);
+    --bui-chart-gap: var(--bui-space-3);
+    --bui-chart-radius: var(--bui-radius-md);
+    --bui-chart-duration: var(--bui-duration-slow);
+    --bui-chart-easing: var(--bui-easing-standard);
+    --bui-chart-tooltip-bg: var(--bui-color-bg);
+    --bui-chart-tooltip-fg: var(--bui-color-text);
+    --bui-chart-tooltip-border: var(--bui-color-border-strong);
+    --bui-chart-tooltip-radius: var(--bui-radius-md);
+    --bui-chart-tooltip-shadow: var(--bui-shadow-md);
+    --bui-chart-focus: var(--bui-focus-ring-color);
+}
+
+/* ---------------------------------------------------------------------
+ * Charts (Task 22). Line, Area, Bar (grouped or stacked), Pie and Donut drawn as SVG by the script (BUI.chart, data-bui-chart); no library.
+ *   - Component tokens: --bui-chart-* (Layer 3, themeable). --bui-chart-1 to --bui-chart-8 are the series colors; they follow the theme and the mode.
+ *     Private values: --bui-chart-_c (the color of the series being drawn; the script only sets the class .bui-chart__series--N).
+ *   - Markup: <div data-bui-chart data-bui-type="bar" aria-label="Sales"><script type="application/json">{ "labels": [...], "series": [...] }</script></div>.
+ *     The script builds a toolbar (legend and the data table switch), the plot (an SVG with role="img") and a hidden data table.
+ *   - State: .is-animating on the chart (the entrance runs once per render), .is-active on the active slice, .is-hidden on a legend item whose series is off,
+ *     .is-empty when there is nothing to draw. The legend items are toggle buttons (aria-pressed).
+ *   - Direction: the script sets .is-mirrored when the chart is mirrored for RTL (the category axis runs from the end side and the value axis is on the end side).
+ *     The SVG is drawn with physical coordinates (text-anchor and x are computed by the script), so the SVG itself is forced to direction: ltr.
+ * --------------------------------------------------------------------- */
+.bui-chart {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--bui-color-text);
+}
+.bui-chart__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bui-space-2) var(--bui-chart-gap);
+    margin-block-end: var(--bui-space-2);
+}
+.bui-chart__toolbar:empty { display: none; }
+.bui-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bui-space-1) var(--bui-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.bui-chart__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bui-space-2);
+    min-block-size: calc(var(--bui-space-4) + var(--bui-space-1));
+    padding: 0 var(--bui-space-2);
+    border: 0;
+    border-radius: var(--bui-radius-sm);
+    background: transparent;
+    color: var(--bui-color-text);
+    font: inherit;
+    font-size: var(--bui-font-size-sm);
+    cursor: pointer;
+}
+.bui-chart__legend-item:focus-visible {
+    outline: var(--bui-focus-ring-width) solid var(--bui-chart-focus);
+    outline-offset: var(--bui-focus-ring-offset);
+}
+.bui-chart__legend-item[aria-disabled="true"] { cursor: not-allowed; }
+.bui-chart__legend-item.is-hidden { color: var(--bui-color-text-muted); text-decoration: line-through; }
+.bui-chart__legend-item.is-hidden .bui-chart__swatch { opacity: 0.35; }
+.bui-chart__swatch {
+    flex: none;
+    inline-size: var(--bui-space-3);
+    block-size: var(--bui-space-3);
+    overflow: visible;
+    fill: var(--bui-chart-_c);
+}
+@media (hover: hover) {
+    .bui-chart__legend-item:hover { background-color: var(--bui-color-surface); }
+}
+
+.bui-chart__plot {
+    position: relative;
+    display: block;
+    border-radius: var(--bui-chart-radius);
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+}
+.bui-chart__plot[hidden] { display: none; }
+.bui-chart__plot:focus-visible {
+    outline: var(--bui-focus-ring-width) solid var(--bui-chart-focus);
+    outline-offset: var(--bui-focus-ring-offset);
+}
+.bui-chart__svg {
+    display: block;
+    max-inline-size: 100%;
+    overflow: visible;
+    direction: ltr;
+    font-family: inherit;
+}
+
+/* Series colors: eight classes, the script cycles the index. */
+.bui-chart__series--1 { --bui-chart-_c: var(--bui-chart-1); }
+.bui-chart__series--2 { --bui-chart-_c: var(--bui-chart-2); }
+.bui-chart__series--3 { --bui-chart-_c: var(--bui-chart-3); }
+.bui-chart__series--4 { --bui-chart-_c: var(--bui-chart-4); }
+.bui-chart__series--5 { --bui-chart-_c: var(--bui-chart-5); }
+.bui-chart__series--6 { --bui-chart-_c: var(--bui-chart-6); }
+.bui-chart__series--7 { --bui-chart-_c: var(--bui-chart-7); }
+.bui-chart__series--8 { --bui-chart-_c: var(--bui-chart-8); }
+
+/* Axes, grid and text */
+.bui-chart__grid line { stroke: var(--bui-chart-grid); stroke-width: 1; shape-rendering: crispEdges; }
+.bui-chart__axis line { stroke: var(--bui-chart-axis); stroke-width: 1; shape-rendering: crispEdges; }
+.bui-chart__tick {
+    fill: var(--bui-chart-text);
+    font-size: var(--bui-chart-font-size);
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+}
+.bui-chart__total-label { fill: var(--bui-chart-text); font-size: var(--bui-chart-font-size); font-family: inherit; }
+.bui-chart__total-value { fill: var(--bui-color-text); font-size: var(--bui-font-size-xl); font-weight: 600; font-family: inherit; font-variant-numeric: tabular-nums; }
+
+/* Marks */
+.bui-chart__line {
+    fill: none;
+    stroke: var(--bui-chart-_c);
+    stroke-width: var(--bui-chart-line-width);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+.bui-chart__area { fill: var(--bui-chart-_c); fill-opacity: var(--bui-chart-area-opacity); stroke: none; }
+.bui-chart__bar { fill: var(--bui-chart-_c); transform-box: view-box; }
+.bui-chart__bar--stacked { stroke: var(--bui-chart-slice-gap); stroke-width: 1; }
+.bui-chart__slice {
+    fill: var(--bui-chart-_c);
+    stroke: var(--bui-chart-slice-gap);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transform-box: view-box;
+    transition: transform var(--bui-chart-duration) var(--bui-chart-easing);
+}
+.bui-chart__slice.is-active { transform: scale(1.03); }
+.bui-chart__marker { fill: var(--bui-chart-_c); stroke: var(--bui-color-bg); stroke-width: 1.5; stroke-linejoin: round; }
+.bui-chart__cursor { stroke: var(--bui-color-border-strong); stroke-width: 1; stroke-dasharray: 3 3; fill: none; shape-rendering: crispEdges; }
+.bui-chart__band { fill: var(--bui-color-text); fill-opacity: 0.06; }
+.bui-chart__ring { fill: none; stroke: var(--bui-chart-focus); stroke-width: 2; }
+
+/* Entrance: the bars grow from the baseline (the script sets the transform origin), the rest fades. */
+.bui-chart.is-animating .bui-chart__bar { animation: bui-chart-grow-y var(--bui-chart-duration) var(--bui-chart-easing) both; }
+.bui-chart.is-animating.bui-chart--horizontal .bui-chart__bar { animation-name: bui-chart-grow-x; }
+.bui-chart.is-animating .bui-chart__line,
+.bui-chart.is-animating .bui-chart__area,
+.bui-chart.is-animating .bui-chart__marker { animation: bui-chart-fade var(--bui-chart-duration) var(--bui-chart-easing) both; }
+.bui-chart.is-animating .bui-chart__slice { animation: bui-chart-pop var(--bui-chart-duration) var(--bui-chart-easing) both; }
+@keyframes bui-chart-grow-y { from { transform: scaleY(0); } }
+@keyframes bui-chart-grow-x { from { transform: scaleX(0); } }
+@keyframes bui-chart-fade { from { opacity: 0; } }
+@keyframes bui-chart-pop { from { opacity: 0; transform: scale(0.92); } }
+
+/* Tooltip (own, not the Tooltip component). The script sets left and top in pixels of the plot: physical on purpose, it follows the pointer. */
+.bui-chart__tooltip {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    max-inline-size: min(20rem, 100%);
+    padding: var(--bui-space-2) var(--bui-space-3);
+    border: var(--bui-border-width) solid var(--bui-chart-tooltip-border);
+    border-radius: var(--bui-chart-tooltip-radius);
+    background-color: var(--bui-chart-tooltip-bg);
+    color: var(--bui-chart-tooltip-fg);
+    box-shadow: var(--bui-chart-tooltip-shadow);
+    font-size: var(--bui-font-size-sm);
+    line-height: var(--bui-line-height-snug);
+    pointer-events: none;
+}
+.bui-chart__tooltip[hidden] { display: none; }
+.bui-chart__tooltip-title { margin: 0 0 var(--bui-space-1); font-weight: 600; }
+.bui-chart__tooltip-row { display: flex; align-items: center; gap: var(--bui-space-2); }
+.bui-chart__tooltip-name { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.bui-chart__tooltip-value { flex: none; margin-inline-start: var(--bui-space-3); font-variant-numeric: tabular-nums; font-weight: 600; }
+.bui-chart__tooltip-row--total { margin-block-start: var(--bui-space-1); padding-block-start: var(--bui-space-1); border-block-start: var(--bui-border-width) solid var(--bui-color-border); }
+
+/* Empty state and the data table alternative */
+.bui-chart__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 8rem;
+    padding: var(--bui-space-3);
+    border: var(--bui-border-width) dashed var(--bui-color-border-strong);
+    border-radius: var(--bui-chart-radius);
+    color: var(--bui-color-text-muted);
+    text-align: center;
+}
+.bui-chart__empty[hidden] { display: none; }
+.bui-chart__table-wrap { overflow-x: auto; border: var(--bui-border-width) solid var(--bui-color-border); border-radius: var(--bui-chart-radius); }
+.bui-chart__table-wrap[hidden] { display: none; }
+.bui-chart__table-wrap:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-chart-focus); outline-offset: var(--bui-focus-ring-offset); }
+.bui-chart__table { inline-size: 100%; border-collapse: collapse; font-size: var(--bui-font-size-sm); font-variant-numeric: tabular-nums; }
+.bui-chart__table caption { padding: var(--bui-space-2) var(--bui-space-3); color: var(--bui-color-text-muted); text-align: start; caption-side: top; }
+.bui-chart__table th,
+.bui-chart__table td { padding: var(--bui-space-2) var(--bui-space-3); border-block-start: var(--bui-border-width) solid var(--bui-color-border); text-align: end; white-space: nowrap; }
+.bui-chart__table th[scope="col"]:first-child,
+.bui-chart__table th[scope="row"] { text-align: start; font-weight: 600; white-space: normal; }
+.bui-chart__table thead th { background-color: var(--bui-color-surface); }
+
+@media (pointer: coarse) {
+    .bui-chart__legend-item { min-block-size: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bui-chart.is-animating .bui-chart__bar,
+    .bui-chart.is-animating .bui-chart__line,
+    .bui-chart.is-animating .bui-chart__area,
+    .bui-chart.is-animating .bui-chart__marker,
+    .bui-chart.is-animating .bui-chart__slice { animation: none; }
+    .bui-chart__slice { transition: none; }
+}
+@media (forced-colors: active) {
+    /* Keep the series hues: they are the only thing that tells the series apart in the drawing (the legend and the table name them). */
+    .bui-chart__line, .bui-chart__area, .bui-chart__bar, .bui-chart__slice, .bui-chart__marker, .bui-chart__swatch { forced-color-adjust: none; }
+    .bui-chart__tick, .bui-chart__total-label, .bui-chart__total-value { fill: CanvasText; }
+    .bui-chart__grid line, .bui-chart__axis line { stroke: GrayText; }
+    .bui-chart__tooltip { border-color: CanvasText; }
+    .bui-chart__plot:focus-visible, .bui-chart__legend-item:focus-visible { outline-color: Highlight; }
+    .bui-chart__ring { stroke: Highlight; }
+}

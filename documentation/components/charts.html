@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Charts - Baset-UI Documentation</title>
+    <meta name="description" content="Charts: line, area, bar (grouped, stacked, horizontal), pie and donut drawn as SVG with no library, with series colors from tokens, a data table alternative and keyboard navigation.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-charts.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Charts</h1>
+                    <p class="bui-docs-lead">Line, area, bar (grouped, stacked or horizontal), pie and donut drawn as SVG by the library itself, with no chart library. Series colors come from tokens, so themes and Dark mode control them, and every chart has a data table alternative and keyboard navigation.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>Charts is an Extension, so load its two files after the Core files. The Extension registers itself with <code>BUI.register</code> and the Core does not know it. It needs no icon file and no other library.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-charts.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-charts.js"&gt;&lt;/script&gt;</code></pre>
+<p>Load the script before <code>DOMContentLoaded</code> (at the end of <code>&lt;body&gt;</code> is fine) so the automatic init finds it, or call <code>BUI.init()</code> after it loads. Sizes: about 58.1 KB for the script (14.4 KB gzip) and 12.8 KB for the stylesheet (3.3 KB gzip), unminified.</p>
+<p>The component has texts of its own (the data table switch, the empty message, the announcements). They are English by default, and with a language loaded by <code>BUI.locale</code> they come from the <code>chart.*</code> keys of the language files. Series names, labels and the title come from your data and are not translated.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<p>Change an option and the preview and the code below it follow. Every control matches an option documented in section 04. The data is sample data made by a fixed formula in this page, so the numbers are the same on every visit.</p>
+<div data-docs-playground="chart"></div>
+<p>The preview is a container, not a viewport. The chart follows the width of the preview (and redraws when you drag the width handle), but the page-level direction and mode switches of the playground apply to the preview only: with <code>mirror: "auto"</code> the axes mirror when the preview is set to RTL. <code>yMin</code>, <code>yMax</code>, <code>title</code> and <code>description</code> have no control here; they are described in section 04.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>Two things are needed: an element with <code>data-bui-chart</code> (and <code>data-bui-type</code>, the default is <code>line</code>), and the data as JSON, in a <code>&lt;script type="application/json"&gt;</code> inside it. Give the chart a name with <code>aria-label</code>: it becomes the title of the SVG and the caption of the data table. The data here is sample data.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-default" data-bui-chart data-bui-type="bar" aria-label="Monthly visits">
+<script type="application/json">
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Visits", "values": [42, 58, 35, 71, 64, 80] }
+  ] }
+</script>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-default" data-bui-chart data-bui-type="bar" aria-label="Monthly visits"&gt;
+&lt;script type="application/json"&gt;
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Visits", "values": [42, 58, 35, 71, 64, 80] }
+  ] }
+&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3>Types</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Chart types</caption>
+<thead><tr><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>line</code></td><td>One line per series with a marker shape per series. A gap (<code>null</code>) breaks the line. <code>smooth</code> rounds the corners without overshoot.</td></tr>
+<tr><td><code>area</code></td><td>A line with a filled area under it. <code>stacked</code> stacks the series (use non-negative values).</td></tr>
+<tr><td><code>bar</code></td><td>Grouped bars. <code>stacked</code> stacks them (positive values up, negative values down), <code>horizontal</code> turns the chart so the categories run down the side.</td></tr>
+<tr><td><code>pie</code></td><td>One slice per category, from the first series only. Values that are zero, negative or null are not drawn.</td></tr>
+<tr><td><code>donut</code></td><td>A pie with a hole (<code>innerRadius</code>) and the total in the middle when the hole is large enough.</td></tr>
+</tbody></table>
+<h3>Data</h3>
+<p>One shape for every type: <code>{ labels: [...], series: [{ name, values: [...] }] }</code>. A value is a finite number or <code>null</code> (a gap). Other values are drawn as gaps with a warning. A series with another length than <code>labels</code> is padded with gaps or cut, with a warning. More than eight series reuse the eight colors in order.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Data fields</caption>
+<thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>labels</code></td><td>string[]</td><td>One label per category (the x axis of a line, area or bar chart, the slices of a pie). Missing labels are numbered from 1.</td></tr>
+<tr><td><code>series</code></td><td>object[]</td><td>The series. Pie and donut use the first one.</td></tr>
+<tr><td><code>series[].name</code></td><td>string</td><td>The legend and tooltip name. Default "Series n".</td></tr>
+<tr><td><code>series[].values</code></td><td>(number | null)[]</td><td>One value per category.</td></tr>
+</tbody></table>
+<h3>Options</h3>
+<p>The top level has three options. The rest are inside <code>options</code>, which is an object in JavaScript and a JSON string in the HTML attribute.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Chart options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>type</code></td><td>string</td><td>"line"</td><td><code>data-bui-type</code></td><td><code>line</code>, <code>area</code>, <code>bar</code>, <code>pie</code> or <code>donut</code>. An unknown type warns and uses <code>line</code>.</td></tr>
+<tr><td><code>data</code></td><td>object</td><td>null</td><td><code>data-bui-data</code> or the JSON script</td><td>The data. Precedence: JavaScript, then the attribute, then the script tag.</td></tr>
+<tr><td><code>options</code></td><td>object</td><td>{}</td><td><code>data-bui-options</code> (JSON)</td><td>The options below. Unknown names are ignored with a warning, invalid values keep the default.</td></tr>
+</tbody></table>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Options inside options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>height</code></td><td>number</td><td>320</td><td>Height in pixels (120 to 1600). The width is the width of the container.</td></tr>
+<tr><td><code>stacked</code></td><td>boolean</td><td>false</td><td>Stack the series. Bar and area only; ignored with one visible series.</td></tr>
+<tr><td><code>horizontal</code></td><td>boolean</td><td>false</td><td>Horizontal bars. Bar only.</td></tr>
+<tr><td><code>legend</code></td><td>boolean</td><td>true</td><td>Show the legend. Its items are toggle buttons that hide or show a series (a slice in a pie). The last visible one cannot be hidden.</td></tr>
+<tr><td><code>tooltip</code></td><td>boolean</td><td>true</td><td>Show the chart tooltip on hover, touch and keyboard focus.</td></tr>
+<tr><td><code>grid</code></td><td>boolean</td><td>true</td><td>Draw the grid lines.</td></tr>
+<tr><td><code>axes</code></td><td>boolean</td><td>true</td><td>Draw the axes and their labels.</td></tr>
+<tr><td><code>points</code></td><td>boolean</td><td>true</td><td>Draw the markers of line and area charts. With more than 40 categories the markers are not drawn and only the active point gets a ring.</td></tr>
+<tr><td><code>smooth</code></td><td>boolean</td><td>false</td><td>Smooth lines (line and area).</td></tr>
+<tr><td><code>animate</code></td><td>boolean</td><td>true</td><td>Entrance animation. Always off when the user prefers reduced motion.</td></tr>
+<tr><td><code>table</code></td><td>boolean</td><td>false</td><td>Start with the data table shown instead of the chart.</td></tr>
+<tr><td><code>tableToggle</code></td><td>boolean</td><td>true</td><td>Draw the button that switches between the chart and the data table.</td></tr>
+<tr><td><code>mirror</code></td><td>"auto" | boolean</td><td>"auto"</td><td>Mirror the chart for RTL: the category axis runs from the end side, the value axis is on the end side, a horizontal bar grows from the end side, and a pie runs counterclockwise. <code>"auto"</code> follows the direction of the chart element.</td></tr>
+<tr><td><code>numerals</code></td><td>"auto" | "latn" | "arab"</td><td>"auto"</td><td>The digits of the numbers: the ones of the active language, Latin, or Arabic-Indic.</td></tr>
+<tr><td><code>yMin</code>, <code>yMax</code></td><td>number | null</td><td>null</td><td>Fix an end of the value axis. Ignored together when <code>yMin</code> is not lower than <code>yMax</code>.</td></tr>
+<tr><td><code>innerRadius</code></td><td>number</td><td>0.6</td><td>The hole of a donut as a fraction of the radius (0.3 to 0.85).</td></tr>
+<tr><td><code>title</code></td><td>string</td><td>""</td><td>The title of the SVG and the caption of the table. Default: the <code>aria-label</code> of the element, then the name of the type.</td></tr>
+<tr><td><code>description</code></td><td>string</td><td>""</td><td>The long description of the SVG. Default: a summary with the type, the number of series and the number of categories.</td></tr>
+</tbody></table>
+<h3>Classes and states</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Chart classes</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Applies to</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui-chart</code></td><td>Container</td><td>Added by the script. Add <code>data-bui-chart</code> to initialize the element from HTML.</td></tr>
+<tr><td><code>bui-chart__toolbar</code>, <code>__legend</code>, <code>__legend-item</code>, <code>__swatch</code></td><td>Built by the script</td><td>The legend (a list of toggle buttons with <code>aria-pressed</code>, <code>is-hidden</code> when off) and the table switch.</td></tr>
+<tr><td><code>bui-chart__plot</code>, <code>__svg</code></td><td>Built by the script</td><td>The focusable plot (a group) and the SVG (<code>role="img"</code>).</td></tr>
+<tr><td><code>bui-chart__series--1</code> to <code>--8</code></td><td>Series groups</td><td>Set the series color from <code>--bui-chart-1</code> to <code>--bui-chart-8</code>.</td></tr>
+<tr><td><code>bui-chart__line</code>, <code>__area</code>, <code>__bar</code>, <code>__slice</code>, <code>__marker</code></td><td>SVG marks</td><td>The drawn marks. <code>is-active</code> marks the active slice.</td></tr>
+<tr><td><code>bui-chart__tooltip</code></td><td>Built by the script</td><td>The chart tooltip.</td></tr>
+<tr><td><code>bui-chart__table-wrap</code>, <code>__table</code>, <code>__empty</code></td><td>Built by the script</td><td>The data table alternative and the empty message.</td></tr>
+<tr><td><code>is-animating</code>, <code>is-mirrored</code>, <code>is-empty</code>, <code>bui-chart--horizontal</code></td><td>Container</td><td>State classes set by the script. Do not write them.</td></tr>
+</tbody></table>
+<h3>Tokens</h3>
+<p>Component tokens are defined in Layer 3 of <code>baset-ui-charts.css</code> and a theme can redefine them. The two extra hues (<code>--bui-chart-purple</code> and <code>--bui-chart-teal</code>) are raw values, because the Core has six semantic hues and a chart needs eight that stay apart in both modes.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Chart tokens</caption>
+<thead><tr><th scope="col">Token</th><th scope="col">Controls</th></tr></thead>
+<tbody>
+<tr><td><code>--bui-chart-1</code> to <code>--bui-chart-8</code></td><td>Series colors: primary, success, warning, info, danger, purple, teal, secondary. They follow the theme and the mode.</td></tr>
+<tr><td><code>--bui-chart-text</code>, <code>--bui-chart-font-size</code></td><td>Axis and label text.</td></tr>
+<tr><td><code>--bui-chart-grid</code>, <code>--bui-chart-axis</code></td><td>Grid and axis lines.</td></tr>
+<tr><td><code>--bui-chart-line-width</code>, <code>--bui-chart-area-opacity</code></td><td>Line thickness and area fill opacity.</td></tr>
+<tr><td><code>--bui-chart-slice-gap</code></td><td>The color of the gap between slices and between stacked segments (the surface color).</td></tr>
+<tr><td><code>--bui-chart-duration</code>, <code>--bui-chart-easing</code></td><td>Entrance timing. Reduced Motion sets the duration to nearly zero.</td></tr>
+<tr><td><code>--bui-chart-tooltip-*</code></td><td>Tooltip surface: <code>bg</code>, <code>fg</code>, <code>border</code>, <code>radius</code>, <code>shadow</code>.</td></tr>
+<tr><td><code>--bui-chart-gap</code>, <code>--bui-chart-radius</code>, <code>--bui-chart-focus</code></td><td>Toolbar spacing, corner radius and the focus ring color.</td></tr>
+</tbody></table>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<p>All the data in these examples is sample data written in the page.</p>
+<h3>Smooth line with a gap</h3>
+<p>A <code>null</code> value breaks the line. A single point between gaps is still drawn as a marker.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-line" data-bui-chart data-bui-options='{"smooth":true,"height":260}' aria-label="Visits with gaps">
+<script type="application/json">
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Web", "values": [30, 44, null, 52, 61, 58] },
+    { "name": "App", "values": [18, 25, 31, 29, 40, 47] }
+  ] }
+</script>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-line" data-bui-chart data-bui-options='{"smooth":true,"height":260}' aria-label="Visits with gaps"&gt;
+&lt;script type="application/json"&gt;
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Web", "values": [30, 44, null, 52, 61, 58] },
+    { "name": "App", "values": [18, 25, 31, 29, 40, 47] }
+  ] }
+&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+<h3>Stacked area</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-area" data-bui-chart data-bui-type="area" data-bui-options='{"stacked":true,"height":260}' aria-label="Stacked area">
+<script type="application/json">
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Web", "values": [30, 44, 38, 52, 61, 58] },
+    { "name": "App", "values": [18, 25, 31, 29, 40, 47] },
+    { "name": "Other", "values": [6, 9, 7, 12, 10, 14] }
+  ] }
+</script>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-area" data-bui-chart data-bui-type="area" data-bui-options='{"stacked":true,"height":260}' aria-label="Stacked area"&gt;
+&lt;script type="application/json"&gt;
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Web", "values": [30, 44, 38, 52, 61, 58] },
+    { "name": "App", "values": [18, 25, 31, 29, 40, 47] },
+    { "name": "Other", "values": [6, 9, 7, 12, 10, 14] }
+  ] }
+&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+<h3>Stacked horizontal bars</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-bar" data-bui-chart data-bui-type="bar" data-bui-options='{"stacked":true,"horizontal":true,"height":260}' aria-label="Stacked horizontal bars">
+<script type="application/json">
+{ "labels": ["North", "South", "East", "West"],
+  "series": [
+    { "name": "Q1", "values": [12, 19, 8, 14] },
+    { "name": "Q2", "values": [9, 11, 15, 7] },
+    { "name": "Q3", "values": [14, 6, 10, 13] }
+  ] }
+</script>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-bar" data-bui-chart data-bui-type="bar" data-bui-options='{"stacked":true,"horizontal":true,"height":260}' aria-label="Stacked horizontal bars"&gt;
+&lt;script type="application/json"&gt;
+{ "labels": ["North", "South", "East", "West"],
+  "series": [
+    { "name": "Q1", "values": [12, 19, 8, 14] },
+    { "name": "Q2", "values": [9, 11, 15, 7] },
+    { "name": "Q3", "values": [14, 6, 10, 13] }
+  ] }
+&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+<h3>Negative values</h3>
+<p>Bars grow from zero in both directions, and the value axis always includes zero for bar and area charts.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-neg" data-bui-chart data-bui-type="bar" data-bui-options='{"height":240}' aria-label="Profit and loss">
+<script type="application/json">
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Profit", "values": [8, -4, 12, -9, 3, 15] }
+  ] }
+</script>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-neg" data-bui-chart data-bui-type="bar" data-bui-options='{"height":240}' aria-label="Profit and loss"&gt;
+&lt;script type="application/json"&gt;
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Profit", "values": [8, -4, 12, -9, 3, 15] }
+  ] }
+&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+<h3>Donut</h3>
+<p>Pie and donut identify slices by the legend, the tooltip and the data table, because the slices differ by color. Hover a slice, or focus the chart and use the arrow keys.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-donut" data-bui-chart data-bui-type="donut" data-bui-options='{"height":280}' aria-label="Traffic sources">
+<script type="application/json">
+{ "labels": ["Search", "Direct", "Social", "Email", "Other"],
+  "series": [
+    { "name": "Visits", "values": [420, 310, 150, 90, 30] }
+  ] }
+</script>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-donut" data-bui-chart data-bui-type="donut" data-bui-options='{"height":280}' aria-label="Traffic sources"&gt;
+&lt;script type="application/json"&gt;
+{ "labels": ["Search", "Direct", "Social", "Email", "Other"],
+  "series": [
+    { "name": "Visits", "values": [420, 310, 150, 90, 30] }
+  ] }
+&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+<h3>Mirrored axes and Arabic digits</h3>
+<p><code>mirror: true</code> forces the mirrored layout in an LTR page. In an RTL page <code>"auto"</code> does it for you. <code>numerals: "arab"</code> writes the numbers with Arabic-Indic digits.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-rtl" data-bui-chart data-bui-type="bar" data-bui-options='{"mirror":true,"numerals":"arab","height":240}' aria-label="Arabic digits and mirrored axes">
+<script type="application/json">
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Visits", "values": [42, 58, 35, 71, 64, 80] }
+  ] }
+</script>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-rtl" data-bui-chart data-bui-type="bar" data-bui-options='{"mirror":true,"numerals":"arab","height":240}' aria-label="Arabic digits and mirrored axes"&gt;
+&lt;script type="application/json"&gt;
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Visits", "values": [42, 58, 35, 71, 64, 80] }
+  ] }
+&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+<h3>Starting with the data table</h3>
+<p><code>table: true</code> starts with the table; the button under the legend switches to the chart.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-table" data-bui-chart data-bui-options='{"table":true}' aria-label="Starts as a table">
+<script type="application/json">
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Visits", "values": [42, 58, 35, 71, 64, 80] }
+  ] }
+</script>
+</div>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-table" data-bui-chart data-bui-options='{"table":true}' aria-label="Starts as a table"&gt;
+&lt;script type="application/json"&gt;
+{ "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+  "series": [
+    { "name": "Visits", "values": [42, 58, 35, 71, 64, 80] }
+  ] }
+&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+<h3>Updating from JavaScript</h3>
+<p><code>update(data)</code> replaces the data, and <code>update({ type, options })</code> changes the type or the options. The chart is drawn again (with the entrance animation unless it is off).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-update" aria-label="Updating chart"></div>
+<button type="button" class="bui-btn bui-btn--sm" id="ex-update-data">Next data set</button>
+<button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="ex-update-type">Next type</button>
+<button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="ex-update-table">Toggle table</button>
+<p id="ex-update-log" class="bui-docs-sr-only" role="status"></p>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="ex-update" aria-label="Updating chart"&gt;&lt;/div&gt;
+&lt;button type="button" class="bui-btn bui-btn--sm" id="ex-update-data"&gt;Next data set&lt;/button&gt;
+&lt;button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="ex-update-type"&gt;Next type&lt;/button&gt;
+&lt;button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="ex-update-table"&gt;Toggle table&lt;/button&gt;
+&lt;p id="ex-update-log" class="bui-docs-sr-only" role="status"&gt;&lt;/p&gt;</code></pre>
+<pre class="bui-docs-code" data-lang="javascript"><code>var chart = BUI.chart('#ex-update', { type: 'bar', data: sets[0], options: { height: 240 } });
+var type = 0;
+document.getElementById('ex-update-data').addEventListener('click', function () { chart.update(sets[++n % sets.length]); });
+document.getElementById('ex-update-type').addEventListener('click', function () { chart.update({ type: types[++type % types.length] }); });
+document.getElementById('ex-update-table').addEventListener('click', function () { chart.toggleTable(); });</code></pre>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<p>Initialization from HTML is automatic with <code>data-bui-chart</code>. From JavaScript:</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>var chart = BUI.chart('#sales', {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar'],
+        series: [{ name: 'Visits', values: [42, 58, 35] }]
+    },
+    options: { smooth: true, height: 260 }
+});
+
+chart.update({ labels: ['Jan', 'Feb', 'Mar', 'Apr'], series: [{ name: 'Visits', values: [42, 58, 35, 71] }] }); // new data
+chart.update({ type: 'bar', options: { stacked: true } });                                                // type and options
+chart.toggleTable(true);                                                                                     // show the data table
+chart.destroy();</code></pre>
+<p>Options and their HTML attributes are in section 04. The events bubble from the chart element.</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Chart methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>update(arg)</code></td><td>instance</td><td>With an object that has <code>labels</code> or <code>series</code>: replace the data. Otherwise <code>{ type, data, options }</code>: change those. <code>options</code> is merged into the current ones. Replacing the data or the type shows all series again. Unknown names are ignored with a warning.</td></tr>
+<tr><td><code>refresh()</code></td><td>instance</td><td>Draw again without the animation (for example after the container was hidden).</td></tr>
+<tr><td><code>getData()</code></td><td>object | null</td><td>A copy of the clean data the chart uses.</td></tr>
+<tr><td><code>getType()</code></td><td>string</td><td>The current type.</td></tr>
+<tr><td><code>toggleTable(force?)</code></td><td>boolean</td><td>Show or hide the data table (<code>true</code>, <code>false</code>, or no argument to switch). Returns whether the table is shown. Always <code>false</code> when there is no data.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>Remove everything the script built, disconnect the observers and the listeners, and restore the markup and the class attribute the element had before.</td></tr>
+</tbody></table>
+<h3>Events</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Chart events</caption>
+<thead><tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:chart:render</code></td><td><code>type</code>, <code>width</code>, <code>height</code></td><td>Fired after each drawing, including the ones caused by a resize or a direction change.</td></tr>
+<tr><td><code>bui:chart:point</code></td><td><code>index</code>, <code>label</code>, <code>seriesIndex</code>, <code>series</code>, <code>value</code>, <code>source</code></td><td>The active point changed. <code>source</code> is <code>pointer</code> or <code>keyboard</code>.</td></tr>
+<tr><td><code>bui:chart:legend</code></td><td><code>index</code>, <code>name</code>, <code>visible</code></td><td>A legend item was toggled.</td></tr>
+<tr><td><code>bui:chart:table</code></td><td><code>visible</code></td><td>The data table was shown or hidden.</td></tr>
+</tbody></table>
+<p>The chart is drawn from the width of its element, so an element that is hidden (<code>display: none</code>) when it is created is drawn when it becomes visible, through the resize observer. Without <code>ResizeObserver</code> the chart follows <code>window</code> resize only. Changes to <code>dir</code> and <code>lang</code> on the page or on the nearest ancestor that has them are noticed and redraw the chart. A language change redraws the texts too.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>The chart takes the width of its container and keeps the height you set, redrawing on every size change. Category labels are skipped (every second, third, and so on) and shortened with an ellipsis so they never overlap; the tooltip and the data table always have the full text. The value axis labels become compact (12K, 3M) from 10,000. The legend wraps, and on touch screens (<code>pointer: coarse</code>) its items are 44px high. A long list of categories (more than 40) hides the markers of a line chart. The plot lets the browser handle vertical scrolling, so a chart in a long page does not trap a scroll on touch.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Chart keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Tab</td><td>The legend buttons, then the data table button, then the chart (one stop). There is no keyboard trap.</td></tr>
+<tr><td>Right, Left</td><td>Next and previous category. In a mirrored chart the keys follow what you see (Right goes to the right, which is the previous category). In a horizontal bar chart they change the series.</td></tr>
+<tr><td>Down, Up</td><td>Next and previous series. In a horizontal bar chart they change the category. In a pie or donut, Down is the next slice and Up the previous one (Right and Left too, following the drawing direction).</td></tr>
+<tr><td>Home, End</td><td>First and last category (or slice).</td></tr>
+<tr><td>Escape</td><td>Hide the tooltip and the highlight. The focus stays.</td></tr>
+<tr><td>Enter, Space</td><td>Toggle a legend item or the table button (native buttons).</td></tr>
+</tbody></table>
+<p>Moving the focus announces the point ("Feb, Beta: 58") in a polite live region and shows the tooltip.</p>
+<h3>ARIA</h3>
+<p>The SVG is <code>role="img"</code> named by its <code>&lt;title&gt;</code> and described by its <code>&lt;desc&gt;</code>; everything inside it is hidden from assistive technology on purpose, because the data is available through three other ways: the keyboard announcements above, the legend, and the data table. The plot is a focusable <code>role="group"</code> named "Chart" with a hint that explains the arrow keys. Legend items are buttons with <code>aria-pressed</code>; the last visible one is <code>aria-disabled</code>. The data table is a real <code>&lt;table&gt;</code> (caption, column headers, row headers) in a labeled region.</p>
+<h3>Data table alternative</h3>
+<p>The button under the legend switches between the chart and the data table. It shows every series (also the ones hidden in the legend) and, for a pie, the percent of each slice. With <code>tableToggle: false</code> the button is not drawn, and the table is still available through <code>toggleTable()</code> and <code>table: true</code>.</p>
+<h3>Color and contrast</h3>
+<p>The series colors have at least 3:1 contrast against the page and surface backgrounds in the default and ocean themes, in Light and Dark (measured: the lowest is 4.68:1). Color is not the only cue in line and area charts: each series has its own marker shape and the legend shows the same shape. Bars and slices differ by color only inside the drawing; their names are in the legend, the tooltip, the announcements and the data table. The motion respects reduced motion: the entrance animation is not played.</p>
+<h3>Screen reader</h3>
+<p>Not tested with a screen reader. The pattern (an image with a text alternative, keyboard exploration with a live region, a data table) follows common guidance, but how a reader announces the live region and the group was not checked. Known limits: the keyboard moves one point at a time, so a chart with many categories is slow to explore (use the data table); the tooltip is not read by itself, the live region is; and a mirrored chart is for sighted layout only.</p>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-charts.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            /* Sample data (declared fixture): a fixed formula, so the preview and the code always show the same numbers. */
+            var SERIES = ['Alpha', 'Beta', 'Gamma', 'Delta'];
+            var CATEGORIES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+            var SLICES = ['Search', 'Direct', 'Social', 'Email', 'Referral', 'Other', 'Paid', 'Print'];
+            function value(s, i) { return 12 + ((i * 7 + s * 13 + (i % 3) * 5) % 41); }
+            BUI_DOCS_PLAYGROUND.define('chart', {
+                title: 'Chart playground',
+                controls: [
+                    { type: 'select', name: 'type', label: 'Type', default: 'bar', options: [{ value: 'line', label: 'Line' }, { value: 'area', label: 'Area' }, { value: 'bar', label: 'Bar' }, { value: 'pie', label: 'Pie' }, { value: 'donut', label: 'Donut' }] },
+                    { type: 'range', name: 'series', label: 'Series', default: 2, min: 1, max: 4 },
+                    { type: 'range', name: 'categories', label: 'Categories', default: 6, min: 3, max: 8 },
+                    { type: 'switch', name: 'stacked', label: 'Stacked (bar and area)', default: false },
+                    { type: 'switch', name: 'horizontal', label: 'Horizontal (bar)', default: false },
+                    { type: 'switch', name: 'smooth', label: 'Smooth (line and area)', default: false },
+                    { type: 'switch', name: 'points', label: 'Points (line and area)', default: true },
+                    { type: 'switch', name: 'legend', label: 'Legend', default: true },
+                    { type: 'switch', name: 'tooltip', label: 'Tooltip', default: true },
+                    { type: 'switch', name: 'grid', label: 'Grid', default: true },
+                    { type: 'switch', name: 'axes', label: 'Axes', default: true },
+                    { type: 'switch', name: 'animate', label: 'Animation', default: true },
+                    { type: 'switch', name: 'table', label: 'Start with the data table', default: false },
+                    { type: 'switch', name: 'tableToggle', label: 'Data table button', default: true },
+                    { type: 'radio-group', name: 'mirror', label: 'Mirror', default: 'auto', options: [{ value: 'auto', label: 'Auto' }, { value: 'true', label: 'On' }, { value: 'false', label: 'Off' }] },
+                    { type: 'radio-group', name: 'numerals', label: 'Numerals', default: 'auto', options: [{ value: 'auto', label: 'Auto' }, { value: 'latn', label: 'Latin' }, { value: 'arab', label: 'Arabic' }] },
+                    { type: 'range', name: 'height', label: 'Height', default: 280, min: 200, max: 480, step: 20, unit: 'px' },
+                    { type: 'range', name: 'innerRadius', label: 'Donut hole', default: 0.6, min: 0.3, max: 0.85, step: 0.05 }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s) {
+                    var pie = s.type === 'pie' || s.type === 'donut';
+                    var n = s.categories, labels = [], series = [];
+                    for (var i = 0; i < n; i++) labels.push(pie ? SLICES[i] : CATEGORIES[i]);
+                    var count = pie ? 1 : s.series;
+                    for (var k = 0; k < count; k++) {
+                        var vals = [];
+                        for (var j = 0; j < n; j++) vals.push(value(k, j));
+                        series.push('    { "name": "' + (pie ? 'Visits' : SERIES[k]) + '", "values": [' + vals.join(', ') + '] }');
+                    }
+                    var opts = [];
+                    if (s.height !== 320) opts.push('"height":' + s.height);
+                    if (s.stacked) opts.push('"stacked":true');
+                    if (s.horizontal) opts.push('"horizontal":true');
+                    if (s.smooth) opts.push('"smooth":true');
+                    if (!s.points) opts.push('"points":false');
+                    if (!s.legend) opts.push('"legend":false');
+                    if (!s.tooltip) opts.push('"tooltip":false');
+                    if (!s.grid) opts.push('"grid":false');
+                    if (!s.axes) opts.push('"axes":false');
+                    if (!s.animate) opts.push('"animate":false');
+                    if (s.table) opts.push('"table":true');
+                    if (!s.tableToggle) opts.push('"tableToggle":false');
+                    if (s.mirror !== 'auto') opts.push('"mirror":' + s.mirror);
+                    if (s.numerals !== 'auto') opts.push('"numerals":"' + s.numerals + '"');
+                    if (s.type === 'donut' && s.innerRadius !== 0.6) opts.push('"innerRadius":' + s.innerRadius);
+                    var attrs = 'data-bui-chart';
+                    if (s.type !== 'line') attrs += ' data-bui-type="' + s.type + '"';
+                    if (opts.length) attrs += " data-bui-options='{" + opts.join(',') + "}'";
+                    return '<div ' + attrs + ' aria-label="Playground chart">\n<script type="application/json">\n{ "labels": ["' + labels.join('", "') + '"],\n  "series": [\n' + series.join(',\n') + '\n  ] }\n<\/script>\n</div>';
+                }
+            });
+        })();
+    </script>
+    <script>
+        (function () {
+            /* Docs only: the buttons of the update example. The data sets are sample data. */
+            var sets = [
+                { labels: ['Jan', 'Feb', 'Mar', 'Apr'], series: [{ name: 'Visits', values: [42, 58, 35, 71] }] },
+                { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'], series: [{ name: 'Visits', values: [30, 22, 48, 39, 61] }, { name: 'Sales', values: [12, 18, 9, 25, 20] }] },
+                { labels: ['Jan', 'Feb', 'Mar'], series: [{ name: 'Visits', values: [66, 41, 77] }] }
+            ];
+            var types = ['bar', 'line', 'area', 'donut', 'pie'];
+            var n = 0, ti = 0;
+            var chart = BUI.chart('#ex-update', { type: 'bar', data: sets[0], options: { height: 240 } });
+            if (!chart) return;
+            var log = document.getElementById('ex-update-log');
+            document.getElementById('ex-update-data').addEventListener('click', function () { chart.update(sets[++n % sets.length]); });
+            document.getElementById('ex-update-type').addEventListener('click', function () { chart.update({ type: types[++ti % types.length] }); log.textContent = 'Type: ' + chart.getType(); });
+            document.getElementById('ex-update-table').addEventListener('click', function () { chart.toggleTable(); });
+        })();
+    </script>
+</body>
+</html>

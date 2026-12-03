@@ -132,5 +132,23 @@
         "sortAscending": "Trié par {column}, ordre croissant",
         "sortDescending": "Trié par {column}, ordre décroissant",
         "sortNone": "Tri supprimé"
+    },
+    "chart": {
+        "label": "Graphique",
+        "summary": "{type}. Séries : {series}. Catégories : {count}.",
+        "typeLine": "Graphique en courbes",
+        "typeArea": "Graphique en aires",
+        "typeBar": "Graphique à barres",
+        "typePie": "Graphique en secteurs",
+        "typeDonut": "Graphique en anneau",
+        "hint": "Utilisez les flèches pour passer d'un point de données à l'autre.",
+        "point": "{category}, {series} : {value}",
+        "slice": "{category} : {value} ({percent})",
+        "noValue": "aucune donnée",
+        "total": "Total",
+        "empty": "Aucune donnée à afficher",
+        "showTable": "Afficher le tableau de données",
+        "showChart": "Afficher le graphique",
+        "tableCategory": "Catégorie"
     }
 }

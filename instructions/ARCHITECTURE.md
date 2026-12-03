@@ -169,6 +169,12 @@ Baset-UI/
 - **Fixture صفحة التوثيق:** 240 صفاً مولدة بالسكربت داخل الصفحة نفسها (قوائم أسماء وأقسام معلنة في النص)، وسكربت `fetch` بديل يجيب عن `api/employees` من الصفوف نفسها (توثيق فقط، كنهج Select). لا ملف بيانات جديد.
 - النمط المرجعي والقرارات في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 21).
 
+### Charts (Task 22)
+- **Extension في مجلدي الـ Extensions الموجودين:** `assets/js/extensions/baset-ui-charts.js` و`assets/css/extensions/baset-ui-charts.css` (القرار في [CORE_ASSETS.md](CORE_ASSETS.md)). لا تعديل على `baset-ui.js` ولا `baset-ui.css`. صفحة `documentation/components/charts.html` (قسم Data Display) مفعلة في `nav.js`، وتحمّل ملفي الـ Extension. مفاتيح i18n `chart.*` (16). لا مجلدات جديدة.
+- **ملف جديد: `tests/manual/charts.html`** (خارج قائمة ملفات المهمة). السبب: [TESTING.md](TESTING.md) يطلب Checklist يدوي لكل مكون في `tests/manual/{component}.html`، والمصفوفة (كل الأنواع وStacked والأفقي والسالب وأرقام كبيرة وكسور صغيرة وفجوات وفئة واحدة و120 فئة وتسميات طويلة وثماني وعشر سلاسل وقطعة وحيدة وبيانات فارغة وغير صالحة وmirror وnumerals، وأزرار API بسجل أحداث) لا تتسع في صفحة التوثيق. **Fixtures معلنة** في رأسه: كل التسميات والأرقام بيانات عينة يولدها سكربت الصفحة بمولد شبه عشوائي ببذرة ثابتة، بلا صور ولا طلبات شبكة (تبديل اللغة يقرأ ar.json وfr.json فيحتاج http). لا يُشحن كمكون ولا يحمّله شيء.
+- **Fixture صفحة التوثيق:** بيانات عينة مكتوبة في الصفحة (أمثلة JSON ظاهرة)، وفي الـ Playground تُولَّد بمعادلة ثابتة (فلا تتغير الأرقام بين الزيارات وبين المعاينة والكود). لا ملف بيانات جديد.
+- النمط المرجعي والقرارات في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 22).
+
 ### قرار المسارات في الصفحات المتداخلة
 - كل صفحة تضع `data-root="../../"` على `<html>`: المسار **من الصفحة نفسها** إلى جذر الموقع (مجلد `index.html`). يُقرأ في `docs.js` ويُبنى عليه كل رابط (Sidebar، Breadcrumb، Previous/Next، رابط الشعار).
 - إن غابت السمة يستنتج `docs.js` الجذر من مسار سكربت `docs.js` نفسه (دائماً ثلاثة مستويات تحت الجذر)، فتبقى الصفحة تعمل. السمة هي المصدر الأساسي لأنها صريحة ولا تعتمد على موضع السكربت.
