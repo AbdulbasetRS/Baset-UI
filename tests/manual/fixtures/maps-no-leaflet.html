@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+    Manual test fixture for Maps (Task 23): the library failure.
+    This page loads the Maps Extension WITHOUT vendor/leaflet.js on purpose, so the map must show the fallback: a message, the places list as plain text,
+    a "Try again" button and (for the default OpenStreetMap provider) a link to the same place on openstreetmap.org. It must not throw and must fire bui:map:error
+    with reason "library". DECLARED FIXTURES: the place names are sample text, the coordinates are only positions.
+-->
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maps without Leaflet - Baset-UI</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../../assets/css/extensions/vendor/leaflet.css">
+    <link rel="stylesheet" href="../../../assets/css/extensions/baset-ui-maps.css">
+    <style>body { padding: 1rem; max-inline-size: 40rem; }</style>
+</head>
+<body>
+    <h1>Maps without Leaflet</h1>
+    <div class="bui-map" id="t-nolib" data-bui-map data-bui-lat="30.0444" data-bui-lng="31.2357" data-bui-zoom="12" aria-label="Sample places (library missing)">
+        <ul class="bui-map__places">
+            <li data-bui-lat="30.0459" data-bui-lng="31.2243" data-bui-title="Sample place A">Sample place A: popup text.</li>
+            <li data-bui-lat="30.0478" data-bui-lng="31.2336" data-bui-title="Sample place B">Sample place B: popup text.</li>
+        </ul>
+    </div>
+    <pre id="t-log">Event log:</pre>
+    <script src="../../../assets/js/baset-ui.js"></script>
+    <script>
+        document.getElementById('t-nolib').addEventListener('bui:map:error', function (e) {
+            document.getElementById('t-log').textContent += '\nerror ' + JSON.stringify(e.detail);
+        });
+    </script>
+    <script src="../../../assets/js/extensions/baset-ui-maps.js"></script>
+</body>
+</html>

@@ -31,3 +31,49 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Leaflet
+
+- Used for: drawing the map of the Maps Extension (`assets/js/extensions/baset-ui-maps.js`).
+- Version: 1.9.4, taken from the npm package `leaflet@1.9.4` (https://leafletjs.com, https://github.com/Leaflet/Leaflet).
+- Files in this repository: `assets/js/extensions/vendor/leaflet.js` (the minified build `dist/leaflet.js`), `assets/css/extensions/vendor/leaflet.css` (`dist/leaflet.css`, unmodified) and `assets/css/extensions/vendor/images/*.png` (`dist/images/*`, unmodified: the style sheet refers to them). The license is kept in `assets/js/extensions/vendor/LEAFLET-LICENSE.txt`.
+- The only change to the upstream files: the last line of `leaflet.js`, the comment `//# sourceMappingURL=leaflet.js.map`, was removed, because the map file is not shipped and a browser with its developer tools open would request it and get a 404. The code is otherwise unchanged (SHA-256 of the shipped `leaflet.js`: `c973489bbc5ac530af0ffd1016a88122d3fa02b7b0c8de375ed906e04a46d10f`).
+- Leaflet is a dependency of the Maps Extension only, and it is a local copy: nothing is loaded from a CDN. The Extension keeps it private (it takes `window.L` once and releases the globals `L` and `leaflet`).
+- License: BSD 2-Clause. The notice and the text below must be kept with any copy of these files.
+
+```text
+BSD 2-Clause License
+
+Copyright (c) 2010-2023, Volodymyr Agafonkin
+Copyright (c) 2010-2011, CloudMade
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## OpenStreetMap tiles (a service, not a file)
+
+- The Maps Extension uses, **by default**, the public OpenStreetMap tile server `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. No tile and no map data is stored in this repository.
+- Map data: (c) OpenStreetMap contributors, available under the Open Database License (ODbL): https://www.openstreetmap.org/copyright. The attribution is shown on every map that uses these tiles and cannot be removed by a setting.
+- The tile server is run by the OpenStreetMap Foundation and its use is governed by the Tile Usage Policy: https://operations.osmfoundation.org/policies/tiles/ . The policy requires visible attribution, a valid Referer, normal browser caching, and no bulk download or offline use, and it says that heavy use may be blocked and that there is no guarantee of service. The Extension does not prefetch, does not add parameters to tile URLs, and does not store tiles.
+- **It is not a production service for your product.** For a real product use your own tile server or a tile provider you chose and comply with its terms: the provider is a setting (`tiles` option or `BUI.map.config({ tiles })`). This library has no account, no API key and no paid service with any provider.
+

@@ -150,5 +150,17 @@
         "showTable": "Afficher le tableau de données",
         "showChart": "Afficher le graphique",
         "tableCategory": "Catégorie"
+    },
+    "map": {
+        "label": "Carte",
+        "hint": "Utilisez les touches fléchées pour déplacer la carte, et plus et moins pour zoomer.",
+        "zoomIn": "Zoom avant",
+        "zoomOut": "Zoom arrière",
+        "places": "Lieux sur la carte",
+        "marker": "Repère de la carte",
+        "libraryError": "La carte n'a pas pu être chargée. Les lieux sont listés ci-dessous.",
+        "tilesError": "Les tuiles de la carte n'ont pas pu être chargées. Vérifiez votre connexion et réessayez.",
+        "retry": "Réessayer",
+        "openOsm": "Voir sur OpenStreetMap"
     }
 }

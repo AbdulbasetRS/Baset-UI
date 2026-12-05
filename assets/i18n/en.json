@@ -149,5 +149,17 @@
         "showTable": "Show data table",
         "showChart": "Show chart",
         "tableCategory": "Category"
+    },
+    "map": {
+        "label": "Map",
+        "hint": "Use the arrow keys to move the map, and plus and minus to zoom.",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "places": "Places on the map",
+        "marker": "Map marker",
+        "libraryError": "The map could not be loaded. The places are listed below.",
+        "tilesError": "The map tiles could not be loaded. Check your connection and try again.",
+        "retry": "Try again",
+        "openOsm": "View on OpenStreetMap"
     }
 }

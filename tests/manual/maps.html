@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!--
+    Manual test page for Maps (Task 23).
+    Test fixture only: a declarative map with a places list, a map from JavaScript with markers and popups, markers of every color and a custom icon, three sizes,
+    a custom height, a map that starts only when it scrolls into view, a map inside a Dialog, a map inside a scroll box, the API buttons with an event log
+    (setView, fitBounds, addMarker, removeMarker, update), a tile provider switch, and a map with no coordinates (whole world).
+    DECLARED FIXTURES (not real data): every title and popup text is sample text. The coordinates are real places (Cairo, Alexandria, Giza, Aswan, Luxor) used only
+    as positions; they say nothing about those places. The tiles come from the tile provider set in the page (the public OpenStreetMap server by default, see the
+    policy note in THIRD_PARTY.md and in the documentation page): they need internet access over http or https (a file:// page sends no Referer and the public
+    server may refuse it). Without the network the tiles fail and the map shows the "tiles could not be loaded" message, which is a test in itself.
+    The language switch loads assets/i18n/{ar,fr}.json, so it needs http or https too.
+    The failure of the library is tested by tests/manual/fixtures/maps-no-leaflet.html.
+-->
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maps manual test - Baset-UI</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/vendor/leaflet.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-maps.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <style>
+        body { padding: var(--bui-space-3); }
+        .t-bar { display: flex; flex-wrap: wrap; gap: var(--bui-space-2); margin-block-end: var(--bui-space-3); }
+        .t-block { margin-block-end: var(--bui-space-4); max-inline-size: 48rem; }
+        h2 { font-size: var(--bui-font-size-lg); }
+        pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+        .t-scroll { block-size: 14rem; overflow: auto; border: 1px solid var(--bui-color-border); padding: var(--bui-space-2); }
+        .t-spacer { block-size: 70vh; }
+    </style>
+</head>
+<body>
+    <h1>Maps</h1>
+    <div class="t-bar">
+        <label>Theme <select id="t-theme"><option value="default">default</option><option value="ocean">ocean</option></select></label>
+        <label>Mode <select id="t-mode"><option value="light">light</option><option value="dark">dark</option></select></label>
+        <label>Direction <select id="t-dir"><option value="ltr">ltr</option><option value="rtl">rtl</option></select></label>
+        <label>Language <select id="t-lang"><option value="">none (English fallback)</option><option value="ar">ar</option><option value="fr">fr</option></select></label>
+    </div>
+
+    <section class="t-block">
+        <h2>Declared map with places (data-bui-map, the places list is the text alternative)</h2>
+        <div class="bui-map" id="t-decl" data-bui-map data-bui-lat="30.0444" data-bui-lng="31.2357" data-bui-zoom="12" aria-label="Sample places in Cairo">
+            <ul class="bui-map__places">
+                <li data-bui-lat="30.0459" data-bui-lng="31.2243" data-bui-title="Sample place A"><strong>Sample place A</strong><br>Sample popup text with a <a href="#t-decl">link</a>.</li>
+                <li data-bui-lat="30.0478" data-bui-lng="31.2336" data-bui-title="Sample place B" data-bui-color="success">Sample place B, green.</li>
+                <li data-bui-lat="30.0287" data-bui-lng="31.2610" data-bui-title="Sample place C" data-bui-color="danger" data-bui-icon="star">Sample place C, red star.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="t-block">
+        <h2>From JavaScript (markers option, text popups), scroll wheel zoom on</h2>
+        <div class="bui-map" id="t-js" aria-label="Map from JavaScript"></div>
+    </section>
+
+    <section class="t-block">
+        <h2>Sizes: sm, md, lg, and a custom height (data-bui-height="12rem")</h2>
+        <div class="bui-map" data-bui-map data-bui-size="sm" data-bui-lat="31.2001" data-bui-lng="29.9187" data-bui-zoom="11" aria-label="Small map"></div>
+        <p></p>
+        <div class="bui-map" data-bui-map data-bui-size="lg" data-bui-lat="31.2001" data-bui-lng="29.9187" data-bui-zoom="11" aria-label="Large map"></div>
+        <p></p>
+        <div class="bui-map" id="t-h" data-bui-map data-bui-height="12rem" data-bui-lat="24.0889" data-bui-lng="32.8998" data-bui-zoom="10" aria-label="Custom height map"></div>
+    </section>
+
+    <section class="t-block">
+        <h2>Marker colors and icon (API)</h2>
+        <div class="bui-map" id="t-colors" aria-label="Marker colors"></div>
+    </section>
+
+    <section class="t-block">
+        <h2>No coordinates and no markers (shows the whole world, with a warning)</h2>
+        <div class="bui-map" id="t-world" data-bui-map aria-label="World"></div>
+    </section>
+
+    <section class="t-block">
+        <h2>Inside a scroll box</h2>
+        <div class="t-scroll" id="t-scroll"><p>Scroll down inside this box.</p><div class="t-spacer"></div>
+            <div class="bui-map" id="t-inbox" data-bui-map data-bui-lat="25.6872" data-bui-lng="32.6396" data-bui-zoom="12" aria-label="Map in a scroll box"></div>
+        <div class="t-spacer"></div></div>
+    </section>
+
+    <section class="t-block">
+        <h2>Inside a Dialog (starts when the Dialog opens)</h2>
+        <button type="button" class="bui-btn bui-btn--sm" data-bui-dialog-open="#t-dialog">Open dialog with a map</button>
+        <dialog class="bui-dialog" id="t-dialog" data-bui-dialog aria-labelledby="t-dialog-title">
+            <div class="bui-dialog__panel">
+                <div class="bui-dialog__header"><h3 class="bui-dialog__title" id="t-dialog-title">Map in a dialog</h3><button type="button" class="bui-btn-close" data-bui-dismiss aria-label="Close"></button></div>
+                <div class="bui-dialog__body"><div class="bui-map" id="t-indialog" data-bui-map data-bui-lat="30.0131" data-bui-lng="31.2089" data-bui-zoom="13" aria-label="Map in a dialog"></div></div>
+            </div>
+        </dialog>
+    </section>
+
+    <section class="t-block">
+        <h2>API and events</h2>
+        <div class="bui-map" id="t-api" data-bui-map data-bui-lat="30.0444" data-bui-lng="31.2357" data-bui-zoom="10" aria-label="API map"></div>
+        <p class="bui-d-flex bui-flex-wrap bui-gap-2 bui-mt-3">
+            <button type="button" class="bui-btn bui-btn--sm" id="a-view">setView Alexandria</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-add">addMarker (random near view)</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-removelast">remove last marker</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-clear">clearMarkers()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-fit">fitBounds() (markers)</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-fitpts">fitBounds([Cairo, Aswan])</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-bad">setView(999, 0) (invalid)</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-noctl">update zoomControl off</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-ctl">update zoomControl on</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-nodrag">update dragging off</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-drag">update dragging on</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-tall">update height 24rem</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-destroy">destroy()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="a-recreate">BUI.map() again</button>
+        </p>
+        <p><label>Tile URL (a template with {z} {x} {y}) <input type="text" id="a-tiles" class="bui-input bui-input--sm" size="50" value="https://tile.openstreetmap.org/{z}/{x}/{y}.png"></label>
+           <button type="button" class="bui-btn bui-btn--sm" id="a-settiles">update tiles.url</button></p>
+        <pre id="t-log">Event log:</pre>
+    </section>
+
+    <script src="../../assets/js/extensions/vendor/leaflet.js"></script>
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-maps.js"></script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var log = document.getElementById('t-log');
+            function say(text) { log.textContent = log.textContent.split('\n').slice(-14).join('\n') + '\n' + text; }
+
+            document.getElementById('t-theme').addEventListener('change', function (e) { root.setAttribute('data-bui-theme', e.target.value); });
+            document.getElementById('t-mode').addEventListener('change', function (e) { root.setAttribute('data-bui-mode', e.target.value); });
+            document.getElementById('t-dir').addEventListener('change', function (e) { root.setAttribute('dir', e.target.value); });
+            document.getElementById('t-lang').addEventListener('change', function (e) {
+                if (e.target.value) BUI.locale.use(e.target.value).catch(function () { say('language failed to load (needs http)'); });
+                else { root.setAttribute('lang', 'en'); root.setAttribute('dir', document.getElementById('t-dir').value); }
+            });
+
+            BUI.map('#t-js', {
+                lat: 30.0444, lng: 31.2357, zoom: 11, scrollWheelZoom: true,
+                markers: [
+                    { lat: 30.0459, lng: 31.2243, title: 'Marker one', popup: 'Text popup. <b>Not bold</b>: HTML in a string stays text.' },
+                    { lat: 30.0131, lng: 31.2089, title: 'Marker two', popup: 'Second popup', color: 'info' },
+                    { lat: 30.0561, lng: 31.3300, title: 'No popup marker', color: 'warning' }
+                ]
+            });
+            var colors = BUI.map('#t-colors', { lat: 30.0, lng: 31.2, zoom: 12 });
+            ['primary', 'secondary', 'success', 'warning', 'danger', 'info'].forEach(function (c, i) {
+                colors.addMarker({ lat: 30.0 + (i - 2.5) * 0.004, lng: 31.2 + (i % 2) * 0.01, title: c, color: c, popup: 'Color: ' + c });
+            });
+            colors.addMarker({ lat: 30.02, lng: 31.17, title: 'House icon', icon: 'house', popup: 'icon: house' });
+
+            var api = BUI.map('#t-api');
+            ['ready', 'viewchange', 'markeradd', 'markerremove', 'markerclick', 'popupopen', 'popupclose', 'error'].forEach(function (name) {
+                document.getElementById('t-api').addEventListener('bui:map:' + name, function (e) { say(name + ' ' + JSON.stringify(e.detail)); });
+            });
+            var n = 0;
+            document.getElementById('a-view').addEventListener('click', function () { api.setView(31.2001, 29.9187, 12); });
+            document.getElementById('a-add').addEventListener('click', function () {
+                var v = api.getView() || { lat: 30, lng: 31 };
+                n += 1;
+                api.addMarker({ lat: v.lat + (Math.sin(n) * 0.05), lng: v.lng + (Math.cos(n * 2) * 0.05), title: 'API marker ' + n, popup: 'Added by the button (' + n + ')' });
+            });
+            document.getElementById('a-removelast').addEventListener('click', function () { var m = api.getMarkers(); if (m.length) m[m.length - 1].remove(); });
+            document.getElementById('a-clear').addEventListener('click', function () { api.clearMarkers(); });
+            document.getElementById('a-fit').addEventListener('click', function () { api.fitBounds(); });
+            document.getElementById('a-fitpts').addEventListener('click', function () { api.fitBounds([[30.0444, 31.2357], [24.0889, 32.8998]]); });
+            document.getElementById('a-bad').addEventListener('click', function () { api.setView(999, 0, 5); });
+            document.getElementById('a-noctl').addEventListener('click', function () { api.update({ zoomControl: false }); });
+            document.getElementById('a-ctl').addEventListener('click', function () { api.update({ zoomControl: true }); });
+            document.getElementById('a-nodrag').addEventListener('click', function () { api.update({ dragging: false }); });
+            document.getElementById('a-drag').addEventListener('click', function () { api.update({ dragging: true }); });
+            document.getElementById('a-tall').addEventListener('click', function () { api.update({ height: '24rem' }); });
+            document.getElementById('a-destroy').addEventListener('click', function () { api.destroy(); say('destroyed'); });
+            document.getElementById('a-recreate').addEventListener('click', function () { api = BUI.map('#t-api'); say('created again'); });
+            document.getElementById('a-settiles').addEventListener('click', function () { api.update({ tiles: { url: document.getElementById('a-tiles').value } }); });
+        })();
+    </script>
+</body>
+</html>

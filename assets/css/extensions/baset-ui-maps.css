@@ -1,0 +1,177 @@
+/*!
+ * Baset-UI - Extension: Maps
+ * Version: 0.0.0-foundation
+ *
+ * Task 23. Load after baset-ui.css and after vendor/leaflet.css (Leaflet's own style sheet, unmodified; this file overrides it by specificity and order),
+ * and use it with assets/js/extensions/baset-ui-maps.js. Component tokens are in Layer 3, redeclared on every scope like the Core ones
+ * (instructions/RTL_LTR_AND_THEMES.md).
+ */
+
+/* Component tokens (Layer 3: var() only) */
+:root,
+[data-bui-mode],
+[data-bui-theme] {
+    --bui-map-height-sm: clamp(12rem, 30vw, 16rem);
+    --bui-map-height-md: clamp(16rem, 45vw, 24rem);
+    --bui-map-height-lg: clamp(20rem, 55vw, 32rem);
+    --bui-map-radius: var(--bui-radius-md);
+    --bui-map-border-color: var(--bui-color-border);
+    --bui-map-bg: var(--bui-color-neutral-100);
+    --bui-map-text: var(--bui-color-text);
+    --bui-map-text-muted: var(--bui-color-text-muted);
+    --bui-map-control-bg: var(--bui-color-surface);
+    --bui-map-control-color: var(--bui-color-text);
+    --bui-map-control-border: var(--bui-color-border-strong);
+    --bui-map-control-hover-bg: var(--bui-color-neutral-100);
+    --bui-map-control-size: calc(var(--bui-space-5) + var(--bui-space-2));
+    --bui-map-control-touch-size: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-map-attribution-bg: var(--bui-color-surface);
+    --bui-map-popup-bg: var(--bui-color-surface);
+    --bui-map-popup-color: var(--bui-color-text);
+    --bui-map-popup-radius: var(--bui-radius-md);
+    --bui-map-popup-shadow: var(--bui-shadow-md);
+    --bui-map-marker-size: 2rem;
+    --bui-map-dark-filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+
+/* ---------------------------------------------------------------------
+ * Map (Task 23). A map with markers and popups, drawn by Leaflet (BUI.map, data-bui-map).
+ *   - Component tokens: --bui-map-* (Layer 3, themeable). The height follows the container width through clamp(), so no media query is needed;
+ *     --bui-map-height (set by the "height" option) replaces it.
+ *   - State: .is-loading (waiting for the first view), .is-active (Leaflet owns the box), .is-ready, .is-fallback (Leaflet is missing: the places list is shown).
+ *   - Dark mode: the tile layer gets a CSS filter (.bui-map--dark-tiles, set by the script) unless the provider has a dark tile URL. Only the tile pane is filtered.
+ *   - The map itself does not mirror in RTL (a map has no direction); the zoom and attribution controls move to the start and end corners, and
+ *     the popup and the text inside it follow the page direction.
+ * --------------------------------------------------------------------- */
+.bui-map {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    block-size: var(--bui-map-height, var(--bui-map-height-md));
+    inline-size: 100%;
+    max-inline-size: 100%;
+    overflow: hidden;
+    border: var(--bui-border-width) solid var(--bui-map-border-color);
+    border-radius: var(--bui-map-radius);
+    background: var(--bui-map-bg);
+    color: var(--bui-map-text);
+    font: inherit;
+    isolation: isolate;
+}
+.bui-map--sm { block-size: var(--bui-map-height, var(--bui-map-height-sm)); }
+.bui-map--lg { block-size: var(--bui-map-height, var(--bui-map-height-lg)); }
+
+/* Leaflet adds .leaflet-container to the same element: take the font and colors from the theme. */
+.bui-map.leaflet-container {
+    background: var(--bui-map-bg);
+    font: inherit;
+    font-size: var(--bui-font-size-sm, 0.875rem);
+    color: var(--bui-map-text);
+    outline-offset: calc(var(--bui-focus-ring-width) * -1);
+}
+.bui-map.leaflet-container:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); }
+.bui-map.leaflet-container:focus:not(:focus-visible) { outline: 0; }
+.bui-map.leaflet-container a { color: var(--bui-color-link); }
+
+/* Loading placeholder (before the map starts) and the status message (library or tile failure). */
+.bui-map__placeholder {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--bui-map-text-muted); pointer-events: none;
+}
+.bui-map.is-ready .bui-map__placeholder { display: none; }
+.bui-map__status {
+    position: absolute; z-index: 1100; inset-inline: var(--bui-space-3); inset-block-end: var(--bui-space-6);
+    margin-inline: auto; max-inline-size: 28rem; box-sizing: border-box; padding: var(--bui-space-3);
+    background: var(--bui-map-popup-bg); color: var(--bui-map-popup-color);
+    border: var(--bui-border-width) solid var(--bui-color-warning-border); border-inline-start-width: var(--bui-border-width-thick, 4px);
+    border-radius: var(--bui-map-popup-radius); box-shadow: var(--bui-map-popup-shadow);
+}
+.bui-map__status[hidden] { display: none; }
+.bui-map__status-text { margin: 0 0 var(--bui-space-2); }
+.bui-map__status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bui-space-3); }
+.bui-map.is-fallback .bui-map__status { position: relative; inset: auto; margin: var(--bui-space-3); max-inline-size: none; inset-block-end: auto; }
+
+/* The places list: the text alternative of the map. Visible before the script runs and when Leaflet is missing; hidden visually (but read) while the map is active. */
+.bui-map__places { margin: 0; padding: var(--bui-space-3); padding-inline-start: calc(var(--bui-space-3) + var(--bui-space-4)); list-style: disc; }
+.bui-map.is-fallback { overflow: auto; block-size: auto; min-block-size: var(--bui-map-height-sm); }
+.bui-map.is-active .bui-map__places {
+    position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.bui-map.is-loading:not(.is-fallback) .bui-map__places { display: none; }
+
+/* Tiles: the dark filter applies to the tile pane only, never to markers, popups or controls. */
+.bui-map--dark-tiles .leaflet-tile-pane { filter: var(--bui-map-dark-filter); }
+
+/* Controls */
+.bui-map.leaflet-container .leaflet-bar {
+    border: var(--bui-border-width) solid var(--bui-map-control-border); border-radius: var(--bui-radius-sm); box-shadow: var(--bui-shadow-sm); overflow: hidden;
+}
+.bui-map.leaflet-container .leaflet-bar a,
+.bui-map.leaflet-container .leaflet-bar a:hover,
+.bui-map.leaflet-container .leaflet-bar a:focus {
+    box-sizing: border-box; inline-size: var(--bui-map-control-size); block-size: var(--bui-map-control-size); line-height: calc(var(--bui-map-control-size) - 2px);
+    background-color: var(--bui-map-control-bg); color: var(--bui-map-control-color); border-bottom-color: var(--bui-map-control-border); text-decoration: none;
+}
+.bui-map.leaflet-container .leaflet-bar a:hover { background-color: var(--bui-map-control-hover-bg); }
+.bui-map.leaflet-container .leaflet-bar a:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: calc(var(--bui-focus-ring-width) * -1); position: relative; z-index: 1; }
+.bui-map.leaflet-container .leaflet-bar a.leaflet-disabled { background-color: var(--bui-map-control-bg); color: var(--bui-map-text-muted); opacity: 0.6; cursor: default; }
+.bui-map.leaflet-container .leaflet-bar a:last-child { border-bottom: 0; }
+.bui-map.leaflet-container .leaflet-control-zoom a { font-size: 1.25rem; font-weight: var(--bui-font-weight-bold, 700); }
+@media (pointer: coarse) {
+    .bui-map.leaflet-container .leaflet-bar a,
+    .bui-map.leaflet-container .leaflet-bar a:hover,
+    .bui-map.leaflet-container .leaflet-bar a:focus { inline-size: var(--bui-map-control-touch-size); block-size: var(--bui-map-control-touch-size); line-height: calc(var(--bui-map-control-touch-size) - 2px); }
+}
+.bui-map.leaflet-container .leaflet-control-attribution {
+    background: var(--bui-map-attribution-bg); color: var(--bui-map-text); padding-block: 2px; padding-inline: var(--bui-space-2); font-size: 0.75rem;
+}
+.bui-map.leaflet-container .leaflet-control-attribution a { color: var(--bui-color-link); text-decoration: underline; }
+
+/* Markers: an icon of the library (the solid map-pin by default), colored by a semantic color, with a halo that reads on light and dark tiles. */
+.bui-map__marker {
+    display: flex; align-items: center; justify-content: center; border: 0; background: none;
+    font-size: var(--bui-map-marker-size); line-height: 1;
+    color: var(--bui-color-primary); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+}
+.bui-map__marker--secondary { color: var(--bui-color-secondary); }
+.bui-map__marker--success { color: var(--bui-color-success); }
+.bui-map__marker--warning { color: var(--bui-color-warning); }
+.bui-map__marker--danger { color: var(--bui-color-danger); }
+.bui-map__marker--info { color: var(--bui-color-info); }
+.bui-map__marker > i { display: block; font-size: inherit; }
+.bui-map__marker:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: 2px; border-radius: var(--bui-radius-sm); }
+
+/* Popups */
+.bui-map.leaflet-container .leaflet-popup-content-wrapper,
+.bui-map.leaflet-container .leaflet-popup-tip {
+    background: var(--bui-map-popup-bg); color: var(--bui-map-popup-color); box-shadow: var(--bui-map-popup-shadow);
+}
+.bui-map.leaflet-container .leaflet-popup-content-wrapper { border-radius: var(--bui-map-popup-radius); text-align: start; }
+.bui-map.leaflet-container .leaflet-popup-content { margin: var(--bui-space-3) var(--bui-space-4); margin-inline-end: calc(var(--bui-space-4) + var(--bui-space-3)); font: inherit; line-height: 1.4; }
+.bui-map.leaflet-container .leaflet-popup-content p { margin: 0 0 var(--bui-space-2); }
+.bui-map.leaflet-container .leaflet-popup-content p:last-child { margin-block-end: 0; }
+.bui-map__popup-title { font-weight: var(--bui-font-weight-bold, 700); }
+.bui-map.leaflet-container .leaflet-popup-close-button {
+    inset-inline-end: 0; inset-inline-start: auto; inline-size: var(--bui-space-6); block-size: var(--bui-space-6); padding: 0;
+    display: flex; align-items: center; justify-content: center; font: inherit; font-size: 1.25rem; color: var(--bui-map-text-muted); text-decoration: none;
+}
+.bui-map.leaflet-container .leaflet-popup-close-button:hover { color: var(--bui-map-text); }
+.bui-map.leaflet-container .leaflet-popup-close-button:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); }
+
+/* Reduced Motion: Leaflet's own animations are turned off by the script at creation; this also drops the CSS transitions. */
+@media (prefers-reduced-motion: reduce) {
+    .bui-map .leaflet-fade-anim .leaflet-tile,
+    .bui-map .leaflet-zoom-anim .leaflet-zoom-animated,
+    .bui-map .leaflet-popup { transition: none; animation: none; }
+}
+
+/* Forced Colors: the pin is a mask, so it is recolored with a system color. */
+@media (forced-colors: active) {
+    .bui-map__marker { color: Highlight; filter: none; forced-color-adjust: none; }
+    .bui-map--dark-tiles .leaflet-tile-pane { filter: none; }
+    .bui-map.leaflet-container .leaflet-bar a { border-color: ButtonText; color: ButtonText; background-color: ButtonFace; forced-color-adjust: none; }
+}
+
+@media print {
+    .bui-map .leaflet-control-container { display: none; }
+}

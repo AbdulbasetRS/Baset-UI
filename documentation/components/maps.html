@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maps - Baset-UI Documentation</title>
+    <meta name="description" content="Maps: an interactive map with markers and popups, drawn by Leaflet, with a tile provider you can change by settings, keyboard use, RTL controls, a dark mode for the tiles and a fallback when it cannot load.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/vendor/leaflet.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-maps.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Maps</h1>
+                    <p class="bui-docs-lead">An interactive map with markers and popups, drawn by Leaflet. The tile provider is a setting, the map starts when it comes into view, it works with the keyboard, its controls follow the page direction, and it says so when it cannot load.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>Maps is an Extension, so it is loaded after the Core files, together with Leaflet 1.9.4 (BSD-2-Clause), which draws the map. Leaflet is shipped inside the library as a local copy in <code>assets/js/extensions/vendor/</code> and <code>assets/css/extensions/vendor/</code> (with its license), so nothing is loaded from a CDN. The Extension registers itself with <code>BUI.register</code> and the Core does not know it.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-icons.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/vendor/leaflet.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-maps.css"&gt;
+
+&lt;script src="assets/js/extensions/vendor/leaflet.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-maps.js"&gt;&lt;/script&gt;</code></pre>
+<p>The order matters. The Leaflet style sheet comes before <code>baset-ui-maps.css</code> (which restyles it from Tokens), and <code>leaflet.js</code> comes before <code>baset-ui-maps.js</code>. Deploy the whole <code>vendor/</code> folders (the style sheet refers to the images beside it). The Extension takes Leaflet for itself: <code>window.L</code> and <code>window.leaflet</code> are released, and the only global left is <code>BUI</code>. Markers are drawn with the icon set, so the icon Extension is part of the include.</p>
+<div class="bui-docs-callout bui-docs-callout--warning" role="note">
+    <p class="bui-docs-callout__title">Warning</p>
+    <p><strong>The default tiles are the public OpenStreetMap server, which is a community service and not a guaranteed production service.</strong> It has no service level, it can limit or block heavy use, and its policy (<a href="https://operations.osmfoundation.org/policies/tiles/">operations.osmfoundation.org/policies/tiles</a>) asks for visible attribution, a valid Referer, normal browser caching, and no bulk download or offline use. The Extension follows those rules: the attribution is always shown, tile requests send an origin-only Referer, it adds nothing to the tile URLs, and it never prefetches. A page opened from <code>file://</code> sends no Referer and the server may refuse it, so serve the page over http or https. For a real product, set your own tile provider with the <code>tiles</code> option (see 06): the library has no account, key or paid service of its own.</p>
+</div>
+<p>The component has texts of its own (the zoom button names, the keyboard hint, the failure messages). They are English by default, and with a language loaded by <code>BUI.locale</code> they come from the <code>map.*</code> keys (en, ar and fr are included), which are updated at once when the language changes. Map labels, the names of places and the popup content are written by you.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<p>Change an option and the preview and the code below it follow. Every control matches an option documented in section 04. The preview is a real map that loads tiles from the default provider. The sample places are real coordinates used only as positions, and their names are sample text. <code>lazy</code> and the provider settings are not in the list because they do not change what is seen here; they are documented in 04.</p>
+<div data-docs-playground="map"></div>
+<p>The preview is a container, not a viewport: Light/Dark and RTL/LTR apply to it alone (dark mode filters the tiles, and the controls move to the start corner in RTL), but its width does not change media query results. The popups and the keyboard work in the preview exactly as in a page.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>One element with a center and a zoom, and an <code>aria-label</code>. The map starts when it comes near the screen (the <code>lazy</code> option), shows the default tiles, the zoom buttons and the attribution, and can be moved with the mouse, the touch screen or the keyboard.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+        <div class="bui-map" data-bui-map data-bui-lat="30.0444" data-bui-lng="31.2357" data-bui-zoom="12" aria-label="Sample map of central Cairo"></div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-map" data-bui-map data-bui-lat="30.0444" data-bui-lng="31.2357" data-bui-zoom="12"
+     aria-label="Sample map of central Cairo"&gt;&lt;/div&gt;</code></pre>
+</div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3>Sizes</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Map sizes</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Class</th><th scope="col">Height</th></tr></thead>
+<tbody>
+<tr><td><code>sm</code></td><td><code>bui-map--sm</code></td><td><code>clamp(12rem, 30vw, 16rem)</code> (<code>--bui-map-height-sm</code>)</td></tr>
+<tr><td><code>md</code></td><td>none (default)</td><td><code>clamp(16rem, 45vw, 24rem)</code> (<code>--bui-map-height-md</code>)</td></tr>
+<tr><td><code>lg</code></td><td><code>bui-map--lg</code></td><td><code>clamp(20rem, 55vw, 32rem)</code> (<code>--bui-map-height-lg</code>)</td></tr>
+</tbody>
+</table>
+<h3>Options</h3>
+<p>Options are read in this order: defaults, then HTML attributes, then JavaScript. An invalid value is replaced with a warning in the Console, and the previous or default value stays.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Map options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>lat</code></td><td>number | null</td><td>null</td><td><code>data-bui-lat</code></td><td>Latitude of the first view, from -90 to 90. Set together with <code>lng</code>.</td></tr>
+<tr><td><code>lng</code></td><td>number | null</td><td>null</td><td><code>data-bui-lng</code></td><td>Longitude of the first view, from -180 to 180.</td></tr>
+<tr><td><code>zoom</code></td><td>number</td><td>13</td><td><code>data-bui-zoom</code></td><td>Zoom of the first view, from 0 to 24. It is limited to the zoom range of the tiles.</td></tr>
+<tr><td><code>minZoom</code></td><td>number | null</td><td>null</td><td><code>data-bui-min-zoom</code></td><td>Lowest zoom. <code>null</code> uses the provider value (<code>tiles.minZoom</code>).</td></tr>
+<tr><td><code>maxZoom</code></td><td>number | null</td><td>null</td><td><code>data-bui-max-zoom</code></td><td>Highest zoom. <code>null</code> uses the provider value (<code>tiles.maxZoom</code>, 19 for OpenStreetMap).</td></tr>
+<tr><td><code>height</code></td><td>string</td><td>""</td><td><code>data-bui-height</code></td><td>A CSS length (<code>20rem</code>, <code>60vh</code>, <code>320px</code>). Empty uses the <code>size</code>.</td></tr>
+<tr><td><code>size</code></td><td>string</td><td>"md"</td><td><code>data-bui-size</code></td><td><code>sm</code>, <code>md</code> or <code>lg</code>. The height follows the width of the container (no media query).</td></tr>
+<tr><td><code>lazy</code></td><td>boolean</td><td>true</td><td><code>data-bui-lazy</code></td><td>Start only when the map is about 200px from the screen. A map in a closed Dialog or a hidden tab starts when it is shown.</td></tr>
+<tr><td><code>scrollWheelZoom</code></td><td>boolean</td><td>false</td><td><code>data-bui-scroll-wheel-zoom</code></td><td>Zoom with the mouse wheel. Off by default so the page keeps scrolling when the pointer passes over the map.</td></tr>
+<tr><td><code>dragging</code></td><td>boolean</td><td>true</td><td><code>data-bui-dragging</code></td><td>Move the map with the mouse or a finger. The keyboard and the zoom buttons work either way.</td></tr>
+<tr><td><code>zoomControl</code></td><td>boolean</td><td>true</td><td><code>data-bui-zoom-control</code></td><td>Show the zoom buttons (they sit in the start corner: top-left, and top-right in RTL).</td></tr>
+<tr><td><code>keyboard</code></td><td>boolean</td><td>true</td><td><code>data-bui-keyboard</code></td><td>Make the map focusable and move it with the arrow keys and zoom with plus and minus.</td></tr>
+<tr><td><code>description</code></td><td>string</td><td>""</td><td><code>data-bui-description</code></td><td>Text for assistive technology, added to the description of the map (with the keyboard hint).</td></tr>
+<tr><td><code>tiles</code></td><td>object</td><td>{}</td><td><code>data-bui-tiles</code></td><td>Tile provider settings (the next table). HTML: a JSON object.</td></tr>
+<tr><td><code>markers</code></td><td>array</td><td>[]</td><td><code>data-bui-markers</code></td><td>Markers to add at the start (the marker options table). HTML: a JSON array. Places in the markup are added too.</td></tr>
+</tbody>
+</table>
+<h3>Tile provider settings (<code>tiles</code>)</h3>
+<p>The provider can be changed with settings only, with no change to the code of the library: for one map (<code>tiles</code>), for the maps created afterwards (<code>BUI.map.config</code>), or on a running map (<code>update</code>). See the examples in 05 and the usage policy in 01 and 06. A URL that is not a tile template is rejected with a warning.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tile provider settings</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>url</code></td><td>string</td><td>OpenStreetMap standard tiles</td><td>A tile URL template with <code>{z}</code>, <code>{x}</code> and <code>{y}</code> (and <code>{s}</code> with <code>subdomains</code>). http(s) or a relative path.</td></tr>
+<tr><td><code>darkUrl</code></td><td>string</td><td>""</td><td>Tile URL used in dark mode. Empty: the CSS filter is used instead.</td></tr>
+<tr><td><code>attribution</code></td><td>string</td><td>OpenStreetMap contributors</td><td>Attribution as HTML. It is rebuilt from a whitelist (text, <code>a</code> with http(s) links, <code>b</code>, <code>strong</code>, <code>i</code>, <code>em</code>). For OpenStreetMap tiles it cannot be removed.</td></tr>
+<tr><td><code>maxZoom</code></td><td>number</td><td>19</td><td>Highest zoom of the tiles.</td></tr>
+<tr><td><code>minZoom</code></td><td>number</td><td>0</td><td>Lowest zoom of the tiles.</td></tr>
+<tr><td><code>subdomains</code></td><td>string | array</td><td>""</td><td>Subdomains for <code>{s}</code> in the URL, for example <code>"abc"</code>.</td></tr>
+<tr><td><code>tileSize</code></td><td>number</td><td>256</td><td>Tile size in pixels.</td></tr>
+<tr><td><code>zoomOffset</code></td><td>number</td><td>0</td><td>Added to the zoom number in the URL.</td></tr>
+<tr><td><code>referrerPolicy</code></td><td>string</td><td>"strict-origin-when-cross-origin"</td><td>Referrer-Policy of the tile images. The default sends the origin of the page even when the page itself says <code>no-referrer</code>, which providers such as OpenStreetMap require.</td></tr>
+<tr><td><code>crossOrigin</code></td><td>boolean | string</td><td>false</td><td><code>"anonymous"</code> or <code>"use-credentials"</code> for providers that need CORS.</td></tr>
+<tr><td><code>detectRetina</code></td><td>boolean</td><td>false</td><td>Ask for tiles of double size on high density screens (the provider must serve them).</td></tr>
+<tr><td><code>darkFilter</code></td><td>boolean</td><td>true</td><td>Apply the dark CSS filter to the tiles in dark mode when there is no <code>darkUrl</code>.</td></tr>
+</tbody>
+</table>
+<h3>Marker options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Marker options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>lat</code>, <code>lng</code></td><td>number</td><td>required</td><td>Position (-90 to 90 and -180 to 180). A marker without a valid position is ignored with a warning.</td></tr>
+<tr><td><code>title</code></td><td>string</td><td>""</td><td>The accessible name and the tooltip of the marker. Always give one.</td></tr>
+<tr><td><code>popup</code></td><td>string | Element | null</td><td>null</td><td>A string is shown as text (never as HTML), with the title as a heading. An element is shown as it is. <code>null</code>: no popup.</td></tr>
+<tr><td><code>icon</code></td><td>string</td><td>"map-pin"</td><td>Any name of the icon set (the solid weight).</td></tr>
+<tr><td><code>color</code></td><td>string</td><td>"primary"</td><td><code>primary</code>, <code>secondary</code>, <code>success</code>, <code>warning</code>, <code>danger</code> or <code>info</code>.</td></tr>
+<tr><td><code>open</code></td><td>boolean</td><td>false</td><td>Open the popup when the marker is added.</td></tr>
+</tbody>
+</table>
+<h3>Places in the markup</h3>
+<p>A <code>ul.bui-map__places</code> inside the map holds the places. Every item with <code>data-bui-lat</code> becomes a marker, and its content becomes the popup (a copy: the list stays as it is). The list is also the text alternative of the map: it is read by screen readers while the map is active (it is hidden visually), and it is shown as plain text if the script or Leaflet cannot run.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Attributes of a place</caption>
+<thead><tr><th scope="col">Attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>data-bui-lat</code>, <code>data-bui-lng</code></td><td>Position (required).</td></tr>
+<tr><td><code>data-bui-title</code></td><td>Accessible name and tooltip of the marker.</td></tr>
+<tr><td><code>data-bui-icon</code>, <code>data-bui-color</code></td><td>Icon name and color of the marker.</td></tr>
+<tr><td><code>data-bui-open</code></td><td>Open the popup at the start.</td></tr>
+<tr><td><code>data-bui-popup="false"</code></td><td>No popup, even though the item has text (the text stays in the list).</td></tr>
+</tbody>
+</table>
+<h3>States and Tokens</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Map states</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>is-loading</code></td><td>Waiting for the first view (the lazy start, or a hidden map).</td></tr>
+<tr><td><code>is-active</code></td><td>Leaflet owns the box and the places list is hidden visually.</td></tr>
+<tr><td><code>is-ready</code></td><td>The first view is drawn.</td></tr>
+<tr><td><code>is-fallback</code></td><td>Leaflet is missing: the places list is shown with the message.</td></tr>
+<tr><td><code>bui-map--dark-tiles</code></td><td>Dark mode with the filter (added by the script).</td></tr>
+</tbody>
+</table>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Map Tokens</caption>
+<thead><tr><th scope="col">Token</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>--bui-map-height</code></td><td>unset</td><td>Height of one map (set by the <code>height</code> option). Replaces the size height.</td></tr>
+<tr><td><code>--bui-map-height-sm|md|lg</code></td><td>clamp() values</td><td>Heights of the three sizes.</td></tr>
+<tr><td><code>--bui-map-radius</code></td><td><code>var(--bui-radius-md)</code></td><td>Corner radius of the map.</td></tr>
+<tr><td><code>--bui-map-bg</code></td><td>neutral 100</td><td>Color behind the tiles and the loading placeholder.</td></tr>
+<tr><td><code>--bui-map-marker-size</code></td><td><code>2rem</code></td><td>Size of the marker icon.</td></tr>
+<tr><td><code>--bui-map-popup-*</code></td><td>surface, text, radius, shadow</td><td>Colors, radius and shadow of the popup.</td></tr>
+<tr><td><code>--bui-map-control-*</code></td><td>surface, text, border</td><td>Colors and sizes of the zoom buttons.</td></tr>
+<tr><td><code>--bui-map-dark-filter</code></td><td>invert + hue-rotate</td><td>The CSS filter used on the tiles in dark mode.</td></tr>
+</tbody>
+</table>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<p>All the places, titles and texts in these examples are sample text, and the coordinates are real positions used only as positions. The maps load tiles from the default provider, which needs internet access.</p>
+<h3>Places in the markup</h3>
+<p>Three places in a list. The list is the text alternative of the map, the content of each item is its popup, the second marker is green, and the third is a red star without a popup.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+        <div class="bui-map" data-bui-map data-bui-lat="30.0444" data-bui-lng="31.2357" data-bui-zoom="12" aria-label="Sample places in Cairo">
+            <ul class="bui-map__places">
+                <li data-bui-lat="30.0459" data-bui-lng="31.2243" data-bui-title="Sample place A"><strong>Sample place A</strong><br>Popup content is the content of the list item.</li>
+                <li data-bui-lat="30.0478" data-bui-lng="31.2336" data-bui-title="Sample place B" data-bui-color="success">Sample place B (green marker).</li>
+                <li data-bui-lat="30.0287" data-bui-lng="31.2610" data-bui-title="Sample place C" data-bui-color="danger" data-bui-icon="star" data-bui-popup="false">Sample place C: a red star, no popup (the text stays in the list).</li>
+            </ul>
+        </div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-map" data-bui-map data-bui-lat="30.0444" data-bui-lng="31.2357" data-bui-zoom="12"
+     aria-label="Sample places in Cairo"&gt;
+    &lt;ul class="bui-map__places"&gt;
+        &lt;li data-bui-lat="30.0459" data-bui-lng="31.2243" data-bui-title="Sample place A"&gt;
+            &lt;strong&gt;Sample place A&lt;/strong&gt;&lt;br&gt;Popup content is the content of the list item.
+        &lt;/li&gt;
+        &lt;li data-bui-lat="30.0478" data-bui-lng="31.2336" data-bui-title="Sample place B" data-bui-color="success"&gt;
+            Sample place B (green marker).
+        &lt;/li&gt;
+        &lt;li data-bui-lat="30.0287" data-bui-lng="31.2610" data-bui-title="Sample place C"
+            data-bui-color="danger" data-bui-icon="star" data-bui-popup="false"&gt;
+            Sample place C: a red star, no popup (the text stays in the list).
+        &lt;/li&gt;
+    &lt;/ul&gt;
+&lt;/div&gt;</code></pre>
+</div>
+<h3>From JavaScript</h3>
+<p>Markers from the <code>markers</code> option, one added later with <code>addMarker</code>, and <code>fitBounds()</code> to show all of them. A string popup is text: the tags in the first popup are not parsed.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+        <div class="bui-map" id="ex-office-map" aria-label="Sample offices"></div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-map" id="office-map" aria-label="Sample offices"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+    var map = BUI.map('#office-map', {
+        lat: 30.0444, lng: 31.2357, zoom: 11,
+        scrollWheelZoom: true,
+        markers: [
+            { lat: 30.0459, lng: 31.2243, title: 'Sample office A', popup: 'A text popup. HTML in a string stays text.' },
+            { lat: 30.0131, lng: 31.2089, title: 'Sample office B', color: 'info', popup: 'Second popup' }
+        ]
+    });
+
+    map.addMarker({ lat: 30.0561, lng: 31.3300, title: 'Added later', color: 'warning', open: true, popup: 'Opens at once.' });
+    map.fitBounds();   // fit all markers
+&lt;/script&gt;</code></pre>
+</div>
+<h3>Colors and icons</h3>
+<p>Each marker has a semantic color and any icon of the icon set.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+        <div class="bui-map bui-map--sm" id="ex-colors-map" aria-label="Sample markers of different colors"></div>
+    </div>
+<pre class="bui-docs-code" data-lang="javascript"><code>map.addMarker({ lat: 30.00, lng: 31.20, title: 'Primary (default)' });
+map.addMarker({ lat: 30.01, lng: 31.21, title: 'Success', color: 'success' });
+map.addMarker({ lat: 30.02, lng: 31.22, title: 'Danger', color: 'danger' });
+map.addMarker({ lat: 30.03, lng: 31.23, title: 'A house', icon: 'house', color: 'secondary' });   // any icon name of the icon set</code></pre>
+</div>
+<h3>Another tile provider</h3>
+<p>The provider is a setting. The host in this example is a placeholder, not a service (the library has no account or key of its own), so there is no live preview: replace it with your own tile server or the provider you chose, and use the attribution it requires.</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>// 1. For one map (the "tiles" option, or data-bui-tiles with JSON):
+BUI.map('#map', {
+    lat: 30.0444, lng: 31.2357, zoom: 12,
+    tiles: {
+        url: 'https://tiles.example.com/{z}/{x}/{y}.png',   // your own tile server or the provider you chose
+        attribution: '&amp;copy; &lt;a href="https://example.com/copyright"&gt;Example Maps&lt;/a&gt;',   // required by most providers
+        maxZoom: 18
+    }
+});
+
+// 2. For every map created afterwards (call it once, before the maps start):
+BUI.map.config({ tiles: { url: 'https://tiles.example.com/{z}/{x}/{y}.png', attribution: 'Example Maps' } });
+
+// 3. Change it on a running map:
+BUI.map('#map').update({ tiles: { url: 'https://tiles.example.com/{z}/{x}/{y}@2x.png', detectRetina: false } });</code></pre>
+<h3>Dark mode with a dark tile set</h3>
+<p>The default dark mode filters the tiles with CSS, which is an approximation of the colors. A provider with a dark style gives a faithful result: set <code>darkUrl</code>, and the tiles are switched when the mode changes (the Light/Dark switch of this page works on the next map as well).</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>BUI.map('#map', {
+    lat: 30.0444, lng: 31.2357,
+    tiles: {
+        url:     'https://tiles.example.com/light/{z}/{x}/{y}.png',
+        darkUrl: 'https://tiles.example.com/dark/{z}/{x}/{y}.png'   // used while data-bui-mode="dark" applies to the map
+    }
+});
+// Without darkUrl the tile pane gets a CSS filter in dark mode. Set tiles.darkFilter to false to keep the light tiles.</code></pre>
+<h3>API and events</h3>
+<p>The buttons call the methods of this map, and the log shows the events. <code>source</code> is <code>user</code> for a move made by the pointer or the keyboard and <code>api</code> for a move made by a method.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+        <div class="bui-map" id="ex-api-map" data-bui-map data-bui-lat="30.0444" data-bui-lng="31.2357" data-bui-zoom="9" aria-label="Map controlled by the buttons"></div>
+        <p class="bui-d-flex bui-flex-wrap bui-gap-2 bui-mt-3">
+            <button type="button" class="bui-btn bui-btn--sm" id="ex-api-view">setView(Alexandria)</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="ex-api-add">addMarker</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="ex-api-fit">fitBounds()</button>
+            <button type="button" class="bui-btn bui-btn--sm" id="ex-api-clear">clearMarkers()</button>
+        </p>
+        <pre class="bui-docs-code" id="ex-api-log" data-lang="text" aria-live="off" data-docs-nocopy><code>Events appear here.</code></pre>
+    </div>
+<pre class="bui-docs-code" data-lang="javascript"><code>var el = document.getElementById('api-map');
+el.addEventListener('bui:map:viewchange', function (e) { console.log(e.detail.lat, e.detail.lng, e.detail.zoom, e.detail.source); });
+el.addEventListener('bui:map:markerclick', function (e) { console.log('clicked', e.detail.title); });
+el.addEventListener('bui:map:error', function (e) { console.warn('map problem:', e.detail.reason); });   // "library" or "tiles"
+
+var map = BUI.map(el);
+map.setView(31.2001, 29.9187, 12);
+var marker = map.addMarker({ lat: 31.2001, lng: 29.9187, title: 'Sample', popup: 'Hello' });
+marker.setLatLng(31.21, 29.92).openPopup();
+map.fitBounds([[30.0444, 31.2357], [24.0889, 32.8998]], { padding: 24 });</code></pre>
+</div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<h3>Initialization</h3>
+<p>From HTML, <code>data-bui-map</code> on an element (done by <code>BUI.init()</code> at the start). From JavaScript, <code>BUI.map(target, options)</code> where <code>target</code> is a selector or an element; calling it again for the same element returns the same instance. If Leaflet was not loaded, the map shows the fallback (see Accessibility) and fires <code>bui:map:error</code>; if Leaflet is loaded later, <code>refresh()</code> or the Try again button starts it.</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>var map = BUI.map('#map', { lat: 30.0444, lng: 31.2357, zoom: 12 });
+map.addMarker({ lat: 30.0459, lng: 31.2243, title: 'Sample', popup: 'Text only' });
+map.destroy();</code></pre>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Map methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>setView(lat, lng, zoom?, options?)</code></td><td>Map</td><td>-</td><td>Move the map. Also <code>setView([lat, lng], zoom?, options?)</code>. <code>options.animate</code> is <code>false</code> to jump. Invalid values warn and nothing moves.</td></tr>
+<tr><td><code>getView()</code></td><td>{ lat, lng, zoom } | null</td><td>-</td><td>The current view (<code>null</code> before the first view when no center was given).</td></tr>
+<tr><td><code>addMarker(options)</code></td><td>handle | null</td><td>-</td><td>Add a marker. Works before the map has started.</td></tr>
+<tr><td><code>removeMarker(handleOrId)</code></td><td>boolean</td><td>-</td><td>Remove a marker. <code>false</code> if it is not on this map.</td></tr>
+<tr><td><code>clearMarkers()</code></td><td>Map</td><td>-</td><td>Remove all markers.</td></tr>
+<tr><td><code>getMarkers()</code></td><td>handle[]</td><td>-</td><td>The handles of the markers on the map.</td></tr>
+<tr><td><code>fitBounds(points?, options?)</code></td><td>boolean</td><td>-</td><td>Fit a list of <code>[lat, lng]</code> points, or the markers when omitted. Options: <code>padding</code> (px, 32), <code>maxZoom</code> (16), <code>animate</code>. <code>false</code> if there is nothing to fit.</td></tr>
+<tr><td><code>invalidateSize()</code></td><td>Map</td><td>-</td><td>Recalculate the size (done by itself when the box changes size).</td></tr>
+<tr><td><code>refresh()</code></td><td>Map</td><td>-</td><td>Start the map if Leaflet was missing before; otherwise recalculate the size.</td></tr>
+<tr><td><code>update(partial)</code></td><td>Map</td><td>-</td><td>Change <code>lat</code>, <code>lng</code>, <code>zoom</code>, <code>minZoom</code>, <code>maxZoom</code>, <code>height</code>, <code>size</code>, <code>scrollWheelZoom</code>, <code>dragging</code>, <code>zoomControl</code>, <code>keyboard</code>, <code>description</code> or <code>tiles</code> (partial: only the keys given). Other options warn.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>-</td><td>Remove Leaflet, the markers, the observers and the listeners, and restore the element and its attributes as they were written.</td></tr>
+<tr><td><code>BUI.map.config(settings?)</code></td><td>object</td><td>-</td><td>Set or read the default provider (see above).</td></tr>
+</tbody>
+</table>
+<h3>Marker handle</h3>
+<p><code>addMarker()</code> and <code>getMarkers()</code> return handles (objects, not Leaflet markers). A handle of a removed marker does nothing.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Marker handle methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>number</td><td>The id of the marker.</td></tr>
+<tr><td><code>getLatLng()</code></td><td>{ lat, lng }</td><td>The position.</td></tr>
+<tr><td><code>setLatLng(lat, lng)</code></td><td>handle</td><td>Move the marker.</td></tr>
+<tr><td><code>setPopup(content)</code></td><td>handle</td><td>A string, an element, or <code>null</code> to remove the popup.</td></tr>
+<tr><td><code>openPopup()</code></td><td>boolean</td><td>Open the popup (<code>false</code> if there is none).</td></tr>
+<tr><td><code>closePopup()</code></td><td>handle</td><td>Close it.</td></tr>
+<tr><td><code>remove()</code></td><td>boolean</td><td>Remove the marker.</td></tr>
+</tbody>
+</table>
+<h3>Events</h3>
+<p>Events are fired on the map element and bubble. <code>detail</code> for the marker events is <code>{ id, title, lat, lng }</code>.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Map events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:map:ready</code></td><td>{ lat, lng, zoom, source }</td><td>The first view is drawn.</td></tr>
+<tr><td><code>bui:map:viewchange</code></td><td>{ lat, lng, zoom, source }</td><td>After every move or zoom. <code>source</code> is <code>user</code> or <code>api</code>.</td></tr>
+<tr><td><code>bui:map:markeradd</code></td><td>marker detail</td><td>A marker was added.</td></tr>
+<tr><td><code>bui:map:markerremove</code></td><td>marker detail</td><td>A marker was removed.</td></tr>
+<tr><td><code>bui:map:markerclick</code></td><td>marker detail</td><td>A marker was activated: click, tap, Enter or Space.</td></tr>
+<tr><td><code>bui:map:popupopen</code></td><td>marker detail</td><td>A popup opened.</td></tr>
+<tr><td><code>bui:map:popupclose</code></td><td>marker detail</td><td>A popup closed.</td></tr>
+<tr><td><code>bui:map:error</code></td><td>{ reason, message }</td><td><code>reason</code> is <code>library</code> (Leaflet is not loaded) or <code>tiles</code> (no tile of the current view could be loaded). It fires when the problem appears, not again while it stays.</td></tr>
+</tbody>
+</table>
+<h3>The tile provider and its policy</h3>
+<p><code>BUI.map.config({ tiles })</code> sets the provider for the maps created afterwards (the same keys as the <code>tiles</code> option; <code>BUI.map.config({ tiles: null })</code> goes back to the default; <code>BUI.map.config()</code> returns what is in use). The order is: built-in default, then <code>BUI.map.config</code>, then the <code>tiles</code> option of the map.</p>
+<ul>
+    <li>The default is the public OpenStreetMap tile server. It is a community service, <strong>not a guaranteed production service</strong>: do not build a product on it. Use your own tile server or the provider you chose.</li>
+    <li>Attribution is always shown. On OpenStreetMap tiles it cannot be removed (an empty or foreign attribution is replaced by the default with a warning); for other providers a missing attribution only warns, because what is required depends on the provider.</li>
+    <li>The tile images send <code>Referrer-Policy: strict-origin-when-cross-origin</code> (changeable with <code>tiles.referrerPolicy</code>), so the provider sees the origin of the page.</li>
+    <li>The Extension adds nothing to tile URLs, does not prefetch, does not store tiles and does not offer offline maps. Browser caching is the normal one.</li>
+    <li>The library has no account with any provider, no API key and no paid service.</li>
+</ul>
+<h3>The Leaflet library</h3>
+<p>Leaflet 1.9.4 is used as a private implementation detail: nothing of it is exposed, and the API above is the contract. Routing, geocoding and drawing tools are not part of this component.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>The height is not a fixed number: it follows the width of the container with <code>clamp()</code>, so a map is about half as tall as it is wide on a narrow screen and stops growing on a wide one, with no media query (320px gives 16rem for <code>md</code>, 1920px gives 24rem). Set <code>height</code> for a fixed height. The map is as wide as its container, and it recalculates its size when the box changes (a resized window, a Dialog that opens, a tab that is shown).</p>
+<ul>
+    <li><strong>Start:</strong> a map below the fold does not start (and does not request tiles) until it is about 200px from the screen, and a hidden map starts when it is shown. Set <code>lazy: false</code> to start at once.</li>
+    <li><strong>Touch:</strong> a one-finger drag moves the map, so a map that fills the width of a phone can trap the page scroll. Leave some margin around it, or set <code>dragging: false</code> (the buttons and two-finger pinch still work). The zoom buttons are 44px on touch screens. Tapping a marker opens its popup.</li>
+    <li><strong>Wheel:</strong> the mouse wheel does not zoom unless <code>scrollWheelZoom</code> is on, so scrolling the page over a map is not hijacked.</li>
+    <li><strong>Narrow width:</strong> the attribution wraps inside the map and the popup shrinks to the width of the map (pan to keep it in view).</li>
+    <li><strong>Direction:</strong> a map has no direction, so the map itself is never mirrored. The zoom buttons and the attribution move to the start and end corners (top-left and bottom-right in LTR, top-right and bottom-left in RTL), the popup text follows the page direction, and the popup close button moves to the start side.</li>
+    <li><strong>Dark mode:</strong> the tiles are filtered (or switched with <code>darkUrl</code>) while <code>data-bui-mode="dark"</code> applies to the map. The controls, popups and markers use the theme Tokens and are not filtered.</li>
+</ul>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Map keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>the page</td><td>Moves to the map, then the markers, then the zoom buttons.</td></tr>
+<tr><td><code>Arrow keys</code></td><td>the map (focused)</td><td>Move the map.</td></tr>
+<tr><td><code>+</code>, <code>-</code></td><td>the map (focused)</td><td>Zoom in and out (Shift makes it faster).</td></tr>
+<tr><td><code>Enter</code>, <code>Space</code></td><td>a marker</td><td>Open its popup (and move the focus into it). Both fire <code>markerclick</code>.</td></tr>
+<tr><td><code>Esc</code></td><td>the map or a popup</td><td>Close the open popup first. Inside a Dialog it does not close the Dialog; a second Esc does.</td></tr>
+<tr><td><code>Enter</code>, <code>Space</code></td><td>a zoom button or Close</td><td>Activate it.</td></tr>
+</tbody>
+</table>
+<h3>ARIA</h3>
+<ul>
+    <li>The map is <code>role="region"</code> with <code>aria-roledescription="map"</code> and a name: your <code>aria-label</code> or <code>aria-labelledby</code>, or "Map" from the language files. Give every map its own name.</li>
+    <li><code>aria-describedby</code> points to a hidden description: the <code>description</code> option and the keyboard hint.</li>
+    <li>Markers are focusable <code>role="button"</code> elements named by <code>title</code> (or "Map marker"). An opened popup is <code>role="dialog"</code> (not modal) named by the marker; its close button is named "Close". When a popup is opened with the keyboard the focus moves into it, and when it closes the focus returns to the marker.</li>
+    <li>The zoom buttons are named "Zoom in" and "Zoom out" (translated), and the disabled state at the zoom limits is <code>aria-disabled</code>.</li>
+    <li>The tiles themselves are images of a map and have no text alternative.</li>
+</ul>
+<h3>Text alternative and failure</h3>
+<ul>
+    <li>The places list is the text alternative of the map: it is read by screen readers (it is only hidden visually while the map is active), so give every place a title and, for places that matter, text in the item.</li>
+    <li><strong>Failure of the library:</strong> the map shows "The map could not be loaded. The places are listed below.", the list becomes visible, a Try again button starts the map if Leaflet is available by then, and for OpenStreetMap there is a link to the same place on openstreetmap.org. The error event has <code>reason: "library"</code>.</li>
+    <li><strong>Failure of the tiles</strong> (no network, a blocked provider): a status message (a polite live region) says that the tiles could not be loaded, with a Try again button. Markers, popups and controls keep working over the empty map. The event has <code>reason: "tiles"</code>.</li>
+</ul>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader</strong> (NVDA, VoiceOver or similar); the roles, names and states above were checked in the browser only. Known limits: a map is a visual medium, so the interactive map is not an equivalent for the places list; moving around by the keyboard is by fixed steps; popups are placed after the markers in the DOM order, so Tab reaches them after the other markers when the focus has not been moved into them.</p>
+                    </section>
+                </div>
+                <!-- Previous / Next links are appended here by docs.js from the order in nav.js. -->
+            </div>
+            <!-- "On this page" is appended here by docs.js (visible from the XL breakpoint). -->
+        </div>
+    </main>
+
+    <script src="../../assets/js/extensions/vendor/leaflet.js"></script>
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-maps.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        /* Prevents the "#" links inside a preview from jumping (documentation only). */
+        document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.bui-docs-example__preview a[href="#"]'); if (a) e.preventDefault(); });
+
+        /* Fixture (declared): sample places. The coordinates are real positions used only as positions; the names are sample text. */
+        var SAMPLE_PLACES = [
+            { lat: 30.0459, lng: 31.2243, title: 'Sample place A' },
+            { lat: 30.0478, lng: 31.2336, title: 'Sample place B' },
+            { lat: 30.0287, lng: 31.2610, title: 'Sample place C' }
+        ];
+
+        BUI_DOCS_PLAYGROUND.define('map', {
+            controls: [
+                { type: 'radio-group', name: 'size', label: 'Size', default: 'md', options: [{ value: 'sm', label: 'sm' }, { value: 'md', label: 'md' }, { value: 'lg', label: 'lg' }] },
+                { type: 'select', name: 'height', label: 'Height', default: 'auto', options: [{ value: 'auto', label: 'From the size' }, { value: '12rem', label: '12rem' }, { value: '20rem', label: '20rem' }, { value: '28rem', label: '28rem' }] },
+                { type: 'range', name: 'zoom', label: 'Zoom', default: 12, min: 3, max: 16, step: 1 },
+                { type: 'range', name: 'markers', label: 'Markers', default: 3, min: 0, max: 3, step: 1 },
+                { type: 'select', name: 'color', label: 'Marker color', default: 'primary', options: ['primary', 'secondary', 'success', 'warning', 'danger', 'info'] },
+                { type: 'switch', name: 'popups', label: 'Popups', default: true },
+                { type: 'switch', name: 'zoomControl', label: 'Zoom control', default: true },
+                { type: 'switch', name: 'scrollWheelZoom', label: 'Scroll wheel zoom', default: false },
+                { type: 'switch', name: 'dragging', label: 'Dragging', default: true },
+                { type: 'switch', name: 'keyboard', label: 'Keyboard', default: true },
+                { type: 'text', name: 'label', label: 'Accessible name', default: 'Sample places in Cairo', maxLength: 60 }
+            ],
+            template: function (state, h) {
+                var attrs = ['class="bui-map' + (state.size === 'md' ? '' : ' bui-map--' + state.size) + '"', 'data-bui-map', 'data-bui-lat="30.0444"', 'data-bui-lng="31.2357"', 'data-bui-zoom="' + state.zoom + '"'];
+                if (state.height !== 'auto') attrs.push('data-bui-height="' + state.height + '"');
+                if (state.scrollWheelZoom) attrs.push('data-bui-scroll-wheel-zoom="true"');
+                if (!state.zoomControl) attrs.push('data-bui-zoom-control="false"');
+                if (!state.dragging) attrs.push('data-bui-dragging="false"');
+                if (!state.keyboard) attrs.push('data-bui-keyboard="false"');
+                attrs.push('aria-label="' + h.escape(state.label) + '"');
+                var places = '';
+                if (state.markers > 0) {
+                    places = '\n    <ul class="bui-map__places">';
+                    SAMPLE_PLACES.slice(0, state.markers).forEach(function (p) {
+                        places += '\n        <li data-bui-lat="' + p.lat + '" data-bui-lng="' + p.lng + '" data-bui-title="' + p.title + '"' +
+                            (state.color === 'primary' ? '' : ' data-bui-color="' + state.color + '"') + (state.popups ? '' : ' data-bui-popup="false"') + '>' + p.title + '</li>';
+                    });
+                    places += '\n    </ul>\n';
+                }
+                return '<div ' + attrs.join(' ') + '>' + places + '</div>';
+            },
+            beforeRender: function (frame) { BUI.destroy(frame); },
+            afterRender: function (frame) { BUI.init(frame); }
+        });
+
+        /* The examples that are built with JavaScript (declared sample data). */
+        (function () {
+            var office = BUI.map('#ex-office-map', {
+                lat: 30.0444, lng: 31.2357, zoom: 11, scrollWheelZoom: true,
+                markers: [
+                    { lat: 30.0459, lng: 31.2243, title: 'Sample office A', popup: 'A text popup. <b>HTML in a string</b> stays text.' },
+                    { lat: 30.0131, lng: 31.2089, title: 'Sample office B', color: 'info', popup: 'Second popup' }
+                ]
+            });
+            office.addMarker({ lat: 30.0561, lng: 31.3300, title: 'Added later', color: 'warning', popup: 'Added with addMarker().' });
+            office.fitBounds();
+
+            var colors = BUI.map('#ex-colors-map', { lat: 30.015, lng: 31.215, zoom: 12 });
+            colors.addMarker({ lat: 30.00, lng: 31.20, title: 'Primary (default)', popup: 'Primary' });
+            colors.addMarker({ lat: 30.01, lng: 31.21, title: 'Success', color: 'success', popup: 'Success' });
+            colors.addMarker({ lat: 30.02, lng: 31.22, title: 'Danger', color: 'danger', popup: 'Danger' });
+            colors.addMarker({ lat: 30.03, lng: 31.23, title: 'A house', icon: 'house', color: 'secondary', popup: 'icon: house' });
+
+            var api = BUI.map('#ex-api-map');
+            var log = document.getElementById('ex-api-log').querySelector('code');
+            var lines = [];
+            ['ready', 'viewchange', 'markeradd', 'markerremove', 'markerclick', 'popupopen', 'popupclose', 'error'].forEach(function (name) {
+                document.getElementById('ex-api-map').addEventListener('bui:map:' + name, function (e) {
+                    lines.push(name + ' ' + JSON.stringify(e.detail));
+                    lines = lines.slice(-6);
+                    log.textContent = lines.join('\n');
+                });
+            });
+            var n = 0;
+            document.getElementById('ex-api-view').addEventListener('click', function () { api.setView(31.2001, 29.9187, 12); });
+            document.getElementById('ex-api-add').addEventListener('click', function () {
+                var v = api.getView() || { lat: 30.0444, lng: 31.2357 };
+                n += 1;
+                api.addMarker({ lat: v.lat + Math.sin(n) * 0.04, lng: v.lng + Math.cos(n * 2) * 0.04, title: 'API marker ' + n, popup: 'Added by the button (' + n + ').' });
+            });
+            document.getElementById('ex-api-fit').addEventListener('click', function () { api.fitBounds(); });
+            document.getElementById('ex-api-clear').addEventListener('click', function () { api.clearMarkers(); });
+        })();
+    </script>
+</body>
+</html>
