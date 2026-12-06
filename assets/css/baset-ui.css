@@ -2,7 +2,7 @@
  * Baset-UI - Core Stylesheet
  * Version: 0.0.0-foundation
  *
- * Task 03: Design Tokens + Layout (Container, Grid, Flexbox, Spacing). Task 09: Button, Button Group, Close Button. Task 10: Avatar, Badge, Progress. Task 11: Card, List Group. Task 12: Form Controls, Input, Checkbox, Radio, Switch. Task 15: Alert, Toast. Task 16: Popover, Menu. Task 17: Select.
+ * Task 03: Design Tokens + Layout (Container, Grid, Flexbox, Spacing). Task 09: Button, Button Group, Close Button. Task 10: Avatar, Badge, Progress. Task 11: Card, List Group. Task 12: Form Controls, Input, Checkbox, Radio, Switch. Task 15: Alert, Toast. Task 16: Popover, Menu. Task 17: Select. Task 24: Tabs, Tooltip.
  * Section order follows instructions/CORE_ASSETS.md:
  *   1 Tokens  2 Dark Mode  3 Base  4 Layout  5 Utilities  6 Components  7 Responsive Utilities  8 Print / Reduced motion
  * Tokens are declared so they work on ANY element (see "Token scopes" below and
@@ -585,6 +585,43 @@
     --bui-accordion-touch-height: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-accordion-duration: var(--bui-duration-base);
 
+    /* Tabs component tokens (Task 24). */
+    --bui-tabs-color: var(--bui-color-text-muted);
+    --bui-tabs-hover-color: var(--bui-color-text);
+    --bui-tabs-active-color: var(--bui-color-text);
+    --bui-tabs-disabled-color: var(--bui-color-text-muted);
+    --bui-tabs-line-color: var(--bui-color-border);
+    --bui-tabs-line-width: var(--bui-border-width);
+    --bui-tabs-indicator-color: var(--bui-color-primary);
+    --bui-tabs-indicator-width: var(--bui-border-width-thick);
+    --bui-tabs-padding-x: var(--bui-space-3);
+    --bui-tabs-padding-y: var(--bui-space-2);
+    --bui-tabs-gap: var(--bui-space-1);
+    --bui-tabs-radius: var(--bui-radius-md);
+    --bui-tabs-hover-bg: var(--bui-color-surface);
+    --bui-tabs-pill-bg: var(--bui-color-primary);
+    --bui-tabs-pill-color: var(--bui-color-primary-contrast);
+    --bui-tabs-enclosed-bg: var(--bui-color-surface);
+    --bui-tabs-enclosed-active-bg: var(--bui-color-bg);
+    --bui-tabs-panel-padding: var(--bui-space-3);
+    --bui-tabs-vertical-max-width: calc(var(--bui-space-6) * 5);
+    --bui-tabs-touch-height: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-tabs-duration: var(--bui-duration-fast);
+
+    /* Tooltip component tokens (Task 24). The tooltip is inverted: the text color is the page color and the background is the text color. */
+    --bui-tooltip-bg: var(--bui-color-text);
+    --bui-tooltip-color: var(--bui-color-bg);
+    --bui-tooltip-radius: var(--bui-radius-sm);
+    --bui-tooltip-shadow: var(--bui-shadow-md);
+    --bui-tooltip-padding-x: var(--bui-space-2);
+    --bui-tooltip-padding-y: var(--bui-space-1);
+    --bui-tooltip-max-width: calc(var(--bui-space-6) * 5);
+    --bui-tooltip-arrow-size: var(--bui-space-2);
+    --bui-tooltip-line-height: var(--bui-line-height-snug);
+    --bui-tooltip-z: var(--bui-z-tooltip);
+    --bui-tooltip-duration: var(--bui-duration-fast);
+    --bui-tooltip-easing: var(--bui-easing-standard);
+
     --bui-pagination-gap: var(--bui-space-1);
     --bui-pagination-bg: var(--bui-color-bg);
     --bui-pagination-color: var(--bui-color-text);
@@ -1142,7 +1179,7 @@ pre { margin-block: 0 var(--bui-space-3); overflow: auto; }
 .bui-shadow-xl { box-shadow: var(--bui-shadow-xl) !important; }
 
 /* =====================================================================
- * 6. COMPONENTS (alphabetical): Accordion (Task 18), Alert (Task 15), Avatar, Badge (Task 10), Button, Button Group (Task 09), Card (Task 11), Checkbox (Task 12), Close Button (Task 09), Dialog (Task 13), Drawer (Task 13), Form Controls (Task 12), Input (Task 12), List Group (Task 11), Pagination (Task 18), Progress (Task 10), Radio (Task 12), Select (Task 17), Switch (Task 12), Toast (Task 15).
+ * 6. COMPONENTS (alphabetical): Accordion (Task 18), Alert (Task 15), Avatar, Badge (Task 10), Button, Button Group (Task 09), Card (Task 11), Checkbox (Task 12), Close Button (Task 09), Dialog (Task 13), Drawer (Task 13), Form Controls (Task 12), Input (Task 12), List Group (Task 11), Pagination (Task 18), Progress (Task 10), Radio (Task 12), Select (Task 17), Switch (Task 12), Tabs (Task 24), Toast (Task 15), Tooltip (Task 24).
  * ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -3905,6 +3942,167 @@ a.bui-pagination__link[aria-disabled="true"] { pointer-events: none; }
 }
 
 /* ---------------------------------------------------------------------
+ * Tabs (Task 24). A tablist and one panel per tab (BUI.tabs, data-bui-tabs). The script sets the ARIA, the roving tabindex and the hidden panels.
+ *   - Component tokens: --bui-tabs-* (Layer 3, themeable). Private values: --bui-tabs-_* (internal).
+ *   - Markup: <div class="bui-tabs" data-bui-tabs><div class="bui-tabs__list" role="tablist" aria-label="Sections"><button type="button"
+ *     class="bui-tabs__tab" role="tab" aria-selected="true" aria-controls="p1">One</button> ...</div><div class="bui-tabs__panel" role="tabpanel" id="p1">...</div> ...</div>
+ *   - The state is the attribute: aria-selected for the selected tab, disabled or aria-disabled="true" for a disabled one, hidden for a closed panel.
+ *   - Variants: line (default), --pills, --enclosed. Orientation: horizontal (default), --vertical, or --vertical-{sm|md|lg} (vertical from that width,
+ *     horizontal below it). One set of private flags (_box, _list, _ind-*, ...) switches the whole layout, so each orientation is written once.
+ *   - A narrow horizontal list scrolls inside itself. The selected indicator is a bar on the tab (inline-end side in a vertical list), drawn over a line
+ *     that is the list background; its sides are logical, so the vertical bar sits on the other side in RTL.
+ * --------------------------------------------------------------------- */
+.bui-tabs {
+    --bui-tabs-_box: column;
+    --bui-tabs-_list: row;
+    --bui-tabs-_ovx: auto;
+    --bui-tabs-_ovy: hidden;
+    --bui-tabs-_ibs: auto;
+    --bui-tabs-_ibe: 0;
+    --bui-tabs-_iis: 0;
+    --bui-tabs-_iie: 0;
+    --bui-tabs-_ind-bs: var(--bui-tabs-indicator-width);
+    --bui-tabs-_ind-is: auto;
+    --bui-tabs-_line-size: 100% var(--bui-tabs-line-width);
+    --bui-tabs-_line-pos: 0 100%;
+    --bui-tabs-_list-flex: 0 1 auto;
+    --bui-tabs-_list-max: none;
+    --bui-tabs-_align: center;
+    --bui-tabs-_wrap: nowrap;
+    --bui-tabs-_pbs: var(--bui-tabs-panel-padding);
+    --bui-tabs-_pis: 0;
+    --bui-tabs-_line: var(--bui-tabs-line-color);
+
+    display: flex;
+    flex-direction: var(--bui-tabs-_box);
+    min-inline-size: 0;
+}
+.bui-tabs__list {
+    display: flex;
+    flex-direction: var(--bui-tabs-_list);
+    flex: var(--bui-tabs-_list-flex);
+    gap: var(--bui-tabs-gap);
+    max-inline-size: var(--bui-tabs-_list-max);
+    box-sizing: border-box;
+    overflow-x: var(--bui-tabs-_ovx);
+    overflow-y: var(--bui-tabs-_ovy);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background-image: linear-gradient(var(--bui-tabs-_line), var(--bui-tabs-_line));
+    background-repeat: no-repeat;
+    background-size: var(--bui-tabs-_line-size);
+    background-position: var(--bui-tabs-_line-pos);
+}
+.bui-tabs__tab {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--bui-tabs-padding-y) var(--bui-tabs-padding-x);
+    font: inherit;
+    font-weight: var(--bui-font-weight-medium);
+    line-height: var(--bui-line-height-snug);
+    text-align: start;
+    white-space: var(--bui-tabs-_wrap);
+    color: var(--bui-tabs-color);
+    background-color: transparent;
+    border: 0;
+    border-radius: var(--bui-tabs-radius);
+    cursor: pointer;
+    transition: color var(--bui-tabs-duration) var(--bui-easing-standard), background-color var(--bui-tabs-duration) var(--bui-easing-standard);
+    -webkit-tap-highlight-color: transparent;
+}
+.bui-tabs__tab::after {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--bui-tabs-_ibs);
+    inset-block-end: var(--bui-tabs-_ibe);
+    inset-inline-start: var(--bui-tabs-_iis);
+    inset-inline-end: var(--bui-tabs-_iie);
+    block-size: var(--bui-tabs-_ind-bs);
+    inline-size: var(--bui-tabs-_ind-is);
+    background-color: transparent;
+    border-radius: var(--bui-radius-full);
+    pointer-events: none;
+}
+.bui-tabs__tab[aria-selected="true"] { color: var(--bui-tabs-active-color); }
+.bui-tabs__tab[aria-selected="true"]::after { background-color: var(--bui-tabs-indicator-color); }
+.bui-tabs__tab:focus { outline: none; }
+.bui-tabs__tab:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: calc(var(--bui-focus-ring-width) * -1); }
+.bui-tabs__tab:disabled, .bui-tabs__tab[aria-disabled="true"] { color: var(--bui-tabs-disabled-color); opacity: 0.6; cursor: not-allowed; }
+@media (hover: hover) {
+    .bui-tabs__tab:not([aria-selected="true"]):not(:disabled):not([aria-disabled="true"]):hover { color: var(--bui-tabs-hover-color); background-color: var(--bui-tabs-hover-bg); }
+}
+.bui-tabs__panel { box-sizing: border-box; min-inline-size: 0; flex: 1 1 auto; padding-block-start: var(--bui-tabs-_pbs); padding-inline-start: var(--bui-tabs-_pis); }
+.bui-tabs__panel[hidden] { display: none; }
+.bui-tabs__panel:focus { outline: none; }
+.bui-tabs__panel:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: calc(var(--bui-focus-ring-width) * -1); }
+
+/* Vertical: the list is a column on the inline-start side, the line and the bar are on its inline-end side. */
+.bui-tabs--vertical {
+    --bui-tabs-_box: row;
+    --bui-tabs-_list: column;
+    --bui-tabs-_ovx: hidden;
+    --bui-tabs-_ovy: auto;
+    --bui-tabs-_ibs: 0;
+    --bui-tabs-_ibe: 0;
+    --bui-tabs-_iis: auto;
+    --bui-tabs-_iie: 0;
+    --bui-tabs-_ind-bs: auto;
+    --bui-tabs-_ind-is: var(--bui-tabs-indicator-width);
+    --bui-tabs-_line-size: var(--bui-tabs-line-width) 100%;
+    --bui-tabs-_line-pos: 100% 0;
+    --bui-tabs-_list-flex: none;
+    --bui-tabs-_list-max: min(var(--bui-tabs-vertical-max-width), 45%);
+    --bui-tabs-_align: stretch;
+    --bui-tabs-_wrap: normal;
+    --bui-tabs-_pbs: 0;
+    --bui-tabs-_pis: var(--bui-tabs-panel-padding);
+}
+.bui-tabs--vertical:dir(rtl) { --bui-tabs-_line-pos: 0 0; }
+@media (min-width: 576px) {
+    .bui-tabs--vertical-sm { --bui-tabs-_box: row; --bui-tabs-_list: column; --bui-tabs-_ovx: hidden; --bui-tabs-_ovy: auto; --bui-tabs-_ibs: 0; --bui-tabs-_iis: auto; --bui-tabs-_ind-bs: auto; --bui-tabs-_ind-is: var(--bui-tabs-indicator-width); --bui-tabs-_line-size: var(--bui-tabs-line-width) 100%; --bui-tabs-_line-pos: 100% 0; --bui-tabs-_list-flex: none; --bui-tabs-_list-max: min(var(--bui-tabs-vertical-max-width), 45%); --bui-tabs-_wrap: normal; --bui-tabs-_pbs: 0; --bui-tabs-_pis: var(--bui-tabs-panel-padding); }
+    .bui-tabs--vertical-sm:dir(rtl) { --bui-tabs-_line-pos: 0 0; }
+}
+@media (min-width: 768px) {
+    .bui-tabs--vertical-md { --bui-tabs-_box: row; --bui-tabs-_list: column; --bui-tabs-_ovx: hidden; --bui-tabs-_ovy: auto; --bui-tabs-_ibs: 0; --bui-tabs-_iis: auto; --bui-tabs-_ind-bs: auto; --bui-tabs-_ind-is: var(--bui-tabs-indicator-width); --bui-tabs-_line-size: var(--bui-tabs-line-width) 100%; --bui-tabs-_line-pos: 100% 0; --bui-tabs-_list-flex: none; --bui-tabs-_list-max: min(var(--bui-tabs-vertical-max-width), 45%); --bui-tabs-_wrap: normal; --bui-tabs-_pbs: 0; --bui-tabs-_pis: var(--bui-tabs-panel-padding); }
+    .bui-tabs--vertical-md:dir(rtl) { --bui-tabs-_line-pos: 0 0; }
+}
+@media (min-width: 992px) {
+    .bui-tabs--vertical-lg { --bui-tabs-_box: row; --bui-tabs-_list: column; --bui-tabs-_ovx: hidden; --bui-tabs-_ovy: auto; --bui-tabs-_ibs: 0; --bui-tabs-_iis: auto; --bui-tabs-_ind-bs: auto; --bui-tabs-_ind-is: var(--bui-tabs-indicator-width); --bui-tabs-_line-size: var(--bui-tabs-line-width) 100%; --bui-tabs-_line-pos: 100% 0; --bui-tabs-_list-flex: none; --bui-tabs-_list-max: min(var(--bui-tabs-vertical-max-width), 45%); --bui-tabs-_wrap: normal; --bui-tabs-_pbs: 0; --bui-tabs-_pis: var(--bui-tabs-panel-padding); }
+    .bui-tabs--vertical-lg:dir(rtl) { --bui-tabs-_line-pos: 0 0; }
+}
+
+/* Pills: no line, the selected tab is a filled pill. */
+.bui-tabs--pills { --bui-tabs-_line: transparent; }
+.bui-tabs--pills .bui-tabs__tab::after { display: none; }
+.bui-tabs--pills .bui-tabs__tab[aria-selected="true"] { color: var(--bui-tabs-pill-color); background-color: var(--bui-tabs-pill-bg); }
+
+/* Enclosed: the list is a bordered tray, the selected tab is raised on it. */
+.bui-tabs--enclosed { --bui-tabs-_line: transparent; }
+.bui-tabs--enclosed .bui-tabs__list { padding: var(--bui-space-1); background-color: var(--bui-tabs-enclosed-bg); border: var(--bui-tabs-line-width) solid var(--bui-tabs-line-color); border-radius: calc(var(--bui-tabs-radius) + var(--bui-space-1)); }
+.bui-tabs--enclosed .bui-tabs__tab::after { display: none; }
+.bui-tabs--enclosed .bui-tabs__tab[aria-selected="true"] { background-color: var(--bui-tabs-enclosed-active-bg); box-shadow: var(--bui-shadow-sm); }
+@media (hover: hover) {
+    .bui-tabs--enclosed .bui-tabs__tab:not([aria-selected="true"]):not(:disabled):not([aria-disabled="true"]):hover { background-color: transparent; }
+}
+
+@media (pointer: coarse) {
+    .bui-tabs__tab { min-block-size: var(--bui-tabs-touch-height); min-inline-size: var(--bui-tabs-touch-height); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bui-tabs__tab { transition: none; }
+}
+@media (forced-colors: active) {
+    .bui-tabs__list { background-image: linear-gradient(CanvasText, CanvasText); }
+    .bui-tabs__tab[aria-selected="true"]::after { background-color: Highlight; forced-color-adjust: none; }
+    .bui-tabs__tab:focus-visible, .bui-tabs__panel:focus-visible { outline-color: Highlight; }
+    .bui-tabs--pills .bui-tabs__tab[aria-selected="true"], .bui-tabs--enclosed .bui-tabs__tab[aria-selected="true"] { background-color: Highlight; color: HighlightText; forced-color-adjust: none; }
+    .bui-tabs--pills .bui-tabs__tab::after, .bui-tabs--enclosed .bui-tabs__tab::after { display: none; }
+    .bui-tabs__tab:disabled, .bui-tabs__tab[aria-disabled="true"] { color: GrayText; opacity: 1; }
+}
+
+/* ---------------------------------------------------------------------
  * Toast (Task 15). A transient message from BUI.toast. The toast is an Alert (bui-toast + bui-alert + a color modifier), so it has the
  * same parts, colors and tokens; these rules add the floating stack.
  *   - Region: one .bui-toast-region (a manual popover, so it is in the top layer) holds one .bui-toast-stack--{position} per used position.
@@ -3976,6 +4174,62 @@ a.bui-pagination__link[aria-disabled="true"] { pointer-events: none; }
 .bui-toast-region.is-relocating .bui-toast { animation: none; }
 @media (forced-colors: active) {
     .bui-toast { border-color: CanvasText; }
+}
+
+/* ---------------------------------------------------------------------
+ * Tooltip (Task 24). A short text beside an element (BUI.tooltip, data-bui-tooltip). The script builds .bui-tooltip, keeps it in <body> while closed,
+ * and while open positions it with BUI.position (the same floating layer as Popover: top layer, inside the open Dialog when the trigger is in one).
+ *   - Component tokens: --bui-tooltip-* (Layer 3, themeable). The tooltip is inverted (page color on text color), which holds in Light and Dark.
+ *   - The pointer can move onto it (WCAG 1.4.13), so it takes pointer events. Its arrow is a rotated square on the edge that faces the trigger;
+ *     the sides are PHYSICAL because they come from the measured side (which already accounts for the writing direction).
+ * --------------------------------------------------------------------- */
+@keyframes bui-tooltip-in { from { opacity: 0; transform: translate(var(--bui-tooltip-_dx, 0), var(--bui-tooltip-_dy, 0)); } }
+.bui-tooltip {
+    --bui-tooltip-_dx: 0px;
+    --bui-tooltip-_dy: 0px;
+    display: none;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    z-index: var(--bui-tooltip-z);
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(var(--bui-tooltip-max-width), var(--bui-position-available-width, 100vw));
+    padding: 0;
+    overflow: visible;
+    background-color: var(--bui-tooltip-bg);
+    color: var(--bui-tooltip-color);
+    border: 0;
+    border-radius: var(--bui-tooltip-radius);
+    box-shadow: var(--bui-tooltip-shadow);
+    font-size: var(--bui-font-size-sm);
+    font-weight: var(--bui-font-weight-regular);
+    line-height: var(--bui-tooltip-line-height);
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.bui-tooltip.is-open { display: block; animation: bui-tooltip-in var(--bui-tooltip-duration) var(--bui-tooltip-easing); }
+.bui-tooltip[data-bui-side="bottom"] { --bui-tooltip-_dy: calc(var(--bui-space-1) * -1); }
+.bui-tooltip[data-bui-side="top"] { --bui-tooltip-_dy: var(--bui-space-1); }
+.bui-tooltip[data-bui-side="left"] { --bui-tooltip-_dx: var(--bui-space-1); }
+.bui-tooltip[data-bui-side="right"] { --bui-tooltip-_dx: calc(var(--bui-space-1) * -1); }
+.bui-tooltip__body { padding: var(--bui-tooltip-padding-y) var(--bui-tooltip-padding-x); }
+.bui-tooltip__arrow {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: var(--bui-tooltip-arrow-size);
+    block-size: var(--bui-tooltip-arrow-size);
+    background-color: var(--bui-tooltip-bg);
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+.bui-tooltip[data-bui-side="top"] > .bui-tooltip__arrow { bottom: calc(var(--bui-tooltip-arrow-size) / -2); }
+.bui-tooltip[data-bui-side="bottom"] > .bui-tooltip__arrow { top: calc(var(--bui-tooltip-arrow-size) / -2); }
+.bui-tooltip[data-bui-side="left"] > .bui-tooltip__arrow { right: calc(var(--bui-tooltip-arrow-size) / -2); }
+.bui-tooltip[data-bui-side="right"] > .bui-tooltip__arrow { left: calc(var(--bui-tooltip-arrow-size) / -2); }
+@media (forced-colors: active) {
+    .bui-tooltip { background-color: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+    .bui-tooltip__arrow { display: none; }
 }
 
 /* =====================================================================

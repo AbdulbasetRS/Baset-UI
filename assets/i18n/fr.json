@@ -162,5 +162,8 @@
         "tilesError": "Les tuiles de la carte n'ont pas pu être chargées. Vérifiez votre connexion et réessayez.",
         "retry": "Réessayer",
         "openOsm": "Voir sur OpenStreetMap"
+    },
+    "tabs": {
+        "label": "Onglets"
     }
 }

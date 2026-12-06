@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!--
+    Manual test page for Tabs and Tooltip (Task 24). Not shipped as a component; nothing loads it.
+    FIXTURES (declared): every label, text and name below is sample text. No images, no network requests.
+    CHECKLIST: change the theme, mode and direction with the switches; then for Tabs check the mouse, the arrow keys (they swap in RTL for a
+    horizontal list), Home and End, a disabled tab, manual activation, the scrolling list, the vertical-from-768px list when the window is resized,
+    lazy panels and the API log. For Tooltip check hover (delay), keyboard focus, Esc, moving the pointer onto the tooltip, the tooltip near the
+    screen edges and inside the scroll box, inside the Dialog, a tap on a touch screen, and the API log.
+-->
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tabs and Tooltip - manual test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <style>
+        body { margin: 0; padding: 1rem; background: var(--bui-color-bg); color: var(--bui-color-text); font-family: var(--bui-font-family); }
+        h1, h2 { margin: 1rem 0 .5rem; }
+        .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .75rem; }
+        .box { border: 1px dashed var(--bui-color-border); padding: .75rem; margin-bottom: 1rem; }
+        pre.log { max-height: 8rem; overflow: auto; background: var(--bui-color-surface); padding: .5rem; font-size: .8rem; margin: .5rem 0; }
+    </style>
+</head>
+<body>
+    <h1>Tabs and Tooltip</h1>
+    <div class="row" id="switches">
+        <button type="button" class="bui-btn bui-btn--outline bui-btn--sm" id="sw-mode">Toggle dark</button>
+        <button type="button" class="bui-btn bui-btn--outline bui-btn--sm" id="sw-dir">Toggle RTL</button>
+        <button type="button" class="bui-btn bui-btn--outline bui-btn--sm" id="sw-theme">Toggle ocean theme</button>
+    </div>
+
+    <h2>Tabs</h2>
+    <div class="box" id="box-basic">
+        <div class="bui-tabs" id="t-basic" data-bui-tabs>
+            <div class="bui-tabs__list" aria-label="Basic">
+                <button type="button" class="bui-tabs__tab">One</button>
+                <button type="button" class="bui-tabs__tab">Two</button>
+                <button type="button" class="bui-tabs__tab">Three</button>
+            </div>
+            <div class="bui-tabs__panel"><p>Panel one.</p></div>
+            <div class="bui-tabs__panel"><p>Panel two <button type="button" class="bui-btn bui-btn--sm" id="inner-btn">A control</button></p></div>
+            <div class="bui-tabs__panel"><p>Panel three.</p></div>
+        </div>
+    </div>
+    <div class="box" id="box-variants">
+        <div class="bui-tabs bui-tabs--pills" id="t-pills" data-bui-tabs>
+            <div class="bui-tabs__list" aria-label="Pills"><button type="button" class="bui-tabs__tab">A</button><button type="button" class="bui-tabs__tab">B</button><button type="button" class="bui-tabs__tab" disabled>C</button></div>
+            <div class="bui-tabs__panel">Panel A</div><div class="bui-tabs__panel">Panel B</div><div class="bui-tabs__panel">Panel C</div>
+        </div>
+        <div class="bui-tabs bui-tabs--enclosed" id="t-enclosed" data-bui-tabs>
+            <div class="bui-tabs__list" aria-label="Enclosed"><button type="button" class="bui-tabs__tab">A</button><button type="button" class="bui-tabs__tab">B</button></div>
+            <div class="bui-tabs__panel">Panel A</div><div class="bui-tabs__panel">Panel B</div>
+        </div>
+    </div>
+    <div class="box" id="box-vertical">
+        <div class="bui-tabs bui-tabs--vertical" id="t-vertical" data-bui-tabs>
+            <div class="bui-tabs__list" aria-label="Vertical">
+                <button type="button" class="bui-tabs__tab">Profile</button>
+                <button type="button" class="bui-tabs__tab">A much longer label for the second vertical tab</button>
+                <button type="button" class="bui-tabs__tab">Security</button>
+            </div>
+            <div class="bui-tabs__panel">Profile panel.</div><div class="bui-tabs__panel">Second panel.</div><div class="bui-tabs__panel">Security panel.</div>
+        </div>
+        <div class="bui-tabs bui-tabs--vertical-md" id="t-resp" data-bui-tabs>
+            <div class="bui-tabs__list" aria-label="Responsive">
+                <button type="button" class="bui-tabs__tab">First</button><button type="button" class="bui-tabs__tab">Second</button>
+            </div>
+            <div class="bui-tabs__panel">First panel.</div><div class="bui-tabs__panel">Second panel.</div>
+        </div>
+    </div>
+    <div class="box" id="box-manual">
+        <div class="bui-tabs" id="t-manual" data-bui-tabs data-bui-activation="manual">
+            <div class="bui-tabs__list" aria-label="Manual">
+                <button type="button" class="bui-tabs__tab">One</button>
+                <button type="button" class="bui-tabs__tab" aria-disabled="true">Two (disabled)</button>
+                <button type="button" class="bui-tabs__tab">Three</button>
+                <button type="button" class="bui-tabs__tab">Four</button>
+            </div>
+            <div class="bui-tabs__panel">Panel one.</div><div class="bui-tabs__panel">Panel two.</div><div class="bui-tabs__panel">Panel three.</div><div class="bui-tabs__panel">Panel four.</div>
+        </div>
+    </div>
+    <div class="box" id="box-lazy">
+        <div class="bui-tabs" id="t-lazy" data-bui-tabs data-bui-lazy>
+            <div class="bui-tabs__list" aria-label="Lazy"><button type="button" class="bui-tabs__tab">Eager</button><button type="button" class="bui-tabs__tab">Lazy</button></div>
+            <div class="bui-tabs__panel">Eager panel.</div>
+            <div class="bui-tabs__panel"><template><div class="bui-accordion" data-bui-accordion><div class="bui-accordion__item"><h3 class="bui-accordion__header"><button type="button" class="bui-accordion__button">Inner accordion</button></h3><div class="bui-accordion__panel"><div class="bui-accordion__body">Created when the tab was first shown, then initialized.</div></div></div></div></template></div>
+        </div>
+    </div>
+    <div class="box" id="box-scroll" style="max-width:18rem">
+        <div class="bui-tabs" id="t-scroll" data-bui-tabs>
+            <div class="bui-tabs__list" aria-label="Scrolling">
+                <button type="button" class="bui-tabs__tab">Overview</button><button type="button" class="bui-tabs__tab">Details</button><button type="button" class="bui-tabs__tab">Activity</button><button type="button" class="bui-tabs__tab">Billing</button><button type="button" class="bui-tabs__tab">Members</button><button type="button" class="bui-tabs__tab">Settings</button><button type="button" class="bui-tabs__tab">Audit</button><button type="button" class="bui-tabs__tab">Last</button>
+            </div>
+            <div class="bui-tabs__panel">1</div><div class="bui-tabs__panel">2</div><div class="bui-tabs__panel">3</div><div class="bui-tabs__panel">4</div><div class="bui-tabs__panel">5</div><div class="bui-tabs__panel">6</div><div class="bui-tabs__panel">7</div><div class="bui-tabs__panel">Last panel.</div>
+        </div>
+    </div>
+    <div class="box" id="box-nested">
+        <div class="bui-tabs" id="t-outer" data-bui-tabs>
+            <div class="bui-tabs__list" aria-label="Outer"><button type="button" class="bui-tabs__tab">Outer A</button><button type="button" class="bui-tabs__tab">Outer B</button></div>
+            <div class="bui-tabs__panel">
+                <div class="bui-tabs bui-tabs--pills" id="t-inner" data-bui-tabs>
+                    <div class="bui-tabs__list" aria-label="Inner"><button type="button" class="bui-tabs__tab">Inner 1</button><button type="button" class="bui-tabs__tab">Inner 2</button></div>
+                    <div class="bui-tabs__panel">Inner panel 1.</div><div class="bui-tabs__panel">Inner panel 2.</div>
+                </div>
+            </div>
+            <div class="bui-tabs__panel">Outer panel B.</div>
+        </div>
+    </div>
+    <div class="row">
+        <button type="button" class="bui-btn bui-btn--sm" id="api-tabs-2">select(2) on basic</button>
+        <button type="button" class="bui-btn bui-btn--sm" id="api-tabs-destroy">destroy basic</button>
+        <button type="button" class="bui-btn bui-btn--sm" id="api-tabs-init">re-init basic</button>
+    </div>
+    <pre class="log" id="log-tabs" aria-live="off"></pre>
+
+    <h2>Tooltip</h2>
+    <div class="box row" id="box-tips" style="padding-block:3rem">
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-top" data-bui-tooltip="Above the button">Top</button>
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-bottom" data-bui-tooltip="Below the button" data-bui-placement="bottom">Bottom</button>
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-start" data-bui-tooltip="On the start side" data-bui-placement="start">Start</button>
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-end" data-bui-tooltip="On the end side" data-bui-placement="end">End</button>
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-long" data-bui-tooltip="A long text that wraps onto several lines because the tooltip has a maximum width, including averyveryveryveryverylongwordwithoutanyspacesatall.">Long text</button>
+        <button type="button" class="bui-btn bui-btn--icon bui-btn--outline" id="tip-icon" aria-label="Settings" data-bui-tooltip="Open the settings"><i class="bui-icon-regular bui-icon-gear" aria-hidden="true"></i></button>
+        <a href="#top" id="tip-link" data-bui-tooltip="A link with a tooltip">A link</a>
+        <span id="tip-span" data-bui-tooltip="A plain span made focusable">A span</span>
+        <span id="tip-wrap" tabindex="0" role="group" aria-label="Publish (unavailable)" data-bui-tooltip="Available after the review" style="display:inline-block"><button type="button" class="bui-btn" disabled style="pointer-events:none">Disabled</button></span>
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-manual" data-bui-tooltip="Shown from code" data-bui-trigger="hover">Hover only</button>
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-focus" data-bui-tooltip="Focus only" data-bui-trigger="focus">Focus only</button>
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-nodelay" data-bui-tooltip="No delay" data-bui-delay="0">No delay</button>
+    </div>
+    <div class="box" style="height:8rem;overflow:auto" id="scrollbox">
+        <div style="height:16rem"><button type="button" class="bui-btn bui-btn--outline" id="tip-in-scroll" data-bui-tooltip="Inside a scroll box" data-bui-placement="bottom" style="margin-top:3rem">In a scroll box</button></div>
+    </div>
+    <div class="row" style="justify-content:space-between">
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-edge-start" data-bui-tooltip="Near the start edge of the screen, shifted to fit">Edge</button>
+        <button type="button" class="bui-btn bui-btn--outline" id="tip-edge-end" data-bui-tooltip="Near the end edge of the screen, shifted to fit" data-bui-placement="top-end">Edge</button>
+    </div>
+    <div class="row">
+        <button type="button" class="bui-btn" data-bui-dialog-open="#dlg">Open dialog</button>
+        <button type="button" class="bui-btn bui-btn--sm" id="api-tip-show">show() on Top</button>
+        <button type="button" class="bui-btn bui-btn--sm" id="api-tip-hide">hide() on Top</button>
+        <button type="button" class="bui-btn bui-btn--sm" id="api-tip-update">update() on Top</button>
+        <button type="button" class="bui-btn bui-btn--sm" id="api-tip-destroy">destroy Top</button>
+    </div>
+    <pre class="log" id="log-tip" aria-live="off"></pre>
+    <dialog class="bui-dialog" id="dlg" aria-labelledby="dlg-t" data-bui-dialog>
+        <div class="bui-dialog__panel">
+            <div class="bui-dialog__header"><h2 class="bui-dialog__title" id="dlg-t">Dialog</h2><button type="button" class="bui-btn-close" data-bui-dismiss aria-label="Close"><i class="bui-icon-regular bui-icon-x" aria-hidden="true"></i></button></div>
+            <div class="bui-dialog__body">
+                <button type="button" class="bui-btn bui-btn--outline" id="tip-dlg" data-bui-tooltip="Inside the dialog">Tooltip in a dialog</button>
+                <div class="bui-tabs" id="t-dlg" data-bui-tabs><div class="bui-tabs__list" aria-label="In dialog"><button type="button" class="bui-tabs__tab">A</button><button type="button" class="bui-tabs__tab">B</button></div><div class="bui-tabs__panel">A</div><div class="bui-tabs__panel">B</div></div>
+            </div>
+        </div>
+    </dialog>
+    <div style="height:70vh"></div>
+    <button type="button" class="bui-btn bui-btn--outline" id="tip-bottom-edge" data-bui-tooltip="Near the bottom of the page" data-bui-placement="bottom">Bottom of page</button>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            function log(id, text) { var el = document.getElementById(id); el.textContent += text + '\n'; el.scrollTop = el.scrollHeight; }
+            document.getElementById('sw-mode').addEventListener('click', function () { root.setAttribute('data-bui-mode', root.getAttribute('data-bui-mode') === 'dark' ? 'light' : 'dark'); });
+            document.getElementById('sw-dir').addEventListener('click', function () { root.setAttribute('dir', root.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl'); });
+            document.getElementById('sw-theme').addEventListener('click', function () { root.setAttribute('data-bui-theme', root.getAttribute('data-bui-theme') === 'ocean' ? 'default' : 'ocean'); });
+            ['beforechange', 'change', 'load'].forEach(function (name) {
+                document.addEventListener('bui:tabs:' + name, function (e) { log('log-tabs', name + ' #' + e.target.id + ' -> ' + e.detail.index + ' (from ' + e.detail.previousIndex + ', ' + e.detail.source + ')'); });
+            });
+            ['beforeshow', 'show', 'beforehide', 'hide'].forEach(function (name) {
+                document.addEventListener('bui:tooltip:' + name, function (e) { log('log-tip', name + ' #' + e.target.id + ' (' + e.detail.source + ')'); });
+            });
+            document.getElementById('api-tabs-2').addEventListener('click', function () { var t = BUI.getInstance(document.getElementById('t-basic'), 'tabs'); if (t) t.select(2); });
+            document.getElementById('api-tabs-destroy').addEventListener('click', function () { var t = BUI.getInstance(document.getElementById('t-basic'), 'tabs'); if (t) t.destroy(); });
+            document.getElementById('api-tabs-init').addEventListener('click', function () { BUI.tabs('#t-basic'); });
+            function tip() { return BUI.getInstance(document.getElementById('tip-top'), 'tooltip'); }
+            document.getElementById('api-tip-show').addEventListener('click', function () { var t = tip(); if (t) t.show(); });
+            document.getElementById('api-tip-hide').addEventListener('click', function () { var t = tip(); if (t) t.hide(); });
+            document.getElementById('api-tip-update').addEventListener('click', function () { var t = tip(); if (t) t.update({ content: 'Updated text', placement: 'bottom' }); });
+            document.getElementById('api-tip-destroy').addEventListener('click', function () { var t = tip(); if (t) t.destroy(); });
+        })();
+    </script>
+</body>
+</html>

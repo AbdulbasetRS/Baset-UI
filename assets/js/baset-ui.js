@@ -4966,6 +4966,454 @@
     });
 
     /*
+     * Tabs (Task 24). The ARIA Tabs pattern: a tablist of tabs and one tabpanel per tab.
+     * Markup:
+     *   <div class="bui-tabs" data-bui-tabs>
+     *     <div class="bui-tabs__list" role="tablist" aria-label="Sections">
+     *       <button type="button" class="bui-tabs__tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">One</button> ...
+     *     </div>
+     *     <div class="bui-tabs__panel" role="tabpanel" id="p1" aria-labelledby="t1">Content</div> ...
+     *   </div>
+     * The script completes what is missing (roles, ids, aria-controls, aria-labelledby, aria-selected, roving tabindex) and hides the other panels.
+     * A tab is linked to its panel by aria-controls, or by position (the n-th tab to the n-th panel).
+     * Options: activation (auto: a tab is selected when it gets the arrow-key focus; manual: Enter or Space selects), orientation ('' reads the
+     * bui-tabs--vertical class; horizontal|vertical set that class), lazy (a panel whose only child is a <template> is filled the first time
+     * it is shown), index (the tab selected at start when none is marked aria-selected="true").
+     * Methods: select(target: index, tab, panel or tab id), getIndex, refresh, update, destroy. Events (on the element, they bubble):
+     * bui:tabs:beforechange (cancelable), change, load; detail { tab, panel, index, previousIndex, source: 'user'|'api' }.
+     * Keys: Left and Right (reversed in RTL) in a horizontal list, Up and Down in a vertical one, Home, End. Disabled tabs are skipped.
+     */
+    register('tabs', {
+        defaults: { activation: 'auto', orientation: '', lazy: false, index: 0 },
+        create: function (el, options, ctx) {
+            var log2 = ctx.log;
+            var cleanups = [];
+            var entries = [];
+            var destroyed = false;
+            var activation = options.activation;
+            var lazy = options.lazy === true;
+            var ownLabel = false;
+            var addedVertical = false;
+            var removedVertical = false;
+
+            if (activation !== 'auto' && activation !== 'manual') { log2.warn('Invalid activation "' + activation + '", using "auto".'); activation = 'auto'; }
+            if (options.orientation !== '' && options.orientation !== 'horizontal' && options.orientation !== 'vertical') {
+                log2.warn('Invalid orientation "' + options.orientation + '". Allowed: horizontal, vertical.');
+                options.orientation = '';
+            }
+            if (typeof options.index !== 'number' || options.index < 0 || options.index !== Math.floor(options.index)) options.index = 0;
+
+            function owned(root, selector) {
+                return Array.prototype.filter.call(root.querySelectorAll(selector), function (node) { return node.closest('.bui-tabs') === el; });
+            }
+            var list = owned(el, '.bui-tabs__list')[0] || null;
+            if (!list) {
+                log2.error('Tabs need a .bui-tabs__list with .bui-tabs__tab buttons and one .bui-tabs__panel per tab.');
+                return { select: function () { return false; }, getIndex: function () { return -1; }, refresh: function () {}, update: function () {}, destroy: function () {} };
+            }
+
+            function remember(node, names) {
+                var saved = {};
+                names.forEach(function (name) { saved[name] = node.getAttribute(name); });
+                return saved;
+            }
+            function recall(node, saved) {
+                Object.keys(saved).forEach(function (name) {
+                    if (saved[name] === null) node.removeAttribute(name); else node.setAttribute(name, saved[name]);
+                });
+            }
+            var savedList = remember(list, ['role', 'aria-orientation', 'aria-label']);
+
+            if (options.orientation === 'vertical' && !el.classList.contains('bui-tabs--vertical')) { el.classList.add('bui-tabs--vertical'); addedVertical = true; }
+            if (options.orientation === 'horizontal' && el.classList.contains('bui-tabs--vertical')) { el.classList.remove('bui-tabs--vertical'); removedVertical = true; }
+            if (!list.hasAttribute('role')) list.setAttribute('role', 'tablist');
+            if (!list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) { ownLabel = true; list.setAttribute('aria-label', textOf('tabs.label', 'Tabs')); }
+
+            function isDisabled(tab) { return tab.disabled === true || tab.getAttribute('aria-disabled') === 'true'; }
+            function isSelected(entry) { return entry.tab.getAttribute('aria-selected') === 'true'; }
+            function vertical() { return getComputedStyle(list).flexDirection === 'column'; }
+            function rtl() { return getComputedStyle(list).direction === 'rtl'; }
+            function syncOrientation() {
+                if (vertical()) list.setAttribute('aria-orientation', 'vertical');
+                else if (savedList['aria-orientation'] === null) list.removeAttribute('aria-orientation');
+            }
+
+            var panels = owned(el, '.bui-tabs__panel');
+            var tabNodes = owned(list, '.bui-tabs__tab');
+            tabNodes.forEach(function (tab, i) {
+                var controls = tab.getAttribute('aria-controls');
+                var panel = controls ? panels.filter(function (p) { return p.id === controls; })[0] : panels[i];
+                if (!panel) { log2.warn('The tab "' + (tab.textContent || '').trim() + '" has no panel. It is ignored.'); return; }
+                var entry = {
+                    tab: tab, panel: panel, loaded: false,
+                    savedTab: remember(tab, ['id', 'role', 'type', 'aria-selected', 'aria-controls', 'tabindex']),
+                    savedPanel: remember(panel, ['id', 'role', 'aria-labelledby', 'hidden', 'tabindex'])
+                };
+                if (!tab.id) tab.id = uid('bui-tabs-tab');
+                if (!panel.id) panel.id = uid('bui-tabs-panel');
+                tab.setAttribute('role', 'tab');
+                if (tab.tagName === 'BUTTON' && !tab.hasAttribute('type')) tab.setAttribute('type', 'button');
+                tab.setAttribute('aria-controls', panel.id);
+                panel.setAttribute('role', 'tabpanel');
+                if (!panel.hasAttribute('aria-labelledby')) panel.setAttribute('aria-labelledby', tab.id);
+                entries.push(entry);
+            });
+            if (!entries.length) log2.warn('No tab was found. Each .bui-tabs__tab inside the list needs a .bui-tabs__panel.');
+
+            function indexOfTab(tab) { for (var i = 0; i < entries.length; i++) if (entries[i].tab === tab) return i; return -1; }
+            function currentIndex() { for (var i = 0; i < entries.length; i++) if (isSelected(entries[i])) return i; return -1; }
+            function detailOf(index, source, previous) {
+                return { tab: entries[index].tab, panel: entries[index].panel, index: index, previousIndex: previous, source: source };
+            }
+            function resolve(target) {
+                if (typeof target === 'number') return entries[target] ? target : -1;
+                var node = typeof target === 'string' ? document.getElementById(target) : (target && target.nodeType === 1 ? target : null);
+                if (!node) return -1;
+                for (var i = 0; i < entries.length; i++) if (entries[i].tab === node || entries[i].panel === node) return i;
+                return -1;
+            }
+
+            /* Lazy panel: the markup waits in a <template> and is put in place, then initialized, the first time the panel is shown. */
+            function fill(entry, index, previous, source) {
+                if (entry.loaded) return;
+                entry.loaded = true;
+                if (!lazy) return;
+                var kids = Array.prototype.filter.call(entry.panel.children, function (c) { return c.tagName !== 'SCRIPT'; });
+                if (kids.length !== 1 || kids[0].tagName !== 'TEMPLATE') return;
+                var template = kids[0];
+                entry.template = template;
+                entry.panel.replaceChild(template.content.cloneNode(true), template);
+                BUI.init(entry.panel);
+                ctx.trigger('load', detailOf(index, source, previous));
+            }
+
+            /* The panel is in the Tab order when nothing inside it can take the focus (WAI-ARIA Authoring Practices). */
+            function panelTabIndex(entry) {
+                if (entry.savedPanel.tabindex !== null) return;
+                if (visibleFocusables(entry.panel).length) entry.panel.removeAttribute('tabindex'); else entry.panel.setAttribute('tabindex', '0');
+            }
+
+            function reveal(entry) {
+                var a = entry.tab.getBoundingClientRect();
+                var b = list.getBoundingClientRect();
+                if (!a.width || !b.width) return;
+                var dx = 0;
+                var dy = 0;
+                if (vertical()) { if (a.top < b.top) dy = a.top - b.top; else if (a.bottom > b.bottom) dy = a.bottom - b.bottom; }
+                else if (a.left < b.left) dx = a.left - b.left; else if (a.right > b.right) dx = a.right - b.right;
+                if (dx) list.scrollLeft += dx;
+                if (dy) list.scrollTop += dy;
+            }
+
+            function apply(index) {
+                entries.forEach(function (entry, i) {
+                    var on = i === index;
+                    entry.tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                    entry.tab.setAttribute('tabindex', on ? '0' : '-1');
+                    entry.panel.hidden = !on;
+                });
+            }
+
+            function select(index, source, focus) {
+                if (destroyed || !entries[index] || isDisabled(entries[index].tab)) return false;
+                var previous = currentIndex();
+                if (previous === index) { if (focus) entries[index].tab.focus(); return true; }
+                if (ctx.trigger('beforechange', detailOf(index, source, previous), { cancelable: true }) === false) return false;
+                apply(index);
+                fill(entries[index], index, previous, source);
+                panelTabIndex(entries[index]);
+                if (focus) entries[index].tab.focus();
+                reveal(entries[index]);
+                ctx.trigger('change', detailOf(index, source, previous));
+                return true;
+            }
+
+            /* The first selected tab: the one marked aria-selected, else options.index, else the first enabled one. */
+            var start = currentIndex();
+            if (start === -1 || isDisabled(entries[start].tab)) {
+                start = entries[options.index] && !isDisabled(entries[options.index].tab) ? options.index : -1;
+                if (start === -1) for (var s = 0; s < entries.length; s++) if (!isDisabled(entries[s].tab)) { start = s; break; }
+            }
+            if (start > -1) {
+                apply(start);
+                fill(entries[start], start, -1, 'api');
+                panelTabIndex(entries[start]);
+            } else {
+                entries.forEach(function (entry) { entry.tab.setAttribute('aria-selected', 'false'); entry.tab.setAttribute('tabindex', '-1'); entry.panel.hidden = true; });
+            }
+            syncOrientation();
+
+            function step(from, direction) {
+                var count = entries.length;
+                for (var i = 1; i <= count; i++) {
+                    var next = (from + direction * i + count * i) % count;
+                    if (!isDisabled(entries[next].tab)) return next;
+                }
+                return -1;
+            }
+            function edge(first) {
+                for (var i = 0; i < entries.length; i++) {
+                    var n = first ? i : entries.length - 1 - i;
+                    if (!isDisabled(entries[n].tab)) return n;
+                }
+                return -1;
+            }
+
+            cleanups.push(listen(list, 'click', function (e) {
+                var tab = e.target.closest ? e.target.closest('.bui-tabs__tab') : null;
+                var index = tab ? indexOfTab(tab) : -1;
+                if (index > -1) select(index, 'user', false);
+            }));
+            cleanups.push(listen(list, 'keydown', function (e) {
+                var tab = e.target.closest ? e.target.closest('.bui-tabs__tab') : null;
+                var from = tab ? indexOfTab(tab) : -1;
+                if (from === -1 || e.altKey || e.ctrlKey || e.metaKey) return;
+                var target = -1;
+                var up = vertical();
+                if (e.key === 'Home') target = edge(true);
+                else if (e.key === 'End') target = edge(false);
+                else if (!up && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) target = step(from, (e.key === 'ArrowRight') === !rtl() ? 1 : -1);
+                else if (up && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) target = step(from, e.key === 'ArrowDown' ? 1 : -1);
+                else return;
+                e.preventDefault();
+                if (target === -1 || target === from) return;
+                if (activation === 'auto') {
+                    if (!select(target, 'user', true)) entries[target].tab.focus();
+                } else {
+                    /* Manual: the focus moves and takes the single Tab stop with it (so Tab leaves the list); Enter or Space (the click of the button) selects. */
+                    entries.forEach(function (entry, i) { entry.tab.setAttribute('tabindex', i === target ? '0' : '-1'); });
+                    entries[target].tab.focus();
+                    reveal(entries[target]);
+                }
+            }));
+            cleanups.push(listen(list, 'focusout', function (e) {
+                /* Manual mode: when the focus leaves the list the Tab stop returns to the selected tab alone. */
+                if (activation !== 'manual' || (e.relatedTarget && list.contains(e.relatedTarget))) return;
+                entries.forEach(function (entry) { entry.tab.setAttribute('tabindex', isSelected(entry) ? '0' : '-1'); });
+            }));
+            var frame = 0;
+            cleanups.push(listen(window, 'resize', function () {
+                if (frame) return;
+                frame = window.requestAnimationFrame(function () { frame = 0; if (!destroyed) syncOrientation(); });
+            }));
+            cleanups.push(listen(document.documentElement, 'bui:locale:change', function () {
+                if (ownLabel) list.setAttribute('aria-label', textOf('tabs.label', 'Tabs'));
+            }));
+
+            return {
+                select: function (target) { var i = resolve(target); if (i === -1) { log2.warn('select(): the tab was not found.'); return false; } return select(i, 'api', false); },
+                getIndex: function () { return currentIndex(); },
+                refresh: function () { syncOrientation(); if (currentIndex() > -1) panelTabIndex(entries[currentIndex()]); },
+                update: function (partial) {
+                    if (!partial || typeof partial !== 'object') return this;
+                    if ('activation' in partial) {
+                        if (partial.activation === 'auto' || partial.activation === 'manual') activation = partial.activation; else log2.warn('Invalid activation "' + partial.activation + '".');
+                    }
+                    if ('lazy' in partial) lazy = partial.lazy === true;
+                    return this;
+                },
+                destroy: function () {
+                    if (destroyed) return;
+                    destroyed = true;
+                    if (frame) window.cancelAnimationFrame(frame);
+                    cleanups.splice(0).forEach(function (off) { off(); });
+                    entries.forEach(function (entry) {
+                        recall(entry.tab, entry.savedTab);
+                        recall(entry.panel, entry.savedPanel);
+                    });
+                    recall(list, savedList);
+                    if (addedVertical || removedVertical) { if (addedVertical) el.classList.remove('bui-tabs--vertical'); if (removedVertical) el.classList.add('bui-tabs--vertical'); }
+                    entries.length = 0;
+                }
+            };
+        }
+    });
+
+    /*
+     * Tooltip (Task 24). A short text shown next to an element while it is hovered or has the keyboard focus. The text DESCRIBES the element
+     * (aria-describedby); it does not name it, so an icon-only button still needs its own aria-label.
+     * Markup: <button class="bui-btn" data-bui-tooltip="Save the draft">Save</button>   (the value is the text, or use data-bui-content)
+     * Options: content, placement (bottom, top, start, end, with -start or -end), offset, arrow, flip, shift, delay (ms before a hover shows it),
+     * hideDelay (ms before it hides, long enough for the pointer to cross onto the tooltip), trigger (hover, focus or both, separated by a space),
+     * touch (a tap on a touch screen shows it), focusable (add tabindex="0" to a trigger that cannot take the focus).
+     * Methods: show, hide, isOpen, update, destroy. Events (on the trigger): bui:tooltip:beforeshow (cancelable), show, beforehide (cancelable), hide;
+     * detail.source: hover, focus, touch, api, escape, outside, overlay, detached.
+     * WCAG 1.4.13: Esc dismisses it, the pointer can move onto it without it closing, and it stays until the hover or focus is gone or it is dismissed.
+     * The tooltip element is built once, kept in <body> while closed, and moved into the open Dialog or Drawer that holds the trigger.
+     */
+    var TOOLTIP_DESC_RE = /\S+/g;
+
+    register('tooltip', {
+        defaults: { content: '', placement: 'top', offset: 8, arrow: true, flip: true, shift: true, delay: 300, hideDelay: 100, trigger: 'hover focus', touch: true, focusable: true },
+        create: function (el, options, ctx) {
+            var log2 = ctx.log;
+            var cleanups = [];
+            var timer = 0;
+            var destroyed = false;
+            var hoverOn = false;
+            var tipOn = false;
+            var focusOn = false;
+            var touchOn = false;
+            var addedTabindex = false;
+            var savedDescribed = el.getAttribute('aria-describedby');
+
+            var text = String(options.content || el.getAttribute('data-bui-tooltip') || '').trim();
+            var inert = { show: function () { return false; }, hide: function () { return false; }, isOpen: function () { return false; }, update: function () { return inert; }, destroy: function () {} };
+            if (!text) { log2.error('A tooltip needs a text: write it as the value of data-bui-tooltip or set data-bui-content.'); return inert; }
+
+            var triggers = String(options.trigger).split(/\s+/).filter(function (name, index, all) {
+                var ok = name === 'hover' || name === 'focus';
+                if (name && !ok) log2.warn('Unknown trigger "' + name + '". Allowed: hover, focus.');
+                return ok && all.indexOf(name) === index;
+            });
+            if (!triggers.length) triggers = ['hover', 'focus'];
+            if (!POSITION_RE.test(options.placement)) { log2.warn('Invalid placement "' + options.placement + '", using "top".'); options.placement = 'top'; }
+            if (typeof options.offset !== 'number' || options.offset < 0) options.offset = 8;
+            if (typeof options.delay !== 'number' || options.delay < 0) options.delay = 300;
+            if (typeof options.hideDelay !== 'number' || options.hideDelay < 0) options.hideDelay = 100;
+
+            var tip = document.createElement('div');
+            tip.className = 'bui-tooltip';
+            tip.id = uid('bui-tooltip');
+            tip.setAttribute('role', 'tooltip');
+            var body = document.createElement('div');
+            body.className = 'bui-tooltip__body';
+            body.textContent = text;
+            tip.appendChild(body);
+            var arrowEl = null;
+            if (options.arrow) {
+                arrowEl = document.createElement('div');
+                arrowEl.className = 'bui-tooltip__arrow';
+                arrowEl.setAttribute('aria-hidden', 'true');
+                tip.insertBefore(arrowEl, body);
+            }
+            document.body.appendChild(tip);
+
+            var tokens = (savedDescribed || '').match(TOOLTIP_DESC_RE) || [];
+            el.setAttribute('aria-describedby', tokens.concat(tip.id).join(' '));
+
+            if (el.hasAttribute('title')) log2.warn('The trigger has a title attribute, so the browser shows its own tooltip as well. Remove the title.');
+            if (!el.textContent.trim() && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !el.querySelector('img[alt]:not([alt=""])')) {
+                log2.warn('The trigger has no accessible name. A tooltip describes an element, it does not name it: add an aria-label.');
+            }
+            var focusableNow = /^(button|input|select|textarea|summary)$/i.test(el.tagName) || (el.tagName === 'A' && el.hasAttribute('href')) || (el.hasAttribute('tabindex') && el.tabIndex >= 0);
+            if (!focusableNow) {
+                if (options.focusable && !el.hasAttribute('tabindex')) {
+                    el.setAttribute('tabindex', '0');
+                    addedTabindex = true;
+                    log2.warn('The trigger cannot take the focus, so tabindex="0" was added so the keyboard can reach the tooltip. Prefer a <button> or a link.');
+                } else {
+                    log2.warn('The trigger cannot take the focus: a keyboard user cannot reach this tooltip. Use a <button> or a link, or keep the default focusable: true.');
+                }
+            }
+
+            function disabled() { return el.disabled === true || el.getAttribute('aria-disabled') === 'true'; }
+
+            var controller = floatingController({
+                trigger: el,
+                floating: tip,
+                arrow: arrowEl,
+                events: { beforeOpen: 'beforeshow', open: 'show', beforeClose: 'beforehide', close: 'hide' },
+                closeOnOutside: true,
+                closeOnFocusOut: false,
+                keyboard: true,
+                restoreFocus: function () { return false; },
+                placement: function () { return options.placement; },
+                offset: function () { return options.offset; },
+                flip: function () { return options.flip; },
+                shift: function () { return options.shift; },
+                fire: function (name, detail, cancelable) {
+                    if (name === 'hide') touchOn = false;
+                    return ctx.trigger(name, detail, { cancelable: cancelable });
+                }
+            });
+
+            function clearTimer() { if (timer) { window.clearTimeout(timer); timer = 0; } }
+            function later(fn, ms) { timer = window.setTimeout(function () { timer = 0; fn(); }, ms); }
+
+            /* Shows or hides after a state change: it is wanted while the pointer is on the trigger or the tooltip, the focus is on the trigger, or a tap opened it. */
+            function evaluate(source) {
+                if (destroyed) return;
+                var wanted = hoverOn || tipOn || focusOn || touchOn;
+                clearTimer();
+                if (wanted && !controller.isOpen()) {
+                    if (disabled()) return;
+                    var wait = source === 'hover' ? options.delay : 0;
+                    if (wait) later(function () { controller.open(source); }, wait); else controller.open(source);
+                } else if (!wanted && controller.isOpen()) {
+                    later(function () { controller.close(source === 'focus' ? 'focus' : 'hover'); }, options.hideDelay);
+                }
+            }
+
+            if (triggers.indexOf('hover') > -1) {
+                cleanups.push(listen(el, 'pointerenter', function (e) { if (e.pointerType === 'touch') return; hoverOn = true; evaluate('hover'); }));
+                cleanups.push(listen(el, 'pointerleave', function (e) { if (e.pointerType === 'touch') return; hoverOn = false; evaluate('hover'); }));
+                cleanups.push(listen(tip, 'pointerenter', function (e) { if (e.pointerType === 'touch') return; tipOn = true; evaluate('hover'); }));
+                cleanups.push(listen(tip, 'pointerleave', function (e) { if (e.pointerType === 'touch') return; tipOn = false; evaluate('hover'); }));
+            }
+            if (triggers.indexOf('focus') > -1) {
+                /* Only the keyboard focus shows it (:focus-visible), so a mouse click, or a script that moves the focus into a Dialog, does not. */
+                cleanups.push(listen(el, 'focus', function () {
+                    var visible = true;
+                    try { visible = el.matches(':focus-visible'); } catch (err) { visible = true; }
+                    if (!visible) return;
+                    focusOn = true;
+                    evaluate('focus');
+                }));
+                cleanups.push(listen(el, 'blur', function () { focusOn = false; evaluate('focus'); }));
+            }
+            if (options.touch) {
+                cleanups.push(listen(el, 'pointerdown', function (e) {
+                    if (e.pointerType !== 'touch') return;
+                    if (controller.isOpen() && touchOn) { controller.close('touch'); return; }
+                    touchOn = true;
+                    evaluate('touch');
+                }));
+            }
+
+            return {
+                show: function () { clearTimer(); return controller.open('api'); },
+                hide: function () { clearTimer(); return controller.close('api'); },
+                isOpen: function () { return controller.isOpen(); },
+                update: function (partial) {
+                    if (!partial || typeof partial !== 'object') return this;
+                    var moved = false;
+                    Object.keys(partial).forEach(function (key) {
+                        var value = partial[key];
+                        if (key === 'placement' || key === 'offset' || key === 'flip' || key === 'shift') moved = true;
+                        if (key === 'content') {
+                            if (typeof value === 'string' && value.trim()) { text = value.trim(); body.textContent = text; } else log2.warn('update(): "content" must be a non-empty string.');
+                        } else if (key === 'placement') {
+                            if (typeof value === 'string' && POSITION_RE.test(value)) options.placement = value; else log2.warn('update(): invalid placement "' + value + '".');
+                        } else if (key === 'offset' || key === 'delay' || key === 'hideDelay') {
+                            if (typeof value === 'number' && value >= 0) options[key] = value; else log2.warn('update(): "' + key + '" must be a number >= 0.');
+                        } else if (key === 'flip' || key === 'shift') {
+                            options[key] = value !== false;
+                        } else {
+                            log2.warn('update(): the option "' + key + '" cannot be changed after init (content, placement, offset, delay, hideDelay, flip and shift can).');
+                        }
+                    });
+                    /* The positioning engine reads its options when the tooltip opens, so a new placement, offset, flip or shift is applied by closing and opening it again (the events fire). */
+                    if (moved && controller.isOpen() && controller.close('api')) controller.open('api'); else controller.update();
+                    return this;
+                },
+                destroy: function () {
+                    if (destroyed) return;
+                    clearTimer();
+                    controller.destroy();
+                    destroyed = true;
+                    cleanups.splice(0).forEach(function (off) { off(); });
+                    if (tip.parentNode) tip.parentNode.removeChild(tip);
+                    var remaining = (el.getAttribute('aria-describedby') || '').match(TOOLTIP_DESC_RE) || [];
+                    remaining = remaining.filter(function (id) { return id !== tip.id; });
+                    if (remaining.length) el.setAttribute('aria-describedby', remaining.join(' ')); else el.removeAttribute('aria-describedby');
+                    if (addedTabindex) el.removeAttribute('tabindex');
+                }
+            };
+        }
+    });
+
+    /*
      * Automatic init. While the document is loading it runs on DOMContentLoaded. If the script was
      * loaded later, it runs in the next task so a BUI.config({ autoInit: false }) written right after
      * the script tag still applies. The observer starts only after this first step.

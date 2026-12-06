@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tooltip - Baset-UI Documentation</title>
+    <meta name="description" content="Tooltip: a short description shown on hover or keyboard focus. Dismissible with Esc, hoverable, placed by BUI.position, with a touch behavior, and linked with aria-describedby.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Tooltip</h1>
+                    <p class="bui-docs-lead">A short text beside an element on hover or keyboard focus. Esc dismisses it, the pointer can move onto it, and it describes the element (aria-describedby) without naming it.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>Tooltip is part of the Core files: <code>assets/css/baset-ui.css</code> (the Tooltip rules) and <code>assets/js/baset-ui.js</code> (<code>BUI.tooltip</code>, built on the Positioning Engine <code>BUI.position</code>). No Extension and no i18n keys are needed: the component has no text of its own (the tooltip text is yours).</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+
+&lt;button type="button" class="bui-btn" data-bui-tooltip="Saves the draft without publishing"&gt;Save&lt;/button&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;</code></pre>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<p>The preview holds one button. Hover it or focus it with the keyboard to see the tooltip. Every option maps to a <code>data-bui-*</code> attribute (section 04) and the Code Output is exactly the markup in the preview. The tooltip leaves the preview while open and takes its Light/Dark and RTL/LTR. Resizing the preview width does not change the viewport, so flipping and shifting follow the browser window.</p>
+<div data-docs-playground="tooltip"></div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>Put the text in <code>data-bui-tooltip</code>. It shows after a short delay on pointer hover and at once on keyboard focus. The pointer can move onto the tooltip without it closing, and Esc dismisses it. The text is plain text (never HTML).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<button type="button" class="bui-btn" data-bui-tooltip="Saves the draft without publishing">Save</button>
+</div>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3>Structure</h3>
+<p>The script builds the tooltip once, keeps it in <code>&lt;body&gt;</code> while closed, and links it to the trigger with <code>aria-describedby</code>. You do not write it.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tooltip parts</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui-tooltip</code></td><td>The tooltip (<code>role="tooltip"</code>). Hidden until opened by the script.</td></tr>
+<tr><td><code>bui-tooltip__body</code></td><td>The text.</td></tr>
+<tr><td><code>bui-tooltip__arrow</code></td><td>The arrow, created when <code>arrow</code> is true.</td></tr>
+</tbody>
+</table>
+<h3>Options</h3>
+<p>Options come from <code>data-bui-*</code> attributes or from the second argument of <code>BUI.tooltip(el, options)</code> (JavaScript wins). Invalid values fall back to the default with a <code>[BUI]</code> warning.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tooltip options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>content</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-content</code></td><td>The text, when you do not write it as the value of <code>data-bui-tooltip</code>. A tooltip without text is an error.</td></tr>
+<tr><td><code>placement</code></td><td>string</td><td><code>"top"</code></td><td><code>data-bui-placement</code></td><td>Same values as the Popover placements (<code>top</code>, <code>bottom</code>, <code>start</code>, <code>end</code>, each with <code>-start</code> or <code>-end</code>). <code>start</code> and <code>end</code> swap in RTL.</td></tr>
+<tr><td><code>offset</code></td><td>number</td><td><code>8</code></td><td><code>data-bui-offset</code></td><td>Pixels between the trigger and the tooltip (the arrow adds its own size).</td></tr>
+<tr><td><code>arrow</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-arrow</code></td><td>Show the arrow.</td></tr>
+<tr><td><code>flip</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-flip</code></td><td>Use the opposite side when the chosen one has no room.</td></tr>
+<tr><td><code>shift</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-shift</code></td><td>Slide along the edge to stay inside the screen.</td></tr>
+<tr><td><code>delay</code></td><td>number</td><td><code>300</code></td><td><code>data-bui-delay</code></td><td>Milliseconds before a pointer hover shows it. Keyboard focus and touch show it at once.</td></tr>
+<tr><td><code>hideDelay</code></td><td>number</td><td><code>100</code></td><td><code>data-bui-hide-delay</code></td><td>Milliseconds before it hides after the pointer or focus leaves. This is the time the pointer has to reach the tooltip (WCAG 1.4.13).</td></tr>
+<tr><td><code>trigger</code></td><td>string</td><td><code>"hover focus"</code></td><td><code>data-bui-trigger</code></td><td><code>hover</code>, <code>focus</code> or both separated by a space.</td></tr>
+<tr><td><code>touch</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-touch</code></td><td>A tap on a touch screen shows it. It stays until a tap elsewhere, a second tap on the trigger, or Esc.</td></tr>
+<tr><td><code>focusable</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-focusable</code></td><td>When the trigger cannot take the keyboard focus, add <code>tabindex="0"</code> so the keyboard can reach the tooltip (a warning explains it). <code>false</code> only warns.</td></tr>
+</tbody>
+</table>
+<h3>Triggers that cannot take the focus</h3>
+<p>A tooltip must be reachable by keyboard, so the trigger has to be focusable. Use a <code>&lt;button&gt;</code>, a link with <code>href</code>, or a form control. A plain element (<code>&lt;span&gt;</code>, <code>&lt;i&gt;</code>) gets <code>tabindex="0"</code> from the script (<code>focusable: true</code>) and a console warning, and the attribute is removed again by <code>destroy()</code>. A <strong>disabled</strong> button cannot be focused and browsers send it no pointer events, so wrap it: put the tooltip on a focusable wrapper (see Examples).</p>
+<h3>Design tokens</h3>
+<p>Themes can change the look with <code>--bui-tooltip-bg</code>, <code>-color</code>, <code>-radius</code>, <code>-shadow</code>, <code>-padding-x</code>, <code>-padding-y</code>, <code>-max-width</code>, <code>-arrow-size</code>, <code>-line-height</code>, <code>-z</code>, <code>-duration</code> and <code>-easing</code>. By default the tooltip is inverted (the page color on the text color), so it has strong contrast in Light and Dark.</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<h3>Icon button (the name is still needed)</h3>
+<p>A tooltip <em>describes</em>; it does not give the button a name. An icon-only button needs its own <code>aria-label</code>. The script warns when the trigger has no accessible name.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<button type="button" class="bui-btn bui-btn--icon bui-btn--outline" aria-label="Settings" data-bui-tooltip="Open the account settings"><i class="bui-icon-regular bui-icon-gear" aria-hidden="true"></i></button>
+</div>
+</div>
+<h3>Placements</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div style="display:flex;flex-wrap:wrap;gap:.75rem;padding:2.5rem 0">
+<button type="button" class="bui-btn bui-btn--outline" data-bui-tooltip="Above" data-bui-placement="top">Top</button>
+<button type="button" class="bui-btn bui-btn--outline" data-bui-tooltip="Below" data-bui-placement="bottom">Bottom</button>
+<button type="button" class="bui-btn bui-btn--outline" data-bui-tooltip="At the start side" data-bui-placement="start">Start</button>
+<button type="button" class="bui-btn bui-btn--outline" data-bui-tooltip="At the end side" data-bui-placement="end">End</button>
+</div>
+</div>
+</div>
+<h3>A disabled button</h3>
+<p>The wrapper takes the focus and the tooltip; the disabled button inside stays inert.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<span tabindex="0" role="group" aria-label="Publish (unavailable)" data-bui-tooltip="Publishing is available after the review" data-bui-focusable="false" style="display:inline-block"><button type="button" class="bui-btn" disabled style="pointer-events:none">Publish</button></span>
+</div>
+</div>
+<h3>Inside a Dialog</h3>
+<p>A tooltip whose trigger is inside an open Dialog or Drawer is placed inside it, so it is visible and the pointer can reach it. Esc closes the tooltip first, then the Dialog.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<button type="button" class="bui-btn" data-bui-dialog-open="#ex-tip-dialog">Open dialog</button>
+<dialog class="bui-dialog" id="ex-tip-dialog" aria-labelledby="ex-tip-dialog-t" data-bui-dialog>
+<div class="bui-dialog__panel">
+<div class="bui-dialog__header"><h2 class="bui-dialog__title" id="ex-tip-dialog-t">Dialog with a tooltip</h2><button type="button" class="bui-btn-close" data-bui-dismiss aria-label="Close" data-bui-i18n-attr="aria-label:common.close"><i class="bui-icon-regular bui-icon-x" aria-hidden="true"></i></button></div>
+<div class="bui-dialog__body"><button type="button" class="bui-btn bui-btn--outline" data-bui-tooltip="Press Esc to close this tooltip first">Hover or focus me</button></div>
+</div>
+</dialog>
+</div>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<p>HTML: add <code>data-bui-tooltip</code> (initialized by <code>BUI.init()</code>). JavaScript: <code>BUI.tooltip('#id', options)</code> returns the instance, or <code>null</code> if the selector finds nothing.</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tooltip methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>show()</code></td><td>boolean</td><td>Opens it at once (no delay). <code>false</code> if it is open or a <code>beforeshow</code> listener canceled it.</td></tr>
+<tr><td><code>hide()</code></td><td>boolean</td><td>Closes it. <code>false</code> if it is closed or <code>beforehide</code> was canceled.</td></tr>
+<tr><td><code>isOpen()</code></td><td>boolean</td><td>Whether it is open.</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>Changes <code>content</code>, <code>placement</code>, <code>offset</code>, <code>delay</code>, <code>hideDelay</code>, <code>flip</code> or <code>shift</code>. Other names warn: they cannot change after init.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>Closes without events, removes the listeners, the tooltip element, the <code>aria-describedby</code> id and an added <code>tabindex</code>.</td></tr>
+</tbody>
+</table>
+<h3>Events</h3>
+<p>Events are dispatched on the trigger and bubble. <code>detail.source</code> is why it happened: <code>hover</code>, <code>focus</code>, <code>touch</code>, <code>api</code>, <code>escape</code>, <code>outside</code>, <code>overlay</code> (a Dialog or Drawer opened or closed) or <code>detached</code>.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tooltip events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Cancelable</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:tooltip:beforeshow</code></td><td>Yes</td><td>Before opening.</td></tr>
+<tr><td><code>bui:tooltip:show</code></td><td>No</td><td>After it is open and positioned.</td></tr>
+<tr><td><code>bui:tooltip:beforehide</code></td><td>Yes</td><td>Before closing (also for Esc).</td></tr>
+<tr><td><code>bui:tooltip:hide</code></td><td>No</td><td>After it is closed.</td></tr>
+</tbody>
+</table><p>Events are named without a hyphen between the words (<code>beforeshow</code>), like Popover.</p><pre class="bui-docs-code" data-lang="javascript"><code>var tip = BUI.tooltip('#save', { content: 'Saves the draft', placement: 'bottom' });
+tip.update({ content: 'Saved a minute ago' });
+tip.show();</code></pre>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>The tooltip is never wider than <code>--bui-tooltip-max-width</code> (15rem) or than the room on the screen, long words wrap, and it flips or shifts to stay inside the viewport. There is no hover on touch screens: a tap on the trigger shows the tooltip at once and keeps it until a tap elsewhere, a second tap on the trigger or Esc (<code>touch: true</code>). The tap also runs the trigger's own action, so do not rely on a tooltip for anything essential on touch. Touch behavior was tested by simulation only, not on a real device.</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tooltip keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Tab to the trigger</td><td>Shows the tooltip at once, only when the focus is keyboard focus (<code>:focus-visible</code>). A mouse click or a script that moves the focus does not show it.</td></tr>
+<tr><td>Esc</td><td>Dismisses the tooltip without moving the focus. An open Dialog or Popover behind it stays open; press Esc again to close it.</td></tr>
+<tr><td>Tab away</td><td>Hides the tooltip.</td></tr>
+</tbody>
+</table>
+<h3>ARIA</h3>
+<p>The tooltip has <code>role="tooltip"</code> and the trigger points at it with <code>aria-describedby</code> (an existing <code>aria-describedby</code> is kept and the tooltip id is added). The arrow is <code>aria-hidden</code>. WCAG 1.4.13: it is dismissible (Esc), hoverable (the pointer can move onto it) and persistent (it stays until the hover or focus is gone, or it is dismissed). A <code>title</code> attribute on the trigger shows the browser's own tooltip too, so remove it.</p>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader.</strong> The text is exposed as the accessible description of the trigger, not as its name, and it is not announced when it appears: keep anything essential in the page itself. Also not tested: Safari and Firefox, and real touch devices.</p>
+
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            BUI_DOCS_PLAYGROUND.define('tooltip', {
+                title: 'Tooltip playground',
+                controls: [
+                    { type: 'text', name: 'content', label: 'Text', default: 'Saves the draft without publishing', maxLength: 80 },
+                    { type: 'select', name: 'placement', label: 'Placement', default: 'top', options: [{ value: 'top', label: 'top' }, { value: 'top-start', label: 'top start' }, { value: 'top-end', label: 'top end' }, { value: 'bottom', label: 'bottom' }, { value: 'bottom-start', label: 'bottom start' }, { value: 'bottom-end', label: 'bottom end' }, { value: 'start', label: 'start' }, { value: 'start-start', label: 'start start' }, { value: 'start-end', label: 'start end' }, { value: 'end', label: 'end' }, { value: 'end-start', label: 'end start' }, { value: 'end-end', label: 'end end' }] },
+                    { type: 'select', name: 'trigger', label: 'Trigger', default: 'hover focus', options: [{ value: 'hover focus', label: 'Hover and focus' }, { value: 'hover', label: 'Hover' }, { value: 'focus', label: 'Focus' }] },
+                    { type: 'switch', name: 'arrow', label: 'Arrow', default: true },
+                    { type: 'range', name: 'offset', label: 'Offset', default: 8, min: 0, max: 24, step: 2, unit: ' px' },
+                    { type: 'range', name: 'delay', label: 'Show delay', default: 300, min: 0, max: 1000, step: 100, unit: ' ms' },
+                    { type: 'range', name: 'hideDelay', label: 'Hide delay', default: 100, min: 0, max: 500, step: 50, unit: ' ms' }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s, h) {
+                    var text = s.content || 'Tooltip';
+                    var a = ['data-bui-tooltip="' + h.escape(text) + '"'];
+                    if (s.placement !== 'top') { a.push('data-bui-placement="' + s.placement + '"'); }
+                    if (s.trigger !== 'hover focus') { a.push('data-bui-trigger="' + s.trigger + '"'); }
+                    if (!s.arrow) { a.push('data-bui-arrow="false"'); }
+                    if (s.offset !== 8) { a.push('data-bui-offset="' + s.offset + '"'); }
+                    if (s.delay !== 300) { a.push('data-bui-delay="' + s.delay + '"'); }
+                    if (s.hideDelay !== 100) { a.push('data-bui-hide-delay="' + s.hideDelay + '"'); }
+                    return '<button type="button" class="bui-btn bui-btn--outline"\n    ' + a.join('\n    ') + '>\n    Hover or focus me\n</button>';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

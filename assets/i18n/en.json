@@ -161,5 +161,8 @@
         "tilesError": "The map tiles could not be loaded. Check your connection and try again.",
         "retry": "Try again",
         "openOsm": "View on OpenStreetMap"
+    },
+    "tabs": {
+        "label": "Tabs"
     }
 }

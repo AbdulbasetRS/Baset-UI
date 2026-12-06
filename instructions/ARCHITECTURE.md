@@ -183,6 +183,12 @@ Baset-UI/
 - **Fixture صفحة التوثيق:** ثلاثة أماكن عينة مكتوبة في الصفحة (`SAMPLE_PLACES`) بأسماء نص وإحداثيات أماكن حقيقية، ومعاينة Playground وأمثلة JavaScript تبنيها. أمثلة مزود آخر ومزود داكن كتل كود بلا معاينة حية (المضيف `tiles.example.com` مثال لا خدمة، والمكتبة بلا حساب ولا مفتاح مع أي مزود).
 - النمط المرجعي والقرارات في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 23).
 
+### Tabs وTooltip (Task 24)
+- الكود في `assets/css/baset-ui.css` (قسم 6: Tabs بين Switch وToast، وTooltip بعد Toast، مع Tokens `--bui-tabs-*` و`--bui-tooltip-*` في الطبقة 3) و`assets/js/baset-ui.js` (المكونان `tabs` و`tooltip` بعد `accordion` وقبل التهيئة التلقائية). بلا ملف جديد في `assets/` وبلا مجلدات جديدة. صفحتان في `documentation/components/` (`tabs.html` و`tooltip.html`) مفعلتان في `nav.js` (Tabs قبل Toast وTooltip بعده). مفتاح i18n `tabs.label`. **قرار Core لا Extension:** انظر [CORE_ASSETS.md](CORE_ASSETS.md).
+- **ملف جديد: `tests/manual/tabs-tooltip.html`** (خارج قائمة ملفات المهمة). السبب: [TESTING.md](TESTING.md) يطلب Checklist يدوي لكل مكون في `tests/manual/{component}.html`، والمصفوفة (Variants وأفقي وعمودي و`--vertical-md` مع تغيير النافذة وتفعيل يدوي وتبويب معطل ولوحة كسولة وتمرير قائمة طويلة وTabs متداخل وداخل Dialog، وTooltip: المواضع وحواف الشاشة وحاوية تمرير ومرتكز غير قابل للتركيز وزر معطل بمغلِّف وداخل Dialog وأزرار API بسجل أحداث) لا تتسع في صفحتي التوثيق. ملف واحد للمكونين لأن Tabs داخل Dialog مع Tooltip يختبران الطبقات معاً. **Fixtures معلنة** في رأسه: كل النصوص نص عينة، بلا صور ولا طلبات شبكة. لا يُشحن كمكون ولا يحمّله شيء.
+- أمثلة التوثيق نص عينة معلن، وكتل الكود في الأمثلة مولدة من الـ Markup الحي (قبل التهيئة).
+- النمط المرجعي في [COMPONENT_DEVELOPMENT.md](COMPONENT_DEVELOPMENT.md) (قسم إضافات Task 24).
+
 ### قرار المسارات في الصفحات المتداخلة
 - كل صفحة تضع `data-root="../../"` على `<html>`: المسار **من الصفحة نفسها** إلى جذر الموقع (مجلد `index.html`). يُقرأ في `docs.js` ويُبنى عليه كل رابط (Sidebar، Breadcrumb، Previous/Next، رابط الشعار).
 - إن غابت السمة يستنتج `docs.js` الجذر من مسار سكربت `docs.js` نفسه (دائماً ثلاثة مستويات تحت الجذر)، فتبقى الصفحة تعمل. السمة هي المصدر الأساسي لأنها صريحة ولا تعتمد على موضع السكربت.

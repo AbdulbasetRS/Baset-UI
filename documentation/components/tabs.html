@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tabs - Baset-UI Documentation</title>
+    <meta name="description" content="Tabs: a tablist and panels with the ARIA Tabs pattern. Horizontal and vertical, line, pills and enclosed variants, auto or manual activation, scrolling on narrow widths and optional lazy panels.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Tabs</h1>
+                    <p class="bui-docs-lead">Switch between panels of related content. Horizontal or vertical, auto or manual activation, scrolling when narrow, optional lazy panels. Arrow keys follow the reading direction.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>Tabs is part of the Core files: <code>assets/css/baset-ui.css</code> (the Tabs rules) and <code>assets/js/baset-ui.js</code> (<code>BUI.tabs</code>). The script is required: it sets the ARIA, the roving tab stop and hides the closed panels. One i18n key is used (<code>tabs.label</code>, the name of a tablist that has none); it is in every file of <code>assets/i18n/</code>.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+
+&lt;div class="bui-tabs" data-bui-tabs&gt;
+  &lt;div class="bui-tabs__list" role="tablist" aria-label="Sections"&gt;
+    &lt;button type="button" class="bui-tabs__tab" role="tab"&gt;Overview&lt;/button&gt;
+    &lt;button type="button" class="bui-tabs__tab" role="tab"&gt;Details&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="bui-tabs__panel" role="tabpanel"&gt;&lt;p&gt;Content of the overview panel.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class="bui-tabs__panel" role="tabpanel"&gt;&lt;p&gt;Content of the details panel.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;</code></pre>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<p>Pick the variant, the orientation, the activation and the number of tabs. Every option maps to a class or a <code>data-bui-*</code> attribute (section 04) and the Code Output is the markup in the preview. The vertical-from-a-width classes (<code>--vertical-md</code>) depend on the browser window, not on the preview width, so the preview cannot show them switching.</p>
+<div data-docs-playground="tabs"></div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>A tablist and one panel per tab, in the same order. The first tab is selected unless one has <code>aria-selected="true"</code>. Without <code>aria-controls</code> the n-th tab belongs to the n-th panel; the script adds the ids and the ARIA.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-tabs" data-bui-tabs>
+  <div class="bui-tabs__list" role="tablist" aria-label="Sections">
+    <button type="button" class="bui-tabs__tab" role="tab">Overview</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Details</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Activity</button>
+  </div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the overview panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the details panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the activity panel.</p></div>
+</div>
+</div>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3>Structure</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tabs parts</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui-tabs</code></td><td>The root (<code>data-bui-tabs</code>).</td></tr>
+<tr><td><code>bui-tabs__list</code></td><td>The tablist (<code>role="tablist"</code>). Give it an <code>aria-label</code> (or <code>aria-labelledby</code>); without one the script uses the <code>tabs.label</code> text.</td></tr>
+<tr><td><code>bui-tabs__tab</code></td><td>A tab: a <code>&lt;button&gt;</code> (<code>role="tab"</code>). <code>disabled</code> or <code>aria-disabled="true"</code> disables it; keys skip it.</td></tr>
+<tr><td><code>bui-tabs__panel</code></td><td>A panel (<code>role="tabpanel"</code>). Closed panels get <code>hidden</code>. A panel with nothing focusable inside gets <code>tabindex="0"</code>.</td></tr>
+</tbody>
+</table>
+<h3>Variants and orientation</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tabs classes</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><em>(none)</em></td><td>Line: a bar under the selected tab. The default.</td></tr>
+<tr><td><code>bui-tabs--pills</code></td><td>The selected tab is a filled pill.</td></tr>
+<tr><td><code>bui-tabs--enclosed</code></td><td>The list is a bordered tray and the selected tab is raised on it.</td></tr>
+<tr><td><code>bui-tabs--vertical</code></td><td>The list is a column on the inline-start side. The bar is on its inline-end side, so it swaps in RTL.</td></tr>
+<tr><td><code>bui-tabs--vertical-sm|md|lg</code></td><td>Vertical from 576, 768 or 992px, horizontal below that width.</td></tr>
+</tbody>
+</table>
+<h3>Options</h3>
+<p>Options come from <code>data-bui-*</code> attributes or from the second argument of <code>BUI.tabs(el, options)</code> (JavaScript wins). Invalid values fall back to the default with a <code>[BUI]</code> warning.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tabs options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>activation</code></td><td>string</td><td><code>"auto"</code></td><td><code>data-bui-activation</code></td><td><code>auto</code>: a tab is selected as soon as the arrow keys move the focus to it. <code>manual</code>: the arrows only move the focus, and Enter or Space selects (use it when showing a panel is slow).</td></tr>
+<tr><td><code>orientation</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-orientation</code></td><td><code>""</code> keeps the class you wrote. <code>vertical</code> or <code>horizontal</code> sets the <code>bui-tabs--vertical</code> class for you.</td></tr>
+<tr><td><code>lazy</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-lazy</code></td><td>A panel whose only child is a <code>&lt;template&gt;</code> is filled the first time it is shown (then <code>BUI.init()</code> runs on it and <code>bui:tabs:load</code> fires). There is no URL loading.</td></tr>
+<tr><td><code>index</code></td><td>number</td><td><code>0</code></td><td><code>data-bui-index</code></td><td>The tab selected at start when no tab has <code>aria-selected="true"</code>.</td></tr>
+</tbody>
+</table>
+<h3>Design tokens</h3>
+<p>Themes can change the look with <code>--bui-tabs-color</code>, <code>-hover-color</code>, <code>-active-color</code>, <code>-disabled-color</code>, <code>-line-color</code>, <code>-line-width</code>, <code>-indicator-color</code>, <code>-indicator-width</code>, <code>-padding-x</code>, <code>-padding-y</code>, <code>-gap</code>, <code>-radius</code>, <code>-hover-bg</code>, <code>-pill-bg</code>, <code>-pill-color</code>, <code>-enclosed-bg</code>, <code>-enclosed-active-bg</code>, <code>-panel-padding</code>, <code>-vertical-max-width</code>, <code>-touch-height</code> and <code>-duration</code>.</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<h3>Pills</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-tabs bui-tabs--pills" data-bui-tabs>
+  <div class="bui-tabs__list" role="tablist" aria-label="Pills">
+    <button type="button" class="bui-tabs__tab" role="tab">Overview</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Details</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Activity</button>
+  </div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the overview panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the details panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the activity panel.</p></div>
+</div>
+</div>
+</div>
+<h3>Enclosed</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-tabs bui-tabs--enclosed" data-bui-tabs>
+  <div class="bui-tabs__list" role="tablist" aria-label="Enclosed">
+    <button type="button" class="bui-tabs__tab" role="tab">Overview</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Details</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Activity</button>
+  </div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the overview panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the details panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the activity panel.</p></div>
+</div>
+</div>
+</div>
+<h3>Vertical</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-tabs bui-tabs--vertical" data-bui-tabs>
+  <div class="bui-tabs__list" role="tablist" aria-label="Vertical sections">
+    <button type="button" class="bui-tabs__tab" role="tab">Overview</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Details</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Activity</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Billing</button>
+  </div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the overview panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the details panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the activity panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the billing panel.</p></div>
+</div>
+</div>
+</div>
+<h3>Vertical from the medium width</h3>
+<p>Horizontal on a narrow screen, vertical from 768px.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-tabs bui-tabs--vertical-md" data-bui-tabs>
+  <div class="bui-tabs__list" role="tablist" aria-label="Responsive sections">
+    <button type="button" class="bui-tabs__tab" role="tab">Overview</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Details</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Activity</button>
+  </div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the overview panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the details panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the activity panel.</p></div>
+</div>
+</div>
+</div>
+<h3>Manual activation and a disabled tab</h3>
+<p>Arrow keys move the focus; Enter or Space selects. The disabled tab is skipped.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-tabs" data-bui-tabs data-bui-activation="manual">
+  <div class="bui-tabs__list" role="tablist" aria-label="Manual sections">
+    <button type="button" class="bui-tabs__tab" role="tab">Overview</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Details</button>
+    <button type="button" class="bui-tabs__tab" role="tab" disabled>Activity</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Billing</button>
+  </div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the overview panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the details panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the activity panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the billing panel.</p></div>
+</div>
+</div>
+</div>
+<h3>Many tabs in a narrow space</h3>
+<p>The list scrolls inside itself, and the selected tab is scrolled into view.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div style="max-width:20rem"><div class="bui-tabs" data-bui-tabs>
+  <div class="bui-tabs__list" role="tablist" aria-label="Scrolling sections">
+    <button type="button" class="bui-tabs__tab" role="tab">Overview</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Details</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Activity</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Billing</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Members</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Settings</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Audit</button>
+  </div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the overview panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the details panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the activity panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the billing panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the members panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the settings panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the audit panel.</p></div>
+</div></div>
+</div>
+</div>
+<h3>Lazy panels</h3>
+<p>The second and third panels are <code>&lt;template&gt;</code> content, created when first shown. The text below counts the <code>bui:tabs:load</code> events.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-tabs" data-bui-tabs data-bui-lazy id="ex-lazy">
+  <div class="bui-tabs__list" role="tablist" aria-label="Lazy sections">
+    <button type="button" class="bui-tabs__tab" role="tab">Overview</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Details</button>
+    <button type="button" class="bui-tabs__tab" role="tab">Activity</button>
+  </div>
+  <div class="bui-tabs__panel" role="tabpanel"><p>Content of the overview panel.</p></div>
+  <div class="bui-tabs__panel" role="tabpanel"><template><p>Content of the details panel, created when the tab is first shown.</p></template></div>
+  <div class="bui-tabs__panel" role="tabpanel"><template><p>Content of the activity panel, created when the tab is first shown.</p></template></div>
+</div>
+<p id="ex-lazy-log" role="status">Loaded panels: 0</p>
+</div>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<p>HTML: add <code>data-bui-tabs</code> (initialized by <code>BUI.init()</code>). JavaScript: <code>BUI.tabs('#id', options)</code> returns the instance, or <code>null</code> if the selector finds nothing.</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tabs methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>select(target)</code></td><td>boolean</td><td>Selects a tab. <code>target</code> is an index, a tab or panel element, or a tab or panel id. <code>false</code> if the tab is disabled or missing, or <code>beforechange</code> was canceled.</td></tr>
+<tr><td><code>getIndex()</code></td><td>number</td><td>The index of the selected tab, or <code>-1</code>.</td></tr>
+<tr><td><code>refresh()</code></td><td>void</td><td>Reads the layout again (the orientation) and updates the panel tab stop. Use it after changing the layout from code.</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>Changes <code>activation</code> or <code>lazy</code>.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>Removes the listeners and restores every attribute the script changed. A lazy panel that was filled keeps its content.</td></tr>
+</tbody>
+</table>
+<h3>Events</h3>
+<p>Events are dispatched on the root element and bubble (a nested Tabs event also reaches the outer one: compare <code>event.target</code>). <code>detail</code> has <code>tab</code>, <code>panel</code>, <code>index</code>, <code>previousIndex</code> and <code>source</code> (<code>user</code> or <code>api</code>).</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tabs events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Cancelable</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:tabs:beforechange</code></td><td>Yes</td><td>Before another tab is selected.</td></tr>
+<tr><td><code>bui:tabs:change</code></td><td>No</td><td>After the tab and panel are shown.</td></tr>
+<tr><td><code>bui:tabs:load</code></td><td>No</td><td>After a lazy panel is filled.</td></tr>
+</tbody>
+</table><p>Events are named without a hyphen between the words (<code>beforechange</code>), like Dialog.</p><pre class="bui-docs-code" data-lang="javascript"><code>var tabs = BUI.tabs('#account', { activation: 'manual' });
+tabs.select(2);
+document.querySelector('#account').addEventListener('bui:tabs:change', function (e) {
+    console.log(e.detail.index);
+});</code></pre>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>A horizontal list that is wider than its container scrolls inside itself (the page does not scroll sideways), and a selected or focused tab is scrolled into view. Tabs never wrap onto a second line. A vertical list keeps to 45% of the width (at most 15rem) and its labels wrap; for a narrow screen use <code>bui-tabs--vertical-sm|md|lg</code> to stay horizontal below that width. Touch targets are at least 44px high when the pointer is coarse.</p>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tabs keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Tab</td><td>Moves into the list on the selected tab (the other tabs are not in the Tab order), and out of it to the panel.</td></tr>
+<tr><td>Left / Right</td><td>Horizontal list: the previous or next tab, with wrap-around. In RTL the two swap.</td></tr>
+<tr><td>Up / Down</td><td>Vertical list: the previous or next tab, with wrap-around. They do not swap in RTL.</td></tr>
+<tr><td>Home / End</td><td>The first or last enabled tab.</td></tr>
+<tr><td>Enter / Space</td><td>Selects the focused tab (needed with <code>activation: "manual"</code>).</td></tr>
+</tbody>
+</table>
+<h3>ARIA</h3>
+<p>The WAI-ARIA Authoring Practices pattern: <code>role="tablist"</code>, <code>role="tab"</code> with <code>aria-selected</code> and <code>aria-controls</code>, <code>role="tabpanel"</code> with <code>aria-labelledby</code>, a roving <code>tabindex</code>, and <code>aria-orientation="vertical"</code> on a vertical list. Closed panels are <code>hidden</code>, so they are out of the accessibility tree. The selected state is shown by weight and a bar or fill, and the contrast of the label and the bar was measured (see the project report).</p>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader.</strong> Also not tested: Safari and Firefox, and real touch devices.</p>
+
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            var NAMES = ['Overview', 'Details', 'Activity', 'Billing', 'Members', 'Settings'];
+            BUI_DOCS_PLAYGROUND.define('tabs', {
+                title: 'Tabs playground',
+                controls: [
+                    { type: 'select', name: 'variant', label: 'Variant', default: 'line', options: [{ value: 'line', label: 'Line' }, { value: 'pills', label: 'Pills' }, { value: 'enclosed', label: 'Enclosed' }] },
+                    { type: 'select', name: 'orientation', label: 'Orientation', default: 'horizontal', options: [{ value: 'horizontal', label: 'Horizontal' }, { value: 'vertical', label: 'Vertical' }, { value: 'vertical-md', label: 'Vertical from 768px' }] },
+                    { type: 'radio-group', name: 'activation', label: 'Activation', default: 'auto', options: [{ value: 'auto', label: 'Auto' }, { value: 'manual', label: 'Manual' }] },
+                    { type: 'range', name: 'count', label: 'Tabs', default: 3, min: 2, max: 6, step: 1 },
+                    { type: 'switch', name: 'disabled', label: 'Disable the second tab', default: false },
+                    { type: 'switch', name: 'lazy', label: 'Lazy panels', default: false }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s) {
+                    var cls = ['bui-tabs'];
+                    if (s.variant !== 'line') { cls.push('bui-tabs--' + s.variant); }
+                    if (s.orientation !== 'horizontal') { cls.push('bui-tabs--' + s.orientation); }
+                    var a = ['data-bui-tabs'];
+                    if (s.activation !== 'auto') { a.push('data-bui-activation="' + s.activation + '"'); }
+                    if (s.lazy) { a.push('data-bui-lazy'); }
+                    var out = '<div class="' + cls.join(' ') + '" ' + a.join(' ') + '>\n  <div class="bui-tabs__list" role="tablist" aria-label="Sections">\n';
+                    var i;
+                    for (i = 0; i < s.count; i++) {
+                        out += '    <button type="button" class="bui-tabs__tab" role="tab"' + (s.disabled && i === 1 ? ' disabled' : '') + '>' + NAMES[i] + '</button>\n';
+                    }
+                    out += '  </div>\n';
+                    for (i = 0; i < s.count; i++) {
+                        var text = 'Content of the ' + NAMES[i].toLowerCase() + ' panel.';
+                        out += '  <div class="bui-tabs__panel" role="tabpanel">' + (s.lazy && i > 0 ? '<template><p>' + text + '</p></template>' : '<p>' + text + '</p>') + '</div>\n';
+                    }
+                    return out + '</div>';
+                }
+            });
+            var lazy = document.getElementById('ex-lazy');
+            var log = document.getElementById('ex-lazy-log');
+            if (lazy && log) {
+                var loaded = 0;
+                lazy.addEventListener('bui:tabs:load', function () { loaded += 1; log.textContent = 'Loaded panels: ' + loaded; });
+            }
+        })();
+    </script>
+</body>
+</html>
