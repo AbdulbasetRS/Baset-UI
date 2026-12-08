@@ -1,0 +1,324 @@
+/*!
+ * Baset-UI - Extension: Tags Input
+ * Version: 0.0.0-foundation
+ *
+ * Task 25. Load after baset-ui.css (it uses the Core tokens and .bui-visually-hidden) and use it with assets/js/extensions/baset-ui-tags.js.
+ * Component tokens (--bui-tags-*) are in Layer 3, redeclared on every scope like the Core ones (instructions/RTL_LTR_AND_THEMES.md).
+ * The tag look follows Badge (subtle, solid, outline and the six semantic colors). The icons (tag remove, invalid mark) are CSS masks,
+ * so the component does not need the icon Extension. Only logical properties are used, so RTL needs no rules.
+ */
+
+/* Component tokens (Layer 3: var() only) */
+:root,
+[data-bui-mode],
+[data-bui-theme] {
+    --bui-tags-font-size-sm: var(--bui-font-size-sm);
+    --bui-tags-font-size-md: var(--bui-font-size-base);
+    --bui-tags-font-size-lg: var(--bui-font-size-lg);
+    --bui-tags-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
+    --bui-tags-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
+    --bui-tags-height-lg: var(--bui-space-6);
+    --bui-tags-touch-height-sm: calc(var(--bui-space-5) + var(--bui-space-2));
+    --bui-tags-touch-height-md: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-tags-touch-height-lg: var(--bui-space-6);
+    --bui-tags-padding-x-sm: var(--bui-space-2);
+    --bui-tags-padding-x-md: calc(var(--bui-space-2) + var(--bui-space-1));
+    --bui-tags-padding-x-lg: var(--bui-space-3);
+    --bui-tags-padding-y: var(--bui-space-1);
+    --bui-tags-gap: var(--bui-space-1);
+    --bui-tags-border-width: var(--bui-border-width);
+    --bui-tags-radius: var(--bui-radius-md);
+    --bui-tags-bg: var(--bui-color-bg);
+    --bui-tags-color: var(--bui-color-text);
+    --bui-tags-border-color: var(--bui-color-border-strong);
+    --bui-tags-hover-border-color: var(--bui-color-neutral-700);
+    --bui-tags-focus-border-color: var(--bui-color-focus);
+    --bui-tags-placeholder-color: var(--bui-color-text-muted);
+    --bui-tags-disabled-bg: var(--bui-color-surface);
+    --bui-tags-disabled-color: var(--bui-color-text-muted);
+    --bui-tags-disabled-border-color: var(--bui-color-border);
+    --bui-tags-valid-color: var(--bui-color-success);
+    --bui-tags-invalid-color: var(--bui-color-danger);
+    --bui-tags-message-color: var(--bui-color-danger-hover);
+    --bui-tags-icon-size: var(--bui-space-3);
+    --bui-tags-tag-bg: var(--bui-color-neutral-100);
+    --bui-tags-tag-color: var(--bui-color-text);
+    --bui-tags-tag-border-color: var(--bui-color-border);
+    --bui-tags-tag-radius: var(--bui-radius-sm);
+    --bui-tags-list-bg: var(--bui-color-bg);
+    --bui-tags-list-color: var(--bui-color-text);
+    --bui-tags-list-border-color: var(--bui-color-border);
+    --bui-tags-list-radius: var(--bui-radius-md);
+    --bui-tags-list-shadow: var(--bui-shadow-lg);
+    --bui-tags-list-padding: var(--bui-space-1);
+    --bui-tags-list-max-height: calc(var(--bui-space-6) * 5);
+    --bui-tags-option-padding-x: var(--bui-space-3);
+    --bui-tags-option-padding-y: var(--bui-space-2);
+    --bui-tags-option-active-bg: var(--bui-color-surface);
+    --bui-tags-option-pressed-bg: var(--bui-color-neutral-100);
+    --bui-tags-option-disabled-color: var(--bui-color-text-muted);
+    --bui-tags-z: var(--bui-z-dropdown);
+    --bui-tags-duration: var(--bui-duration-base);
+    --bui-tags-easing: var(--bui-easing-standard);
+}
+
+@keyframes bui-tags-in { from { opacity: 0; transform: translateY(calc(var(--bui-space-1) * -1)); } }
+
+.bui-tags {
+    --bui-tags-_height: var(--bui-tags-height-md);
+    --bui-tags-_touch-height: var(--bui-tags-touch-height-md);
+    --bui-tags-_font-size: var(--bui-tags-font-size-md);
+    --bui-tags-_padding-x: var(--bui-tags-padding-x-md);
+    --bui-tags-_ring: 0 0 #0000;
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    font-size: var(--bui-tags-_font-size);
+    line-height: var(--bui-input-line-height);
+}
+.bui-tags--sm { --bui-tags-_height: var(--bui-tags-height-sm); --bui-tags-_touch-height: var(--bui-tags-touch-height-sm); --bui-tags-_font-size: var(--bui-tags-font-size-sm); --bui-tags-_padding-x: var(--bui-tags-padding-x-sm); }
+.bui-tags--lg { --bui-tags-_height: var(--bui-tags-height-lg); --bui-tags-_touch-height: var(--bui-tags-touch-height-lg); --bui-tags-_font-size: var(--bui-tags-font-size-lg); --bui-tags-_padding-x: var(--bui-tags-padding-x-lg); }
+@media (pointer: coarse) {
+    .bui-tags__control { min-block-size: var(--bui-tags-_touch-height); }
+}
+
+/* The native input: it stays under the control so the browser can anchor its validation message there, but it is not seen or reached. */
+.bui-tags__native {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.bui-tags__control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bui-tags-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--bui-tags-_height);
+    padding-block: calc(var(--bui-tags-padding-y) / 2);
+    padding-inline: var(--bui-tags-_padding-x);
+    color: var(--bui-tags-color);
+    text-align: start;
+    background-color: var(--bui-tags-bg);
+    border: var(--bui-tags-border-width) solid var(--bui-tags-border-color);
+    border-radius: var(--bui-tags-radius);
+    box-shadow: var(--bui-tags-_ring);
+    cursor: text;
+    transition-property: border-color, background-color, box-shadow;
+    transition-duration: var(--bui-duration-fast);
+    transition-timing-function: var(--bui-easing-standard);
+}
+@media (hover: hover) {
+    .bui-tags:not(.is-disabled):not(.is-invalid):not(.is-valid) .bui-tags__control:hover { border-color: var(--bui-tags-hover-border-color); }
+}
+.bui-tags__control:focus-within {
+    border-color: var(--bui-tags-focus-border-color);
+    outline: var(--bui-focus-ring-width) solid var(--bui-color-focus);
+    outline-offset: 0;
+}
+/* The list of tags takes no box of its own, so the tags and the field flow on the same lines. */
+.bui-tags__list { display: contents; }
+.bui-tags__input {
+    flex: 1 1 8ch;
+    inline-size: 8ch;
+    min-inline-size: 8ch;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    text-overflow: ellipsis;
+}
+.bui-tags__input::placeholder { color: var(--bui-tags-placeholder-color); opacity: 1; }
+
+/* A tag: the Badge look (subtle by default, neutral). The accent properties are set by the color modifiers. */
+.bui-tags__tag {
+    --bui-tags-_accent: var(--bui-color-neutral-700);
+    --bui-tags-_accent-hover: var(--bui-tags-tag-color);
+    --bui-tags-_accent-subtle: var(--bui-tags-tag-bg);
+    --bui-tags-_accent-border: var(--bui-tags-tag-border-color);
+    --bui-tags-_accent-contrast: var(--bui-color-bg);
+    --bui-tags-_bg: var(--bui-tags-_accent-subtle);
+    --bui-tags-_fg: var(--bui-tags-_accent-hover);
+    --bui-tags-_border: var(--bui-tags-_accent-border);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bui-tags-gap);
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding-block: 0;
+    padding-inline: var(--bui-space-2) var(--bui-space-1);
+    font-size: 0.875em;
+    color: var(--bui-tags-_fg);
+    background-color: var(--bui-tags-_bg);
+    border: var(--bui-border-width) solid var(--bui-tags-_border);
+    border-radius: var(--bui-tags-tag-radius);
+    outline: none;
+}
+.bui-tags__tag:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: 1px; }
+.bui-tags__tag--primary { --bui-tags-_accent: var(--bui-color-primary); --bui-tags-_accent-hover: var(--bui-color-primary-hover); --bui-tags-_accent-subtle: var(--bui-color-primary-subtle); --bui-tags-_accent-border: var(--bui-color-primary-border); --bui-tags-_accent-contrast: var(--bui-color-primary-contrast); }
+.bui-tags__tag--secondary { --bui-tags-_accent: var(--bui-color-secondary); --bui-tags-_accent-hover: var(--bui-color-secondary-hover); --bui-tags-_accent-subtle: var(--bui-color-secondary-subtle); --bui-tags-_accent-border: var(--bui-color-secondary-border); --bui-tags-_accent-contrast: var(--bui-color-secondary-contrast); }
+.bui-tags__tag--success { --bui-tags-_accent: var(--bui-color-success); --bui-tags-_accent-hover: var(--bui-color-success-hover); --bui-tags-_accent-subtle: var(--bui-color-success-subtle); --bui-tags-_accent-border: var(--bui-color-success-border); --bui-tags-_accent-contrast: var(--bui-color-success-contrast); }
+.bui-tags__tag--warning { --bui-tags-_accent: var(--bui-color-warning); --bui-tags-_accent-hover: var(--bui-color-warning-hover); --bui-tags-_accent-subtle: var(--bui-color-warning-subtle); --bui-tags-_accent-border: var(--bui-color-warning-border); --bui-tags-_accent-contrast: var(--bui-color-warning-contrast); }
+.bui-tags__tag--danger { --bui-tags-_accent: var(--bui-color-danger); --bui-tags-_accent-hover: var(--bui-color-danger-hover); --bui-tags-_accent-subtle: var(--bui-color-danger-subtle); --bui-tags-_accent-border: var(--bui-color-danger-border); --bui-tags-_accent-contrast: var(--bui-color-danger-contrast); }
+.bui-tags__tag--info { --bui-tags-_accent: var(--bui-color-info); --bui-tags-_accent-hover: var(--bui-color-info-hover); --bui-tags-_accent-subtle: var(--bui-color-info-subtle); --bui-tags-_accent-border: var(--bui-color-info-border); --bui-tags-_accent-contrast: var(--bui-color-info-contrast); }
+.bui-tags__tag--solid { --bui-tags-_bg: var(--bui-tags-_accent); --bui-tags-_fg: var(--bui-tags-_accent-contrast); --bui-tags-_border: var(--bui-tags-_accent); }
+.bui-tags__tag--outline { --bui-tags-_bg: transparent; --bui-tags-_fg: var(--bui-tags-_accent-hover); --bui-tags-_border: var(--bui-tags-_accent); }
+
+/* An invalid tag is not told by color alone: a dashed border and a warning mark come with it. */
+.bui-tags__tag.is-invalid {
+    --bui-tags-_bg: var(--bui-color-danger-subtle);
+    --bui-tags-_fg: var(--bui-color-danger-hover);
+    --bui-tags-_border: var(--bui-color-danger);
+    border-style: dashed;
+}
+.bui-tags__tag.is-invalid::before {
+    content: "";
+    flex: none;
+    inline-size: 0.875em;
+    block-size: 0.875em;
+    background-color: currentColor;
+    -webkit-mask: var(--bui-tags-_warn) center / contain no-repeat;
+    mask: var(--bui-tags-_warn) center / contain no-repeat;
+    --bui-tags-_warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.5l7 12.5H1z' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M8 6.5v3.2' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.7' r='0.9' fill='%23000'/%3E%3C/svg%3E");
+}
+.bui-tags__tag-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bui-tags__tag-remove {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding: 0;
+    margin: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--bui-tags-tag-radius);
+    cursor: pointer;
+    --bui-tags-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 3.5l9 9M12.5 3.5l-9 9' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.bui-tags__tag-remove::before {
+    content: "";
+    display: block;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    background-color: currentColor;
+    -webkit-mask: var(--bui-tags-_icon) center / contain no-repeat;
+    mask: var(--bui-tags-_icon) center / contain no-repeat;
+}
+@media (hover: hover) {
+    .bui-tags__tag-remove:hover:not(:disabled) { background-color: color-mix(in srgb, currentColor 16%, transparent); }
+}
+.bui-tags__tag-remove:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: 0; }
+.bui-tags__tag-remove:disabled { cursor: default; opacity: 0.6; }
+@media (pointer: coarse) {
+    .bui-tags__tag-remove { inline-size: 1.75rem; block-size: 1.75rem; }
+}
+
+/* Validation: the ring is inside the border (more than color alone), like the Input. */
+.bui-tags.is-valid { --bui-tags-_ring: inset 0 0 0 var(--bui-border-width) var(--bui-tags-valid-color); }
+.bui-tags.is-valid .bui-tags__control { border-color: var(--bui-tags-valid-color); }
+.bui-tags.is-invalid { --bui-tags-_ring: inset 0 0 0 var(--bui-border-width) var(--bui-tags-invalid-color); }
+.bui-tags.is-invalid .bui-tags__control { border-color: var(--bui-tags-invalid-color); }
+.bui-tags.is-valid .bui-tags__control:focus-within { outline-color: var(--bui-tags-valid-color); }
+.bui-tags.is-invalid .bui-tags__control:focus-within { outline-color: var(--bui-tags-invalid-color); }
+.bui-tags__message { margin-block-start: var(--bui-space-1); font-size: 0.875em; color: var(--bui-tags-message-color); }
+.bui-tags__message[hidden] { display: none; }
+
+.bui-tags.is-disabled .bui-tags__control {
+    color: var(--bui-tags-disabled-color);
+    background-color: var(--bui-tags-disabled-bg);
+    border-color: var(--bui-tags-disabled-border-color);
+    cursor: not-allowed;
+}
+.bui-tags.is-disabled .bui-tags__tag { opacity: 0.7; }
+.bui-tags.is-disabled .bui-tags__input { cursor: not-allowed; }
+.bui-tags.is-readonly .bui-tags__control { cursor: default; }
+
+/* The suggestions list: a floating panel (moved out of the wrapper while open). */
+.bui-tags__panel {
+    display: none;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    z-index: var(--bui-tags-z);
+    box-sizing: border-box;
+    flex-direction: column;
+    inline-size: max-content;
+    min-inline-size: calc(var(--bui-space-6) * 3);
+    max-inline-size: min(100vw, var(--bui-position-available-width, 100vw));
+    max-block-size: min(var(--bui-tags-list-max-height), var(--bui-position-available-height, 100vh));
+    padding: var(--bui-tags-list-padding);
+    overflow: hidden;
+    color: var(--bui-tags-list-color);
+    background-color: var(--bui-tags-list-bg);
+    border: var(--bui-border-width) solid var(--bui-tags-list-border-color);
+    border-radius: var(--bui-tags-list-radius);
+    box-shadow: var(--bui-tags-list-shadow);
+    font-size: var(--bui-font-size-base);
+    line-height: var(--bui-line-height-snug);
+    text-align: start;
+}
+.bui-tags__panel--sm { font-size: var(--bui-font-size-sm); }
+.bui-tags__panel--lg { font-size: var(--bui-font-size-lg); }
+.bui-tags__panel.is-open { display: flex; animation: bui-tags-in var(--bui-tags-duration) var(--bui-tags-easing); }
+.bui-tags__panel[data-bui-detached] { visibility: hidden; pointer-events: none; }
+.bui-tags__panel[data-bui-side="top"].is-open { animation-name: bui-tags-in-up; }
+@keyframes bui-tags-in-up { from { opacity: 0; transform: translateY(var(--bui-space-1)); } }
+.bui-tags__listbox { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
+.bui-tags__listbox[hidden] { display: none; }
+.bui-tags__option {
+    padding: var(--bui-tags-option-padding-y) var(--bui-tags-option-padding-x);
+    border-radius: var(--bui-radius-sm);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.bui-tags__option.is-active { background-color: var(--bui-tags-option-active-bg); }
+.bui-tags__panel.is-keyboard .bui-tags__option.is-active { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: calc(var(--bui-focus-ring-width) * -1); }
+.bui-tags__option:active:not([aria-disabled="true"]) { background-color: var(--bui-tags-option-pressed-bg); }
+.bui-tags__option[aria-disabled="true"] { color: var(--bui-tags-option-disabled-color); cursor: not-allowed; }
+.bui-tags__panel-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bui-space-2);
+    padding: var(--bui-tags-option-padding-y) var(--bui-tags-option-padding-x);
+    color: var(--bui-color-text-muted);
+    text-align: center;
+}
+.bui-tags__panel-message[hidden] { display: none; }
+.bui-tags__more,
+.bui-tags__retry {
+    padding: 0 var(--bui-space-2);
+    font: inherit;
+    color: var(--bui-color-text);
+    text-decoration: underline;
+    background: transparent;
+    border: 0;
+    border-radius: var(--bui-radius-sm);
+    cursor: pointer;
+}
+.bui-tags__more:focus-visible, .bui-tags__retry:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); }
+
+@media (prefers-reduced-motion: reduce) {
+    .bui-tags__panel.is-open { animation: none; }
+}
+@media (forced-colors: active) {
+    .bui-tags__tag { border-color: ButtonText; }
+    .bui-tags__tag.is-invalid { border-color: Highlight; }
+    .bui-tags__tag-remove::before, .bui-tags__tag.is-invalid::before { background-color: ButtonText; forced-color-adjust: none; }
+    .bui-tags__option.is-active { outline: 2px solid Highlight; }
+}

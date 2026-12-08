@@ -69,7 +69,20 @@
         },
         "loadError": "Les options n'ont pas pu être chargées.",
         "retry": "Réessayer",
-        "loadMore": "Charger plus"
+        "loadMore": "Charger plus",
+        "create": "Créer « {label} »",
+        "created": "« {label} » créé",
+        "max": {
+            "one": "Vous pouvez sélectionner jusqu’à {count} option.",
+            "other": "Vous pouvez sélectionner jusqu’à {count} options."
+        },
+        "selectAll": "Tout sélectionner",
+        "clearAll": "Tout effacer",
+        "count": {
+            "one": "{count} sélectionné",
+            "other": "{count} sélectionnés"
+        },
+        "moved": "{label} déplacé en position {position} sur {total}"
     },
     "toast": {
         "region": "Notifications"
@@ -165,5 +178,22 @@
     },
     "tabs": {
         "label": "Onglets"
+    },
+    "tags": {
+        "label": "Étiquettes",
+        "suggestions": "Suggestions",
+        "remove": "Supprimer {label}",
+        "added": "{label} ajouté",
+        "addedInvalid": "{label} ajouté, non valide : {message}",
+        "removed": "{label} supprimé",
+        "cleared": "Toutes les étiquettes ont été supprimées",
+        "duplicate": "« {value} » a déjà été ajouté.",
+        "max": "Pas plus de {max} étiquettes autorisées.",
+        "minLength": "Utilisez au moins {min} caractères.",
+        "maxLength": "Utilisez au plus {max} caractères.",
+        "invalid": "« {value} » n’est pas valide.",
+        "invalidTag": "non valide",
+        "invalidTags": "Supprimez ou corrigez les étiquettes non valides.",
+        "pasted": "{added} ajoutées, {refused} non ajoutées."
     }
 }

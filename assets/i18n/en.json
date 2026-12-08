@@ -68,7 +68,20 @@
         },
         "loadError": "The options could not be loaded.",
         "retry": "Retry",
-        "loadMore": "Load more"
+        "loadMore": "Load more",
+        "create": "Create \"{label}\"",
+        "created": "\"{label}\" created",
+        "max": {
+            "one": "You can select up to {count} option.",
+            "other": "You can select up to {count} options."
+        },
+        "selectAll": "Select all",
+        "clearAll": "Clear all",
+        "count": {
+            "one": "{count} selected",
+            "other": "{count} selected"
+        },
+        "moved": "{label} moved to position {position} of {total}"
     },
     "toast": {
         "region": "Notifications"
@@ -164,5 +177,22 @@
     },
     "tabs": {
         "label": "Tabs"
+    },
+    "tags": {
+        "label": "Tags",
+        "suggestions": "Suggestions",
+        "remove": "Remove {label}",
+        "added": "{label} added",
+        "addedInvalid": "{label} added, not valid: {message}",
+        "removed": "{label} removed",
+        "cleared": "All tags removed",
+        "duplicate": "\"{value}\" has already been added.",
+        "max": "No more than {max} tags are allowed.",
+        "minLength": "Use at least {min} characters.",
+        "maxLength": "Use at most {max} characters.",
+        "invalid": "\"{value}\" is not valid.",
+        "invalidTag": "not valid",
+        "invalidTags": "Remove or correct the invalid tags.",
+        "pasted": "{added} added, {refused} not added."
     }
 }

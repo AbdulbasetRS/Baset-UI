@@ -3898,6 +3898,52 @@ a.bui-pagination__link[aria-disabled="true"] { pointer-events: none; }
 }
 .bui-select__more:focus-visible, .bui-select__retry:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); }
 
+/* Advanced options (Task 25). They only add parts: the basic select is drawn exactly as before. */
+.bui-select__summary { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--bui-font-weight-semibold); }
+.bui-select__actions {
+    display: flex;
+    flex: none;
+    gap: var(--bui-space-1);
+    padding: var(--bui-space-1) var(--bui-select-option-padding-x) var(--bui-space-2);
+    margin-block-end: var(--bui-space-1);
+    border-block-end: var(--bui-select-list-border-width) solid var(--bui-select-list-border-color);
+}
+.bui-select__action {
+    padding: 0 var(--bui-space-2);
+    font: inherit;
+    font-size: 0.875em;
+    color: var(--bui-color-text);
+    text-decoration: underline;
+    background: transparent;
+    border: 0;
+    border-radius: var(--bui-select-option-radius);
+    cursor: pointer;
+}
+.bui-select__action:disabled { color: var(--bui-select-option-disabled-color); text-decoration: none; cursor: not-allowed; }
+.bui-select__action:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); }
+@media (hover: hover) {
+    .bui-select__action:hover:not(:disabled) { background-color: var(--bui-select-option-pressed-bg); }
+}
+.bui-select__message[data-kind="limit"] { justify-content: flex-start; padding-block: var(--bui-space-1); font-size: 0.875em; border-block-start: var(--bui-select-list-border-width) solid var(--bui-select-list-border-color); }
+.bui-select__option--create { font-style: italic; }
+.bui-select__option--rich { justify-content: flex-start; }
+.bui-select__option--rich[aria-selected="true"]::after { margin-inline-start: auto; }
+.bui-select__option-media { flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: var(--bui-space-4); block-size: var(--bui-space-4); font-size: 1.125em; }
+.bui-select__option-avatar { inline-size: var(--bui-space-4); block-size: var(--bui-space-4); object-fit: cover; border-radius: 50%; }
+.bui-select__option-body { display: flex; flex-direction: column; min-inline-size: 0; }
+.bui-select__option-desc { font-size: 0.8125em; font-weight: var(--bui-font-weight-regular); color: var(--bui-select-message-color); }
+.bui-select__option[aria-disabled="true"] .bui-select__option-desc { color: inherit; }
+.bui-select__tag.is-sortable { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bui-select__tag.is-sortable:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: 1px; }
+.bui-select__tag.is-dragging { position: relative; z-index: 1; cursor: grabbing; opacity: 0.85; box-shadow: var(--bui-shadow-md); transition: none; }
+.bui-select__values.is-sorting { cursor: grabbing; }
+.bui-select__tag.is-drop-before { box-shadow: inset 3px 0 0 var(--bui-color-primary); }
+.bui-select__tag.is-drop-after { box-shadow: inset -3px 0 0 var(--bui-color-primary); }
+@media (forced-colors: active) {
+    .bui-select__tag.is-drop-before { box-shadow: inset 3px 0 0 Highlight; }
+    .bui-select__tag.is-drop-after { box-shadow: inset -3px 0 0 Highlight; }
+}
+
 @media (pointer: coarse) {
     .bui-select__control { min-block-size: max(var(--bui-select-_height), var(--bui-select-_touch-height)); }
     .bui-select__option { min-block-size: var(--bui-select-option-touch-height); }

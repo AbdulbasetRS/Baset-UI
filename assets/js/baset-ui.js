@@ -3304,14 +3304,20 @@
      *          <select data-bui-select="remote" data-bui-url="api/people" data-bui-per-page="20"></select>   (remote mode)
      * Options: searchable, clearable, placeholder, size (sm|md|lg), placement, closeOnSelect (null = auto: close when single, stay open
      *          when multiple), url, perPage, debounce, loadMore (scroll|button). url, perPage, debounce and loadMore apply to the remote mode.
-     * Methods: getValue, setValue, open, close, clear, setOptions, refresh, update, destroy.
-     * Events (on the native <select>, they bubble): bui:select:change|open|close|search, plus the cancelable bui:select:beforeopen|beforeclose.
+     * Advanced options (Task 25, all off by default, so the basic select behaves exactly as before): create (searchable only: a "Create ..." entry for the typed text),
+     *          max (multiple: the most options that can be chosen, 0 = no limit), actions (multiple: "Select all" and "Clear all" in the list), template (JavaScript only:
+     *          (record) => Node | string, the content of an option), countAfter (multiple: above this many choices the tags give way to "n selected", 0 = never),
+     *          sortable (multiple: the tags can be reordered by dragging, or with Alt+Left and Alt+Right). Option records can carry icon, avatar and description
+     *          (data-bui-icon|avatar|description on <option>, or the same keys in setOptions() and in remote items); they are drawn with textContent and attributes only.
+     * Methods: getValue, setValue, open, close, clear, selectAll, setOptions, refresh, update, destroy.
+     * Events (on the native <select>, they bubble): bui:select:change|open|close|search, plus the cancelable bui:select:beforeopen|beforeclose and
+     *          bui:select:beforecreate, and bui:select:create, bui:select:limit and bui:select:reorder.
      * Remote request: GET {url}?page=1&perPage=20&search=text (search is left out when empty). Response: { items: [{ value, label }], total }.
      * Keys the native element can change at any time (disabled, class is-valid / is-invalid, aria-invalid, required, its options in the
      * static mode, its selection) are observed and the control follows them.
      */
     var SELECT_SIZES = ['sm', 'md', 'lg'];
-    var SELECT_KEYS = ['searchable', 'clearable', 'placeholder', 'size', 'placement', 'closeOnSelect', 'url', 'perPage', 'debounce', 'loadMore'];
+    var SELECT_KEYS = ['searchable', 'clearable', 'placeholder', 'size', 'placement', 'closeOnSelect', 'url', 'perPage', 'debounce', 'loadMore', 'create', 'max', 'actions', 'template', 'countAfter', 'sortable'];
 
     function selectText(key, fallback, params) {
         if (locale.get()) return translate(key, params);
@@ -3330,14 +3336,15 @@
     register('select', {
         defaults: {
             searchable: false, clearable: false, placeholder: '', size: 'md', placement: 'bottom-start', closeOnSelect: null,
-            url: '', perPage: 20, debounce: 300, loadMore: 'scroll'
+            url: '', perPage: 20, debounce: 300, loadMore: 'scroll',
+            create: false, max: 0, actions: false, template: null, countAfter: 0, sortable: false
         },
         variants: ['remote'],
         create: function (el, options, ctx) {
             var log2 = ctx.log;
             var inert = {
                 getValue: function () { return null; }, setValue: function () { return inert; }, open: function () { return false; }, close: function () { return false; },
-                clear: function () { return inert; }, setOptions: function () { return inert; }, refresh: function () { return inert; }, update: function () { return inert; },
+                clear: function () { return inert; }, selectAll: function () { return inert; }, setOptions: function () { return inert; }, refresh: function () { return inert; }, update: function () { return inert; },
                 destroy: function () {}
             };
             if (!el || el.tagName !== 'SELECT') {
@@ -3378,6 +3385,15 @@
                 if (o.loadMore !== 'scroll' && o.loadMore !== 'button') { log2.warn('Invalid loadMore "' + o.loadMore + '", using "scroll".'); o.loadMore = 'scroll'; }
                 if (typeof o.url !== 'string') o.url = '';
                 if (typeof o.placeholder !== 'string') o.placeholder = '';
+                ['create', 'actions', 'sortable'].forEach(function (k) { if (typeof o[k] !== 'boolean') { log2.warn(k + ' must be true or false.'); o[k] = false; } });
+                if (typeof o.max !== 'number' || o.max < 0 || Math.floor(o.max) !== o.max) { log2.warn('max must be a whole number of 0 or more (0 = no limit).'); o.max = 0; }
+                if (typeof o.countAfter !== 'number' || o.countAfter < 0 || Math.floor(o.countAfter) !== o.countAfter) { log2.warn('countAfter must be a whole number of 0 or more (0 = never).'); o.countAfter = 0; }
+                if (o.template !== null && typeof o.template !== 'function') { log2.warn('template must be a function (JavaScript only).'); o.template = null; }
+                if (o.create && !o.searchable) { log2.warn('create needs searchable. create is off.'); o.create = false; }
+                if (!el.multiple && (o.max || o.actions || o.countAfter || o.sortable)) {
+                    log2.warn('max, actions, countAfter and sortable need <select multiple>. They are off.');
+                    o.max = 0; o.actions = false; o.countAfter = 0; o.sortable = false;
+                }
             }
             normalize(options);
             if (remote && !options.url) {
@@ -3408,7 +3424,10 @@
                 function push(option, group) {
                     if (option.value === '' && !group) { if (!emptyOption) emptyOption = option; return; }
                     var label = labelOf(option);
-                    list.push({ value: option.value, label: label, disabled: option.disabled || !!(group && group.disabled), group: group ? group.label : null, norm: selectNorm(label) });
+                    list.push({
+                        value: option.value, label: label, disabled: option.disabled || !!(group && group.disabled), group: group ? group.label : null, norm: selectNorm(label),
+                        icon: option.getAttribute('data-bui-icon') || '', avatar: option.getAttribute('data-bui-avatar') || '', description: option.getAttribute('data-bui-description') || ''
+                    });
                 }
                 Array.from(el.children).forEach(function (child) {
                     if (child.tagName === 'OPTION') push(child, null);
@@ -3526,6 +3545,11 @@
                 var ph = ui.values.querySelector('.bui-select__placeholder');
                 if (ph) ph.textContent = placeholderText();
                 if (options.searchable) ui.search.setAttribute('placeholder', selected.size === 0 || !multi ? placeholderText() : '');
+                if (ui.selectAllBtn) {
+                    ui.selectAllBtn.textContent = selectText('select.selectAll', 'Select all');
+                    ui.clearAllBtn.textContent = selectText('select.clearAll', 'Clear all');
+                }
+                if (ui.values.querySelector('.bui-select__summary')) renderValue();
                 renderMessage();
             }
 
@@ -3534,14 +3558,21 @@
             function renderValue() {
                 if (!ui) return;
                 var values = ui.values;
-                Array.from(values.querySelectorAll('.bui-select__tag, .bui-select__placeholder, .bui-select__value')).forEach(function (n) { values.removeChild(n); });
+                Array.from(values.querySelectorAll('.bui-select__tag, .bui-select__placeholder, .bui-select__value, .bui-select__summary')).forEach(function (n) { values.removeChild(n); });
                 var anchor = options.searchable ? ui.search : null;
                 var list = Array.from(selected.values());
                 var placeholder = placeholderText();
+                var summary = multi && options.countAfter > 0 && list.length > options.countAfter;
                 if (multi) {
-                    list.forEach(function (rec) {
+                    (summary ? [] : list).forEach(function (rec) {
                         var tag = document.createElement('span');
                         tag.className = 'bui-select__tag';
+                        if (options.sortable) {
+                            tag.className += ' is-sortable';
+                            tag.setAttribute('tabindex', '-1');
+                            tag.setAttribute('data-value', rec.value);
+                            tag.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight');
+                        }
                         var text = document.createElement('span');
                         text.className = 'bui-select__tag-text';
                         text.textContent = rec.label;
@@ -3557,6 +3588,12 @@
                         tag.appendChild(remove);
                         values.insertBefore(tag, anchor);
                     });
+                    if (summary) {
+                        var count = document.createElement('span');
+                        count.className = 'bui-select__summary';
+                        count.textContent = selectText('select.count', '{count} selected', { count: list.length });
+                        values.insertBefore(count, anchor);
+                    }
                     if (!list.length && !options.searchable && placeholder) {
                         var ph = document.createElement('span');
                         ph.className = 'bui-select__placeholder';
@@ -3575,6 +3612,7 @@
                     ui.search.setAttribute('placeholder', list.length && multi ? '' : placeholder);
                 }
                 ui.wrapper.classList.toggle('has-value', list.length > 0);
+                syncActions();
                 ui.clear.hidden = !(options.clearable && list.length > 0 && !isDisabled());
             }
 
@@ -3591,6 +3629,7 @@
                 else if (remote && rs.error) kind = 'error';
                 else if (!visible.length && (!remote || rs.loaded)) kind = 'empty';
                 else if (remote && rs.hasMore && options.loadMore === 'button') kind = 'more';
+                else if (limitReached()) kind = 'limit';
                 msg.setAttribute('data-kind', kind);
                 msg.hidden = !kind;
                 ui.list.setAttribute('aria-busy', remote && rs.loading ? 'true' : 'false');
@@ -3609,6 +3648,8 @@
                     retry.textContent = selectText('select.retry', 'Retry');
                     msg.appendChild(text);
                     msg.appendChild(retry);
+                } else if (kind === 'limit') {
+                    msg.textContent = limitText();
                 } else if (kind === 'more') {
                     var more = document.createElement('button');
                     more.type = 'button';
@@ -3623,6 +3664,79 @@
             function filterItems() {
                 var q = typing ? selectNorm(query.trim()) : '';
                 visible = !q || remote ? items.slice() : items.filter(function (rec) { return rec.norm.indexOf(q) > -1; });
+                /* Create option: the typed text as a last entry, unless an option or a choice already has it (in the remote mode, once the results are in). */
+                if (options.create && q && (!remote || (rs.loaded && !rs.loading))) {
+                    var exact = items.some(function (rec) { return rec.norm === q; }) || Array.from(selected.values()).some(function (r) { return selectNorm(r.label) === q; });
+                    if (!exact) visible.push({ value: query.trim(), label: query.trim(), disabled: false, group: null, norm: q, create: true });
+                }
+            }
+
+            /* ---- advanced helpers: limit, option content ---- */
+
+            function limitReached() { return multi && options.max > 0 && selected.size >= options.max; }
+            function summaryOn() { return multi && options.countAfter > 0 && selected.size > options.countAfter; }
+            function limitOff(rec) { return limitReached() && !selected.has(rec.value); }
+            function limitText() {
+                return selectText('select.max', options.max === 1 ? 'You can select up to {count} option.' : 'You can select up to {count} options.', { count: options.max });
+            }
+            function safeUrl(url) {
+                var u = String(url || '').replace(/[\u0000-\u001f\u007f\s]+/g, '');
+                if (!u) return '';
+                var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(u);
+                if (!scheme) return u;
+                var name = scheme[1].toLowerCase();
+                if (name === 'http' || name === 'https') return u;
+                return /^data:image\/(png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=]+$/i.test(u) ? u : '';
+            }
+            /* Draws the content of an option with textContent and attributes only: a label, an optional description, an icon or an avatar image. */
+            function fillOption(node, rec) {
+                var custom = options.template;
+                if (!custom && !rec.icon && !rec.avatar && !rec.description) { node.textContent = rec.label; return; }
+                node.textContent = '';
+                node.classList.add('bui-select__option--rich');
+                if (custom) {
+                    var out = null;
+                    try { out = custom({ value: rec.value, label: rec.label, description: rec.description || '', icon: rec.icon || '', avatar: rec.avatar || '', disabled: !!rec.disabled, group: rec.group }); }
+                    catch (error) { log2.error('The template function threw: ' + (error && error.message ? error.message : error)); }
+                    if (out && out.nodeType === 1) node.appendChild(out);
+                    else node.appendChild(document.createTextNode(out === null || out === undefined ? rec.label : String(out)));
+                    return;
+                }
+                var avatar = rec.avatar ? safeUrl(rec.avatar) : '';
+                if (rec.avatar && !avatar) log2.warn('The avatar URL of "' + rec.label + '" is not allowed (use http, https or a raster data: image).');
+                if (avatar) {
+                    var media = document.createElement('span');
+                    media.className = 'bui-select__option-media';
+                    var img = document.createElement('img');
+                    img.className = 'bui-select__option-avatar';
+                    img.setAttribute('alt', '');
+                    img.setAttribute('loading', 'lazy');
+                    img.setAttribute('referrerpolicy', 'no-referrer');
+                    img.setAttribute('src', avatar);
+                    media.appendChild(img);
+                    node.appendChild(media);
+                } else if (rec.icon && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(rec.icon)) {
+                    var iconBox = document.createElement('span');
+                    iconBox.className = 'bui-select__option-media';
+                    var icon = document.createElement('i');
+                    icon.className = 'bui-icon-regular bui-icon-' + rec.icon;
+                    icon.setAttribute('aria-hidden', 'true');
+                    iconBox.appendChild(icon);
+                    node.appendChild(iconBox);
+                }
+                var body = document.createElement('span');
+                body.className = 'bui-select__option-body';
+                var label = document.createElement('span');
+                label.className = 'bui-select__option-label';
+                label.textContent = rec.label;
+                body.appendChild(label);
+                if (rec.description) {
+                    var desc = document.createElement('span');
+                    desc.className = 'bui-select__option-desc';
+                    desc.textContent = rec.description;
+                    body.appendChild(desc);
+                }
+                node.appendChild(body);
             }
 
             /* Rendering is incremental: the first chunk now, the next ones when the list is scrolled or the keyboard reaches them. */
@@ -3665,8 +3779,13 @@
                     node.setAttribute('aria-setsize', String(visible.length));
                     node.setAttribute('aria-posinset', String(index + 1));
                     node.setAttribute('aria-selected', selected.has(rec.value) ? 'true' : 'false');
-                    if (rec.disabled) node.setAttribute('aria-disabled', 'true');
-                    node.textContent = rec.label;
+                    if (rec.disabled || limitOff(rec)) node.setAttribute('aria-disabled', 'true');
+                    if (rec.create) {
+                        node.classList.add('bui-select__option--create');
+                        node.textContent = selectText('select.create', 'Create "{label}"', { label: rec.label });
+                    } else {
+                        fillOption(node, rec);
+                    }
                     /* A group that started in an earlier chunk is already in the list: add to it directly. */
                     if (curGroupEl && curGroupEl.parentNode === ui.list) curGroupEl.appendChild(node);
                     else (curGroupEl || fragment).appendChild(node);
@@ -3686,12 +3805,13 @@
                 appendUpTo(CHUNK);
                 ui.list.hidden = visible.length === 0;
                 renderMessage();
+                syncActions();
                 activeIndex = -1;
                 ui.combo.removeAttribute('aria-activedescendant');
             }
 
             function enabledFrom(start, step) {
-                for (var i = start; i >= 0 && i < visible.length; i += step) if (!visible[i].disabled) return i;
+                for (var i = start; i >= 0 && i < visible.length; i += step) if (!visible[i].disabled && !limitOff(visible[i])) return i;
                 return -1;
             }
 
@@ -3721,7 +3841,21 @@
 
             /* Updates the selected marks without rebuilding the list (the scroll position stays). */
             function refreshMarks() {
-                nodes.forEach(function (node, index) { node.setAttribute('aria-selected', selected.has(visible[index].value) ? 'true' : 'false'); });
+                nodes.forEach(function (node, index) {
+                    var rec = visible[index];
+                    node.setAttribute('aria-selected', selected.has(rec.value) ? 'true' : 'false');
+                    if (rec.disabled || limitOff(rec)) node.setAttribute('aria-disabled', 'true'); else node.removeAttribute('aria-disabled');
+                });
+                syncActions();
+                renderMessage();
+            }
+
+            /* "Select all" and "Clear all" in the list header: enabled only when they can do something. */
+            function syncActions() {
+                if (!ui || !ui.selectAllBtn) return;
+                var canAdd = !limitReached() && visible.some(function (rec) { return !rec.disabled && !rec.create && !selected.has(rec.value); });
+                ui.selectAllBtn.disabled = !canAdd;
+                ui.clearAllBtn.disabled = selected.size === 0;
             }
 
             function selectedIndex() {
@@ -3761,6 +3895,8 @@
             function choose(index, source) {
                 var rec = visible[index];
                 if (!rec || rec.disabled || isDisabled()) return;
+                if (rec.create) { createOption(rec, source); return; }
+                if (multi && limitOff(rec)) { reportLimit(source); return; }
                 var before = signature();
                 if (multi) {
                     if (selected.has(rec.value)) selected.delete(rec.value); else selected.set(rec.value, { value: rec.value, label: rec.label });
@@ -3805,6 +3941,220 @@
                 var changed = commit(source, before);
                 if (isOpen()) { if (!remote) filterItems(); renderList(); resetActive(); controller.update(); }
                 return changed;
+            }
+
+            /* ---- advanced: limit, create, select all ---- */
+
+            function reportLimit(source) {
+                ctx.trigger('limit', { max: options.max, source: source });
+                announce(limitText());
+            }
+
+            /* Create option: adds the typed text as a new option (a native <option> in the static mode) and chooses it. */
+            function createOption(rec, source) {
+                if (multi && limitReached()) { reportLimit(source); return; }
+                var value = rec.value;
+                var label = rec.label;
+                if (!ctx.trigger('beforecreate', { value: value, label: label, source: source }, { cancelable: true })) return;
+                var before = signature();
+                var existing = items.filter(function (r) { return r.value === value; })[0];
+                if (!existing) {
+                    items.push({ value: value, label: label, disabled: false, group: null, norm: selectNorm(label), icon: '', avatar: '', description: '' });
+                    if (!remote) {
+                        var option = document.createElement('option');
+                        option.value = value;
+                        option.textContent = label;
+                        el.appendChild(option);
+                        discard();
+                    }
+                    ctx.trigger('create', { value: value, label: label, source: source });
+                }
+                var chosen = existing ? existing.label : label;
+                if (!multi) selected.clear();
+                selected.set(value, { value: value, label: chosen });
+                typing = false;
+                query = '';
+                commit(source, before);
+                announce(selectText('select.created', '"{label}" created', { label: chosen }));
+                if (closesOnSelect()) { closeList('select'); return; }
+                filterItems();
+                renderList();
+                setActive(enabledFrom(0, 1), true);
+                if (options.searchable) renderValue();
+                if (controller) controller.update();
+            }
+
+            /* Selects every enabled option that is in the list now (the filtered ones, and in the remote mode the ones loaded so far), up to max. */
+            function selectAll(source) {
+                if (!multi || isDisabled() || destroyed) return false;
+                var before = signature();
+                var blocked = false;
+                visible.forEach(function (rec) {
+                    if (rec.disabled || rec.create || selected.has(rec.value)) return;
+                    if (options.max > 0 && selected.size >= options.max) { blocked = true; return; }
+                    selected.set(rec.value, { value: rec.value, label: rec.label });
+                });
+                var changed = commit(source, before);
+                if (blocked) ctx.trigger('limit', { max: options.max, source: source });
+                announce(blocked ? limitText() : selectText('select.count', '{count} selected', { count: selected.size }));
+                if (isOpen()) { refreshMarks(); controller.update(); }
+                return changed;
+            }
+
+            /* ---- advanced: reordering the tags ---- */
+
+            var dragState = null;
+            var dragSuppress = false;
+
+            function isTag(target) { return !!(ui && target && target.classList && target.classList.contains('bui-select__tag') && ui.values.contains(target)); }
+            function tagNodes() { return ui ? Array.from(ui.values.querySelectorAll('.bui-select__tag')) : []; }
+            function isRtlNow() { return !!ui && window.getComputedStyle(ui.wrapper).direction === 'rtl'; }
+
+            /* The submitted order of a native <select multiple> is the order of its options, so the selected options swap places to follow the tags
+               (when they share one parent; options in different groups keep their places and getValue() has the chosen order). */
+            function reorderNative(keys) {
+                if (remote) return;
+                var byValue = {};
+                Array.from(el.options).forEach(function (o) { byValue[o.value] = o; });
+                var chosen = keys.map(function (k) { return byValue[k]; }).filter(Boolean);
+                if (chosen.length < 2) return;
+                var parent = chosen[0].parentNode;
+                if (!chosen.every(function (o) { return o.parentNode === parent; })) { log2.info('The selected options are in different groups: the native order was not changed.'); return; }
+                var slots = Array.from(parent.children).filter(function (c) { return chosen.indexOf(c) > -1; });
+                var markers = slots.map(function (slot) { var m = document.createTextNode(''); parent.insertBefore(m, slot); return m; });
+                chosen.forEach(function (option, i) { parent.insertBefore(option, markers[i]); });
+                markers.forEach(function (m) { if (m.parentNode) m.parentNode.removeChild(m); });
+                discard();
+            }
+
+            function applyOrder(keys, source, from, to) {
+                var before = signature();
+                var next = new Map();
+                keys.forEach(function (k) { if (selected.has(k)) next.set(k, selected.get(k)); });
+                selected = next;
+                reorderNative(keys);
+                var changed = commit(source, before);
+                if (changed) ctx.trigger('reorder', { value: getValue(), from: from, to: to, source: source });
+                return changed;
+            }
+
+            function moveTag(from, to, source) {
+                var keys = Array.from(selected.keys());
+                if (to < 0 || to >= keys.length || from === to) return false;
+                var label = selected.get(keys[from]).label;
+                keys.splice(to, 0, keys.splice(from, 1)[0]);
+                applyOrder(keys, source, from, to);
+                announce(selectText('select.moved', '{label} moved to position {position} of {total}', { label: label, position: to + 1, total: keys.length }));
+                return true;
+            }
+
+            function focusTagAt(index) {
+                var list = tagNodes();
+                if (!list.length) { if (ui) ui.combo.focus(); return; }
+                list[Math.max(0, Math.min(index, list.length - 1))].focus();
+            }
+
+            function tagKeydown(e) {
+                if (e.ctrlKey || e.metaKey || e.isComposing || isDisabled()) return;
+                var list = tagNodes();
+                var tag = e.target.closest ? e.target.closest('.bui-select__tag') : null;
+                var index = list.indexOf(tag);
+                if (index < 0) return;
+                var rtl = isRtlNow();
+                var prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+                var nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+                var key = e.key;
+                if (key === prevKey || key === nextKey) {
+                    e.preventDefault();
+                    var step = key === prevKey ? -1 : 1;
+                    if (e.altKey) { if (moveTag(index, index + step, 'user')) focusTagAt(index + step); }
+                    else if (index + step >= list.length) ui.combo.focus();
+                    else focusTagAt(index + step);
+                } else if (key === 'Home') { e.preventDefault(); focusTagAt(0); }
+                else if (key === 'End') { e.preventDefault(); focusTagAt(list.length - 1); }
+                else if (key === 'Delete' || key === 'Backspace') {
+                    e.preventDefault();
+                    removeValue(tag.getAttribute('data-value'), 'user');
+                    if (tagNodes().length) focusTagAt(key === 'Backspace' ? index - 1 : index); else ui.combo.focus();
+                } else if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Escape' || key === 'Enter' || key === ' ') {
+                    e.preventDefault();
+                    ui.combo.focus();
+                    if (key === 'ArrowDown') openList('keyboard');
+                } else if (key.length === 1 && !e.altKey) {
+                    ui.combo.focus();
+                }
+            }
+
+            function onTagPointerDown(e) {
+                if (!ui || isDisabled() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                var tag = e.target.closest ? e.target.closest('.bui-select__tag') : null;
+                if (!isTag(tag) || (e.target.closest && e.target.closest('.bui-select__tag-remove'))) return;
+                dragState = { tag: tag, id: e.pointerId, x: e.clientX, y: e.clientY, active: false, from: tagNodes().indexOf(tag), target: null, after: false };
+            }
+
+            function dropTarget(x, y) {
+                var rtl = isRtlNow();
+                var best = null;
+                var bestDistance = Infinity;
+                tagNodes().forEach(function (node) {
+                    if (node === dragState.tag) return;
+                    var r = node.getBoundingClientRect();
+                    var dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+                    var dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+                    var distance = dy * 4 + dx;
+                    if (distance < bestDistance) { bestDistance = distance; best = { node: node, after: rtl ? x < (r.left + r.right) / 2 : x > (r.left + r.right) / 2 }; }
+                });
+                return best;
+            }
+
+            function clearDragMarks() {
+                if (!ui) return;
+                tagNodes().forEach(function (n) { n.classList.remove('is-dragging', 'is-drop-before', 'is-drop-after'); n.style.transform = ''; });
+                ui.values.classList.remove('is-sorting');
+            }
+
+            function onTagPointerMove(e) {
+                if (!dragState || e.pointerId !== dragState.id) return;
+                var dx = e.clientX - dragState.x;
+                var dy = e.clientY - dragState.y;
+                if (!dragState.active) {
+                    if (Math.abs(dx) + Math.abs(dy) < 6) return;
+                    dragState.active = true;
+                    try { dragState.tag.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is gone */ }
+                    dragState.tag.classList.add('is-dragging');
+                    ui.values.classList.add('is-sorting');
+                    if (isOpen()) closeList('drag');
+                }
+                e.preventDefault();
+                dragState.tag.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+                tagNodes().forEach(function (n) { n.classList.remove('is-drop-before', 'is-drop-after'); });
+                var hit = dropTarget(e.clientX, e.clientY);
+                dragState.target = hit ? hit.node : null;
+                dragState.after = hit ? hit.after : false;
+                if (hit) hit.node.classList.add(hit.after ? 'is-drop-after' : 'is-drop-before');
+            }
+
+            function onTagPointerEnd(e) {
+                if (!dragState || e.pointerId !== dragState.id) return;
+                var state = dragState;
+                dragState = null;
+                if (!state.active) return;
+                dragSuppress = true;
+                window.setTimeout(function () { dragSuppress = false; }, 60);
+                var cancelled = e.type === 'pointercancel';
+                var nodes2 = tagNodes();
+                clearDragMarks();
+                if (cancelled || !state.target) return;
+                var keys = nodes2.map(function (n) { return n.getAttribute('data-value'); });
+                var moved = keys.splice(state.from, 1)[0];
+                var at = nodes2.indexOf(state.target);
+                var targetIndex = at > state.from ? at - 1 : at;
+                var to = targetIndex + (state.after ? 1 : 0);
+                keys.splice(to, 0, moved);
+                if (to === state.from) return;
+                var label = selected.has(moved) ? selected.get(moved).label : moved;
+                applyOrder(keys, 'user', state.from, to);
+                announce(selectText('select.moved', '{label} moved to position {position} of {total}', { label: label, position: to + 1, total: keys.length }));
             }
 
             /* ---- opening and closing ---- */
@@ -3924,7 +4274,10 @@
                             if (known[value]) return;
                             known[value] = true;
                             var label = String(raw.label);
-                            items.push({ value: value, label: label, disabled: raw.disabled === true, group: typeof raw.group === 'string' ? raw.group : null, norm: selectNorm(label) });
+                            items.push({
+                                value: value, label: label, disabled: raw.disabled === true, group: typeof raw.group === 'string' ? raw.group : null, norm: selectNorm(label),
+                                icon: typeof raw.icon === 'string' ? raw.icon : '', avatar: typeof raw.avatar === 'string' ? raw.avatar : '', description: typeof raw.description === 'string' ? raw.description : ''
+                            });
                             added += 1;
                         });
                         rs.page = page;
@@ -4033,6 +4386,26 @@
                 message.hidden = true;
                 panel.appendChild(list);
                 panel.appendChild(message);
+                var actionsBar = null;
+                var selectAllBtn = null;
+                var clearAllBtn = null;
+                if (options.actions && multi) {
+                    actionsBar = document.createElement('div');
+                    actionsBar.className = 'bui-select__actions';
+                    selectAllBtn = document.createElement('button');
+                    selectAllBtn.type = 'button';
+                    selectAllBtn.className = 'bui-select__action';
+                    selectAllBtn.setAttribute('tabindex', '-1');
+                    selectAllBtn.setAttribute('data-action', 'select-all');
+                    clearAllBtn = document.createElement('button');
+                    clearAllBtn.type = 'button';
+                    clearAllBtn.className = 'bui-select__action';
+                    clearAllBtn.setAttribute('tabindex', '-1');
+                    clearAllBtn.setAttribute('data-action', 'clear-all');
+                    actionsBar.appendChild(selectAllBtn);
+                    actionsBar.appendChild(clearAllBtn);
+                    panel.insertBefore(actionsBar, list);
+                }
                 var status = document.createElement('span');
                 status.className = 'bui-visually-hidden';
                 status.setAttribute('role', 'status');
@@ -4044,7 +4417,7 @@
                 wrapper.appendChild(control);
                 wrapper.appendChild(panel);
                 wrapper.appendChild(status);
-                ui = { wrapper: wrapper, control: control, values: values, combo: combo, search: search, clear: clear, panel: panel, list: list, message: message, status: status, listId: listId };
+                ui = { wrapper: wrapper, control: control, values: values, combo: combo, search: search, clear: clear, panel: panel, list: list, message: message, status: status, listId: listId, selectAllBtn: selectAllBtn, clearAllBtn: clearAllBtn };
                 labelling(combo, list);
 
                 controller = floatingController({
@@ -4072,11 +4445,25 @@
             }
 
             function onKeydown(e) {
-                if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+                if (e.isComposing) return;
+                if (options.sortable && isTag(e.target)) { tagKeydown(e); return; }
+                /* Ctrl+A selects every option in the list and Ctrl+Shift+A clears the choice (multiple, with actions, list open, no text being edited). */
+                if ((e.ctrlKey || e.metaKey) && !e.altKey && multi && options.actions && isOpen() && !isDisabled() && (e.key === 'a' || e.key === 'A') && !(ui.search && ui.search.value !== '')) {
+                    e.preventDefault();
+                    if (e.shiftKey) clearAll('user'); else selectAll('user');
+                    return;
+                }
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
                 var open = isOpen();
                 var key = e.key;
                 var text = options.searchable;
                 if (isDisabled()) return;
+                if (options.sortable && !open && selected.size && !summaryOn() && key === (isRtlNow() ? 'ArrowRight' : 'ArrowLeft') &&
+                    (!text || (ui.search.selectionStart === 0 && ui.search.selectionEnd === 0))) {
+                    e.preventDefault();
+                    focusTagAt(selected.size - 1);
+                    return;
+                }
                 if (key === 'ArrowDown' || key === 'ArrowUp') {
                     e.preventDefault();
                     ui.panel.classList.add('is-keyboard');
@@ -4137,7 +4524,7 @@
                 if (buffer.length > 1 && buffer.split('').every(function (ch) { return ch === buffer[0]; })) { q = buffer[0]; start = activeIndex + 1; }
                 for (var i = 0; i < visible.length; i++) {
                     var index = (start + i) % visible.length;
-                    if (!visible[index].disabled && visible[index].norm.indexOf(q) === 0) { setActive(index, true); return; }
+                    if (!visible[index].disabled && !limitOff(visible[index]) && visible[index].norm.indexOf(q) === 0) { setActive(index, true); return; }
                 }
             }
 
@@ -4165,6 +4552,13 @@
                 var u = ui;
                 var off = [];
                 off.push(listen(u.combo, 'keydown', onKeydown));
+                if (options.sortable && multi) {
+                    if (u.combo !== u.values) off.push(listen(u.values, 'keydown', function (e) { if (isTag(e.target)) tagKeydown(e); }));
+                    off.push(listen(u.values, 'pointerdown', onTagPointerDown));
+                    off.push(listen(u.values, 'pointermove', onTagPointerMove));
+                    off.push(listen(u.values, 'pointerup', onTagPointerEnd));
+                    off.push(listen(u.values, 'pointercancel', onTagPointerEnd));
+                }
                 if (u.search) {
                     off.push(listen(u.search, 'input', onSearchInput));
                     off.push(listen(u.search, 'focus', function () { if (!multi && u.search.value && !typing) window.setTimeout(function () { if (document.activeElement === u.search) u.search.select(); }, 0); }));
@@ -4181,6 +4575,7 @@
                     if (e.target !== u.search && e.target !== u.combo) e.preventDefault();
                 }));
                 off.push(listen(u.control, 'click', function (e) {
+                    if (dragSuppress) { e.stopPropagation(); return; }
                     var remove = e.target.closest ? e.target.closest('.bui-select__tag-remove') : null;
                     if (remove && u.control.contains(remove)) {
                         e.stopPropagation();
@@ -4201,7 +4596,10 @@
                 off.push(listen(u.panel, 'click', function (e) {
                     var action = e.target.closest ? e.target.closest('[data-action]') : null;
                     if (action) {
-                        if (action.getAttribute('data-action') === 'retry') remoteLoad(rs.page === 0);
+                        var name = action.getAttribute('data-action');
+                        if (name === 'select-all') selectAll('user');
+                        else if (name === 'clear-all') clearAll('user');
+                        else if (name === 'retry') remoteLoad(rs.page === 0);
                         else remoteMore();
                         return;
                     }
@@ -4342,6 +4740,7 @@
                 close: function () { return closeList('api'); },
                 isOpen: isOpen,
                 clear: function () { clearAll('api'); return api; },
+                selectAll: function () { selectAll('api'); return api; },
                 setOptions: function (list) {
                     if (destroyed) return api;
                     if (!Array.isArray(list)) { log2.warn('setOptions() expects an array of { value, label } or { label, options: [...] }.'); return api; }
@@ -4364,7 +4763,10 @@
                         abortRemote();
                         items = records.map(function (r) {
                             var label = String(r.o.label);
-                            return { value: String(r.o.value), label: label, disabled: r.o.disabled === true || r.groupDisabled, group: r.group, norm: selectNorm(label) };
+                            return {
+                                value: String(r.o.value), label: label, disabled: r.o.disabled === true || r.groupDisabled, group: r.group, norm: selectNorm(label),
+                                icon: typeof r.o.icon === 'string' ? r.o.icon : '', avatar: typeof r.o.avatar === 'string' ? r.o.avatar : '', description: typeof r.o.description === 'string' ? r.o.description : ''
+                            };
                         });
                         rs.loaded = true; rs.hasMore = false; rs.error = false; rs.page = 1; rs.chain = 0;
                         filterItems();
@@ -4393,6 +4795,7 @@
                         option.textContent = String(r.o.label);
                         option.disabled = r.o.disabled === true;
                         option.selected = previous.has(option.value) || r.o.selected === true;
+                        ['icon', 'avatar', 'description'].forEach(function (k) { if (typeof r.o[k] === 'string' && r.o[k]) option.setAttribute('data-bui-' + k, r.o[k]); });
                         if (option.selected) anySelected = true;
                         (groupEl || el).appendChild(option);
                     });

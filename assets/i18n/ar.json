@@ -76,7 +76,28 @@
         },
         "loadError": "تعذر تحميل الخيارات.",
         "retry": "إعادة المحاولة",
-        "loadMore": "تحميل المزيد"
+        "loadMore": "تحميل المزيد",
+        "create": "إنشاء \"{label}\"",
+        "created": "تم إنشاء \"{label}\"",
+        "max": {
+            "zero": "لا يمكن اختيار أي خيار.",
+            "one": "يمكنك اختيار خيار واحد فقط.",
+            "two": "يمكنك اختيار خيارين فقط.",
+            "few": "يمكنك اختيار {count} خيارات كحد أقصى.",
+            "many": "يمكنك اختيار {count} خيارًا كحد أقصى.",
+            "other": "يمكنك اختيار {count} خيار كحد أقصى."
+        },
+        "selectAll": "تحديد الكل",
+        "clearAll": "مسح الكل",
+        "count": {
+            "zero": "لا شيء محدد",
+            "one": "تم تحديد {count}",
+            "two": "تم تحديد {count}",
+            "few": "تم تحديد {count}",
+            "many": "تم تحديد {count}",
+            "other": "تم تحديد {count}"
+        },
+        "moved": "نُقل {label} إلى الموضع {position} من {total}"
     },
     "toast": {
         "region": "الإشعارات"
@@ -180,5 +201,22 @@
     },
     "tabs": {
         "label": "علامات التبويب"
+    },
+    "tags": {
+        "label": "الوسوم",
+        "suggestions": "الاقتراحات",
+        "remove": "إزالة {label}",
+        "added": "تمت إضافة {label}",
+        "addedInvalid": "تمت إضافة {label} وهو غير صالح: {message}",
+        "removed": "تمت إزالة {label}",
+        "cleared": "تمت إزالة كل الوسوم",
+        "duplicate": "\"{value}\" مضاف بالفعل.",
+        "max": "لا يُسمح بأكثر من {max} وسوم.",
+        "minLength": "استخدم {min} أحرف على الأقل.",
+        "maxLength": "استخدم {max} أحرف على الأكثر.",
+        "invalid": "\"{value}\" غير صالح.",
+        "invalidTag": "غير صالح",
+        "invalidTags": "أزل الوسوم غير الصالحة أو صححها.",
+        "pasted": "تمت إضافة {added} ولم تُضف {refused}."
     }
 }

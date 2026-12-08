@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tags Input - Baset-UI Documentation</title>
+    <meta name="description" content="Tags Input: a text field that turns typed or pasted text into removable tags, with rules, suggestions, remote suggestions and full form integration.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-tags.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Tags Input</h1>
+                    <p class="bui-docs-lead">A text field that turns what is typed or pasted into removable tags: rules for duplicates, count and length, a custom validator, optional suggestions from a list or from a URL, and a value that is submitted with the form. It is an Extension built on the same floating layer as Select.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+<p>Tags Input is an <strong>Extension</strong>: it needs <code>baset-ui.css</code> and <code>baset-ui.js</code> first, then <code>assets/css/extensions/baset-ui-tags.css</code> and <code>assets/js/extensions/baset-ui-tags.js</code>. It registers itself with <code>BUI.register</code> and the Core does not know it exists. The tag icons are CSS masks, so it does not need the icon Extension. The suggestions list uses the shared floating layer (<code>BUI.floating</code>), so it works inside a Dialog or a Drawer.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-tags.css"&gt;
+
+&lt;label class="bui-form-label" for="skills"&gt;Skills&lt;/label&gt;
+&lt;input type="text" id="skills" name="skills" data-bui-tags value="php,laravel" placeholder="Add a skill"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-tags.js"&gt;&lt;/script&gt;</code></pre>
+<div class="bui-docs-callout bui-docs-callout--note" role="note">
+    <p class="bui-docs-callout__title">Note</p>
+    <p>Load the Extension after <code>baset-ui.js</code>. If the order is wrong, or <code>BUI.floating</code> is missing (an old <code>baset-ui.js</code>), the script warns in the Console and does nothing (without <code>BUI.floating</code> only the suggestions are off). Without JavaScript the page keeps the plain text input. The field needs an accessible name: a <code>&lt;label for&gt;</code>, <code>aria-label</code> or <code>aria-labelledby</code>.</p>
+</div>
+<p><strong>Size decision (Extension, not Core).</strong> The script is 67,675 bytes raw (14,511 gzip) and the stylesheet 16,834 bytes raw (3,652 gzip), measured here with gzip level 9; both are served unminified with their comments. It is used in a minority of forms, so it follows the rule in <code>CORE_ASSETS.md</code> (over 15 KB and not needed by most pages). Nothing in the Core depends on it and the Core was not changed for it.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+<p>Every option in the playground is a real option or attribute documented in sections 04 and 06. The suggestions switch uses a short list of languages (declared sample text). Type a comma to make a tag, press Enter, paste a comma separated list, or use the arrow keys, Backspace and Delete on the tags.</p>
+<div data-docs-playground="tags"></div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+<p>A text input that turns what is typed into tags. Enter or the comma creates a tag, Backspace on an empty field removes the last one, and the field is still a normal form field: its value is the tags joined by commas. The sample values are declared text.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="def-tags">Skills</label>
+    <input type="text" id="def-tags" name="skills" data-bui-tags value="php,laravel" placeholder="Add a skill">
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-form-group"&gt;
+    &lt;label class="bui-form-label" for="def-tags"&gt;Skills&lt;/label&gt;
+    &lt;input type="text" id="def-tags" name="skills" data-bui-tags value="php,laravel" placeholder="Add a skill"&gt;
+&lt;/div&gt;</code></pre>
+</div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+<h3>Look</h3>
+<p>The tags use the Badge look. <code>variant</code> is <code>subtle</code> (the default), <code>solid</code> or <code>outline</code>, and <code>color</code> is one of the six semantic colors or empty. Sizes <code>sm</code>, <code>md</code> and <code>lg</code> follow the Input.</p>
+<h3>States</h3>
+<p>The control reads the native input: <code>disabled</code>, <code>readonly</code>, <code>required</code>, <code>is-valid</code>, <code>is-invalid</code> and <code>aria-invalid="true"</code> (the same markers as Input). A tag that is not valid is drawn with a dashed border and a warning mark, so it is not told by color alone.</p>
+<h3>Rules</h3>
+<p>A typed or pasted tag is checked in this order: <em>duplicate</em> (<code>unique</code>), <em>max</em>, <em>minLength</em>, <em>maxLength</em>, then <code>validate</code>. A refused tag leaves the typed text in the field so it can be corrected, shows the message under the control and announces it. With <code>keepInvalid</code> the soft rules (length and <code>validate</code>) keep the tag with an invalid mark; it is not part of the submitted value, and the field is invalid (<code>setCustomValidity</code>) until it is removed or fixed.</p>
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tags Input options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>addOn</code></td><td>string</td><td><code>"enter separator"</code></td><td><code>data-bui-add-on</code></td><td>What turns the typed text into a tag, any of <code>enter</code>, <code>separator</code> (the separator character), <code>blur</code>. Paste always splits on the separator and on line breaks.</td></tr>
+<tr><td><code>separator</code></td><td>string</td><td><code>","</code></td><td><code>data-bui-separator</code></td><td>One character (not a space). It splits typed and pasted text and joins the value that is submitted, so a tag cannot contain it.</td></tr>
+<tr><td><code>unique</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-unique</code></td><td>Refuses a tag that already exists.</td></tr>
+<tr><td><code>caseSensitive</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-case-sensitive</code></td><td>Whether "PHP" and "php" are different tags (used by <code>unique</code>).</td></tr>
+<tr><td><code>max</code></td><td>number</td><td><code>0</code></td><td><code>data-bui-max</code></td><td>The most tags allowed (0 = no limit).</td></tr>
+<tr><td><code>minLength</code></td><td>number</td><td><code>1</code></td><td><code>data-bui-min-length</code></td><td>The fewest characters in a tag.</td></tr>
+<tr><td><code>maxLength</code></td><td>number</td><td><code>0</code></td><td><code>data-bui-max-length</code></td><td>The most characters in a tag (0 = no limit).</td></tr>
+<tr><td><code>validate</code></td><td>function</td><td><code>null</code></td><td>JavaScript only</td><td><code>(value) =&gt; true | false | "message"</code>. <code>false</code> or a text refuses the tag (the text is the message).</td></tr>
+<tr><td><code>keepInvalid</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-keep-invalid</code></td><td>A tag that fails <code>minLength</code>, <code>maxLength</code> or <code>validate</code> is kept with an invalid mark instead of being refused. Duplicates and the <code>max</code> limit are always refused.</td></tr>
+<tr><td><code>submit</code></td><td>string</td><td><code>"csv"</code></td><td><code>data-bui-submit</code></td><td><code>csv</code>: the field value is <code>a,b,c</code>. <code>array</code>: one hidden <code>name[]</code> field per tag (the input must have a <code>name</code>).</td></tr>
+<tr><td><code>placeholder</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-placeholder</code></td><td>Shown only while there are no tags (the native <code>placeholder</code> attribute is not read).</td></tr>
+<tr><td><code>size</code></td><td>string</td><td><code>"md"</code></td><td><code>data-bui-size</code></td><td><code>sm</code>, <code>md</code> or <code>lg</code>.</td></tr>
+<tr><td><code>color</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-color</code></td><td>Tag color, like Badge: empty (neutral), <code>primary</code>, <code>secondary</code>, <code>success</code>, <code>warning</code>, <code>danger</code>, <code>info</code>.</td></tr>
+<tr><td><code>variant</code></td><td>string</td><td><code>"subtle"</code></td><td><code>data-bui-variant</code></td><td>Tag look, like Badge: <code>subtle</code>, <code>solid</code> or <code>outline</code>.</td></tr>
+<tr><td><code>suggestions</code></td><td>array</td><td><code>null</code></td><td><code>data-bui-suggestions</code> (JSON)</td><td>A fixed list for the suggestions: strings or <code>{ value, label, disabled? }</code>.</td></tr>
+<tr><td><code>url</code></td><td>string</td><td><code>""</code></td><td><code>data-bui-url</code></td><td>Remote suggestions, the same request and response as Select (section 06).</td></tr>
+<tr><td><code>perPage</code></td><td>number</td><td><code>20</code></td><td><code>data-bui-per-page</code></td><td>Remote: the page size.</td></tr>
+<tr><td><code>debounce</code></td><td>number</td><td><code>300</code></td><td><code>data-bui-debounce</code></td><td>Remote: milliseconds to wait after typing.</td></tr>
+<tr><td><code>minChars</code></td><td>number</td><td><code>0</code></td><td><code>data-bui-min-chars</code></td><td>The fewest typed characters before the suggestions open while typing.</td></tr>
+<tr><td><code>loadMore</code></td><td>string</td><td><code>"scroll"</code></td><td><code>data-bui-load-more</code></td><td>Remote: <code>scroll</code> (next page near the end of the list) or <code>button</code>.</td></tr>
+<tr><td><code>placement</code></td><td>string</td><td><code>"bottom-start"</code></td><td><code>data-bui-placement</code></td><td>Where the suggestions open (flips when there is no room).</td></tr>
+</tbody>
+</table>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+<h3>Rules</h3>
+<p>At most 3 tags, 2 to 8 characters, no duplicates (try "ab", "php" twice, a long word, a fourth tag).</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-rules">Up to three tags</label>
+    <input type="text" id="ex-rules" name="rules" data-bui-tags data-bui-max="3" data-bui-min-length="2" data-bui-max-length="8" placeholder="2 to 8 characters">
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;input type="text" id="ex-rules" name="rules" data-bui-tags
+       data-bui-max="3" data-bui-min-length="2" data-bui-max-length="8"
+       placeholder="2 to 8 characters"&gt;</code></pre>
+</div>
+<h3>Custom validation and invalid tags</h3>
+<p>A word with a digit is not valid. With <code>keepInvalid</code> it stays in the field with an invalid mark and blocks the form; remove it (the x button, or Delete with the tag focused) to continue.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-keep">No digits</label>
+    <input type="text" id="ex-keep" name="keep" data-bui-tags data-bui-keep-invalid value="ok,r2d2" placeholder="Try r2d2">
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="javascript"><code>BUI.tags('#ex-keep', {
+    keepInvalid: true,
+    validate: function (value) {
+        return /\d/.test(value) ? 'No digits allowed.' : true;
+    }
+});</code></pre>
+</div>
+<h3>Suggestions from a list</h3>
+<p>Type a letter or press the Down arrow. Enter adds the highlighted suggestion, or the typed text when none is highlighted. The sample languages are declared text.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-sugg">Languages</label>
+    <input type="text" id="ex-sugg" name="langs" data-bui-tags data-bui-suggestions='["Arabic","English","French","Spanish","German","Italian"]' placeholder="Type a language">
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;input type="text" id="ex-sugg" name="langs" data-bui-tags
+       data-bui-suggestions='["Arabic","English","French","Spanish","German","Italian"]'&gt;</code></pre>
+</div>
+<h3>Remote suggestions</h3>
+<p>The same contract as the remote Select. This page answers <code>api/countries</code> with a small script that reads the countries fixture (declared in section 06), so the example needs no server.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-remote">Countries</label>
+    <input type="text" id="ex-remote" name="countries" data-bui-tags data-bui-url="api/countries" data-bui-per-page="10" placeholder="Type a country">
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;input type="text" id="ex-remote" name="countries" data-bui-tags
+       data-bui-url="api/countries" data-bui-per-page="10"&gt;</code></pre>
+</div>
+<h3>Form: csv and array submit</h3>
+<p>Submit shows what the form sends. <code>csv</code> sends one field with the tags joined by a comma; <code>array</code> sends <code>tags[]</code> once per tag. Reset restores the starting tags.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<form id="ex-form">
+    <div class="bui-form-group">
+        <label class="bui-form-label bui-form-label--required" for="ex-csv">CSV (required)</label>
+        <input type="text" id="ex-csv" name="csv" data-bui-tags required value="one,two">
+    </div>
+    <div class="bui-form-group">
+        <label class="bui-form-label" for="ex-array">Array</label>
+        <input type="text" id="ex-array" name="tags" data-bui-tags data-bui-submit="array" value="red,green">
+    </div>
+    <div class="bui-btn-group" role="group" aria-label="Form actions">
+        <button type="submit" class="bui-btn">Submit</button>
+        <button type="reset" class="bui-btn bui-btn--outline">Reset</button>
+    </div>
+    <p id="ex-form-out" role="status"></p>
+</form>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;form id="ex-form"&gt;
+    &lt;input type="text" id="ex-csv" name="csv" data-bui-tags required value="one,two"&gt;
+    &lt;input type="text" id="ex-array" name="tags" data-bui-tags data-bui-submit="array" value="red,green"&gt;
+    &lt;button type="submit"&gt;Submit&lt;/button&gt; &lt;button type="reset"&gt;Reset&lt;/button&gt;
+&lt;/form&gt;
+&lt;!-- FormData: csv=one,two  tags[]=red  tags[]=green --&gt;</code></pre>
+</div>
+<h3>Sizes and colors</h3>
+<p>The tags follow Badge: three variants and six colors.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div>
+    <div class="bui-form-group"><label class="bui-form-label" for="ex-sm">Small, outline, danger</label>
+        <input type="text" id="ex-sm" name="sm" data-bui-tags data-bui-size="sm" data-bui-variant="outline" data-bui-color="danger" value="red,orange"></div>
+    <div class="bui-form-group"><label class="bui-form-label" for="ex-lg">Large, solid, success</label>
+        <input type="text" id="ex-lg" name="lg" data-bui-tags data-bui-size="lg" data-bui-variant="solid" data-bui-color="success" value="one,two"></div>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;input type="text" data-bui-tags data-bui-size="sm" data-bui-variant="outline" data-bui-color="danger" value="red,orange"&gt;
+&lt;input type="text" data-bui-tags data-bui-size="lg" data-bui-variant="solid" data-bui-color="success" value="one,two"&gt;</code></pre>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+<h3>Initialization</h3>
+<p>From HTML with <code>data-bui-tags</code> on an <code>&lt;input type="text"&gt;</code>, or from JavaScript: <code>BUI.tags('#el', options)</code> (returns the instance, or the existing one). Options come in this order: defaults, then <code>data-bui-*</code>, then the JavaScript object. Events are fired on the native input and bubble.</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>var tags = BUI.tags('#skills', { max: 5, color: 'primary' });
+tags.add('css');
+document.addEventListener('bui:tags:change', function (e) {
+    console.log(e.detail.value);   // ['php', 'laravel', 'css']
+});</code></pre>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tags Input methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>getValue()</code></td><td>array</td><td>-</td><td>The valid tag values, in order (invalid tags kept by <code>keepInvalid</code> are not included).</td></tr>
+<tr><td><code>setValue(list)</code></td><td>instance</td><td>-</td><td>Replaces the tags. Takes an array, a separated string, or an array of <code>{ value, label }</code>. Skips what the rules refuse (with a Console warning). Fires <code>change</code> (source <code>api</code>) but not <code>add</code> or <code>remove</code>.</td></tr>
+<tr><td><code>add(value)</code></td><td>boolean</td><td>-</td><td>Adds a tag, a list, or a <code>{ value, label }</code>. Returns <code>true</code> if at least one was added. Fires <code>add</code>, <code>invalid</code> and <code>change</code>.</td></tr>
+<tr><td><code>remove(valueOrIndex)</code></td><td>boolean</td><td>-</td><td>Removes a tag by its value or its position. <code>false</code> if there is no such tag.</td></tr>
+<tr><td><code>clear()</code></td><td>instance</td><td>-</td><td>Removes every tag.</td></tr>
+<tr><td><code>validate()</code></td><td>boolean</td><td>-</td><td>Checks the tags again against the current rules (after an <code>update()</code>, for example), marks the ones that fail, and returns <code>true</code> when all are valid and the field is not empty while <code>required</code>.</td></tr>
+<tr><td><code>refresh()</code></td><td>instance</td><td>-</td><td>Reads the native input again (after a script changed its value).</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>-</td><td>Changes options (any of the ones above) and rebuilds the control, keeping the tags and the typed text.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>-</td><td>Removes the control and every listener, and puts the input back exactly as it was written.</td></tr>
+</tbody>
+</table>
+<h3>Events</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tags Input events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:tags:add</code></td><td>event</td><td>-</td><td>A tag was added: <code>detail</code> <code>value</code>, <code>label</code>, <code>index</code>, <code>source</code> (<code>user</code> or <code>api</code>).</td></tr>
+<tr><td><code>bui:tags:remove</code></td><td>event</td><td>-</td><td>A tag was removed: <code>value</code>, <code>label</code>, <code>index</code>, <code>source</code>.</td></tr>
+<tr><td><code>bui:tags:invalid</code></td><td>event</td><td>-</td><td>A tag broke a rule: <code>value</code>, <code>reason</code> (<code>duplicate</code>, <code>max</code>, <code>minLength</code>, <code>maxLength</code>, <code>invalid</code>, <code>required</code>), <code>message</code>, <code>kept</code> (true when <code>keepInvalid</code> kept it), <code>source</code>.</td></tr>
+<tr><td><code>bui:tags:change</code></td><td>event</td><td>-</td><td>The valid values changed: <code>value</code> (array), <code>tags</code> (<code>{ value, label }</code> list), <code>source</code>. For a user change the native <code>input</code> and <code>change</code> events are fired first.</td></tr>
+<tr><td><code>bui:tags:beforeopen</code> / <code>open</code> / <code>beforeclose</code> / <code>close</code></td><td>event</td><td>-</td><td>The suggestions list opens or closes (<code>beforeopen</code> and <code>beforeclose</code> can be canceled). <code>bui:tags:search</code> carries <code>query</code> when the typed text changes the suggestions.</td></tr>
+</tbody>
+</table>
+<h3>Remote suggestions: request and response</h3>
+<p>The same contract as the remote Select, with the native <code>fetch</code> only. The request is <code>GET url?page=1&amp;perPage=20&amp;search=text</code> (<code>search</code> is left out when the text is empty, and any query already in <code>url</code> is kept). The response is JSON <code>{ "items": [ { "value": "eg", "label": "Egypt" } ], "total": 250 }</code>. Typing waits <code>debounce</code> ms and cancels the request still running; an answer that comes late is ignored. The list shows loading, empty and error states (with a Retry button), and loads the next page near the end of the list (or with a button). A chosen item is a tag with the item <code>value</code> as its value and the <code>label</code> as its text.</p>
+<p><strong>Fixture (declared).</strong> This documentation site is static, so the script at the end of this page replaces <code>fetch</code> for <code>api/countries</code> only and answers from <code>documentation/assets/data/select-countries.json</code> (250 countries) with page, perPage and search. It is a documentation tool and is not shipped with the library.</p>
+<h3>Value and form</h3>
+<p>The native input stays in the page (hidden, out of the Tab order) and keeps the form behavior: <code>required</code>, <code>name</code>, <code>disabled</code>, FormData and Reset. In <code>csv</code> mode its value is the valid tags joined by the separator. In <code>array</code> mode the script removes its <code>name</code> (puts it back on <code>destroy()</code>) and writes one hidden <code>name[]</code> input per tag (a name that already ends in <code>[]</code> is used as written).</p>
+<h3>Safety</h3>
+<p>Tag text, suggestions and messages are always inserted as text (<code>textContent</code>), never as HTML, so <code>&lt;img onerror&gt;</code> typed or pasted into the field is shown literally. This was tested with hostile strings (see the test page). The check in the browser is for convenience only: a server must validate the submitted values again.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+<ul>
+<li>The control takes the full width of its container; the tags wrap onto more lines and the text field keeps at least 8 characters of width.</li>
+<li>A long tag is cut with an ellipsis inside its own box and never widens the page.</li>
+<li>The suggestions list is as wide as the control (at least), at most as wide as the screen, and flips or shifts to stay inside it. It scrolls inside when it is taller than the space left.</li>
+<li>On touch screens (<code>pointer: coarse</code>) the control grows to a touch height and the remove buttons are 28 px.</li>
+<li>Checked at 320, 480, 576, 768, 992, 1200, 1600 and 1920 px: no horizontal overflow.</li>
+</ul>
+<p>The playground resizes a container, not the viewport, so it cannot show media-query changes; test those by resizing the window.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Tags Input keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Behavior</th></tr></thead>
+<tbody>
+<tr><td>Enter</td><td>In the field: adds the typed text (when <code>addOn</code> has <code>enter</code>), or the highlighted suggestion. With empty text the key is left to the form.</td></tr>
+<tr><td>Separator character (comma)</td><td>Adds the text typed so far (when <code>addOn</code> has <code>separator</code>).</td></tr>
+<tr><td>Backspace</td><td>In an empty field: removes the last tag. On a focused tag: removes it and focuses the previous one.</td></tr>
+<tr><td>Left / Right (the other way in RTL)</td><td>From the start of the field: focuses the last tag. On a tag: moves to the previous or next tag; past the last tag it returns to the field.</td></tr>
+<tr><td>Home / End</td><td>On a tag: first tag, or back to the field. In an empty field Home goes to the first tag.</td></tr>
+<tr><td>Delete</td><td>On a focused tag: removes it and focuses the next one.</td></tr>
+<tr><td>Down / Up</td><td>Opens the suggestions (Down) and moves the highlight. Escape closes them (the typed text stays). Tab closes them and moves on.</td></tr>
+</tbody>
+</table>
+<h3>ARIA design</h3>
+<p>The text field is the only Tab stop (the tags are focused by script, <code>tabindex="-1"</code>). The tags are a <code>role="list"</code> with a name (<code>Tags</code>, translated) holding <code>role="listitem"</code> tags; each has a real remove <code>button</code> with the name "Remove ..." (not in the Tab order, reachable with a screen reader's virtual cursor). The list box is drawn with <code>display: contents</code> so the tags and the field share the same lines; the list role was checked in the Chromium accessibility tree. With suggestions the field is a combobox (<code>role="combobox"</code>, <code>aria-autocomplete="list"</code>, <code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code>) and the list is a <code>listbox</code> of <code>option</code>s with <code>aria-setsize</code> and <code>aria-posinset</code>. Without suggestions it is a plain text field. The field takes its name from the native <code>&lt;label&gt;</code>, and the rule message is added to <code>aria-describedby</code>; <code>aria-invalid</code> and <code>aria-required</code> are mirrored.</p>
+<h3>Screen reader</h3>
+<p>A polite <code>role="status"</code> region announces each addition ("php added"), removal, a refused tag with its message, a pasted list ("3 added, 1 not added."), clearing, and for suggestions the number of results, loading and errors. All texts are translated (<code>tags.*</code>, <code>select.*</code> and <code>common.*</code> keys). An invalid tag adds the hidden words "not valid" and its message to its name, and has a visible mark besides color. <strong>Not tested with a screen reader</strong> (only the Chromium accessibility tree and the live-region text were checked).</p>
+<h3>Known limits</h3>
+<ul>
+<li>With <code>csv</code> the separator character cannot be part of a tag. Use <code>array</code> if tags may contain commas (and set <code>separator</code> to a character you never type).</li>
+<li>The tags are focusable list items, not a grid; this is a simple design chosen to keep one Tab stop, and its behavior with the different screen readers is not verified.</li>
+<li>Text from an IME (composition) is not split until the composition ends.</li>
+<li>The remove buttons are 20 px on a pointer device (28 px on touch), under the 44 px target of the touch guideline. Backspace and Delete are the keyboard alternative.</li>
+</ul>
+                    </section>
+
+                </div>
+                <!-- Previous / Next links are appended here by docs.js from the order in nav.js. -->
+            </div>
+            <!-- "On this page" is appended here by docs.js (visible from the XL breakpoint). -->
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-tags.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            /* ---- Documentation fixture server (declared): answers fetch() for "api/countries" from the static JSON file. ---- */
+            var realFetch = window.fetch.bind(window);
+            var dataUrl = new URL('../../documentation/assets/data/select-countries.json', document.baseURI).toString();
+            var cache = null;
+            function all() { return cache ? Promise.resolve(cache) : realFetch(dataUrl).then(function (r) { return r.json(); }).then(function (d) { cache = d; return d; }); }
+            window.fetch = function (input, init) {
+                var url = new URL(typeof input === 'string' ? input : input.url, document.baseURI);
+                if (!/\/api\/countries$/.test(url.pathname)) { return realFetch(input, init); }
+                var signal = init && init.signal;
+                return new Promise(function (resolve, reject) {
+                    var timer = setTimeout(function () {
+                        all().then(function (list) {
+                            var q = (url.searchParams.get('search') || '').toLowerCase();
+                            var page = Number(url.searchParams.get('page')) || 1;
+                            var per = Number(url.searchParams.get('perPage')) || 20;
+                            var hits = list.filter(function (o) { return !q || o.label.toLowerCase().indexOf(q) > -1; });
+                            resolve(new Response(JSON.stringify({ items: hits.slice((page - 1) * per, page * per), total: hits.length }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                        }, reject);
+                    }, 350);
+                    if (signal) { signal.addEventListener('abort', function () { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); }); }
+                });
+            };
+            /* A link with href="#" inside a preview must not scroll the page, and a submit button must not submit it. */
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest ? e.target.closest('a[href="#"]') : null;
+                if (a && a.closest('[data-docs-playground], .bui-docs-example__preview')) { e.preventDefault(); }
+            });
+            document.addEventListener('submit', function (e) {
+                if (e.target.closest && e.target.closest('[data-docs-playground], .bui-docs-example__preview')) { e.preventDefault(); }
+            });
+        })();
+
+        (function () {
+            'use strict';
+            /* Example scripts (their code is shown in section 05). */
+            BUI.tags('#ex-keep', { keepInvalid: true, validate: function (value) { return /\d/.test(value) ? 'No digits allowed.' : true; } });
+            var form = document.getElementById('ex-form');
+            if (form) {
+                var out = document.getElementById('ex-form-out');
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var parts = [];
+                    new FormData(form).forEach(function (v, k) { parts.push(k + '=' + v); });
+                    out.textContent = 'Sent: ' + (parts.join('  ') || '(nothing)');
+                });
+                form.addEventListener('reset', function () { out.textContent = ''; });
+            }
+
+            var LANGS = '["Arabic","English","French","Spanish","German","Italian","Portuguese","Russian"]';
+            BUI_DOCS_PLAYGROUND.define('tags', {
+                title: 'Tags Input playground',
+                controls: [
+                    { type: 'radio-group', name: 'size', label: 'Size', default: 'md', options: [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }] },
+                    { type: 'select', name: 'color', label: 'Tag color', default: 'neutral',
+                      options: [{ value: 'neutral', label: 'Neutral' }, { value: 'primary', label: 'Primary' }, { value: 'secondary', label: 'Secondary' }, { value: 'success', label: 'Success' }, { value: 'warning', label: 'Warning' }, { value: 'danger', label: 'Danger' }, { value: 'info', label: 'Info' }] },
+                    { type: 'radio-group', name: 'variant', label: 'Tag variant', default: 'subtle', options: [{ value: 'subtle', label: 'Subtle' }, { value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }] },
+                    { type: 'select', name: 'addOn', label: 'Add on', default: 'enter separator',
+                      options: [{ value: 'enter separator', label: 'Enter and separator' }, { value: 'enter separator blur', label: 'Enter, separator and blur' }, { value: 'enter', label: 'Enter only' }] },
+                    { type: 'switch', name: 'unique', label: 'Unique', default: true },
+                    { type: 'range', name: 'max', label: 'Max tags (0 = no limit)', default: 0, min: 0, max: 10 },
+                    { type: 'range', name: 'maxLength', label: 'Max length (0 = no limit)', default: 0, min: 0, max: 20 },
+                    { type: 'switch', name: 'suggestions', label: 'Suggestions (languages)' },
+                    { type: 'radio-group', name: 'submit', label: 'Submit', default: 'csv', options: [{ value: 'csv', label: 'CSV' }, { value: 'array', label: 'Array (name[])' }] },
+                    { type: 'text', name: 'placeholder', label: 'Placeholder', default: 'Add a skill', maxLength: 24 },
+                    { type: 'switch', name: 'disabled', label: 'Disabled' }
+                ],
+                template: function (state, h) {
+                    var seed = ['php', 'laravel', 'css'].filter(function (t) { return state.maxLength === 0 || t.length <= state.maxLength; });
+                    if (state.max > 0) { seed = seed.slice(0, state.max); }
+                    var a = ' type="text" id="field" name="skills" data-bui-tags value="' + seed.join(',') + '"';
+                    if (state.size !== 'md') { a += ' data-bui-size="' + state.size + '"'; }
+                    if (state.color !== 'neutral') { a += ' data-bui-color="' + state.color + '"'; }
+                    if (state.variant !== 'subtle') { a += ' data-bui-variant="' + state.variant + '"'; }
+                    if (state.addOn !== 'enter separator') { a += ' data-bui-add-on="' + state.addOn + '"'; }
+                    if (!state.unique) { a += ' data-bui-unique="false"'; }
+                    if (state.max > 0) { a += ' data-bui-max="' + state.max + '"'; }
+                    if (state.maxLength > 0) { a += ' data-bui-max-length="' + state.maxLength + '"'; }
+                    if (state.suggestions) { a += " data-bui-suggestions='" + LANGS + "'"; }
+                    if (state.submit !== 'csv') { a += ' data-bui-submit="array"'; }
+                    if (state.placeholder) { a += ' data-bui-placeholder="' + h.escape(state.placeholder) + '"'; }
+                    if (state.disabled) { a += ' disabled'; }
+                    return '<label class="bui-form-label" for="field">Skills</label>\n<input' + a + '>';
+                },
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); }
+            });
+        })();
+    </script>
+</body>
+</html>

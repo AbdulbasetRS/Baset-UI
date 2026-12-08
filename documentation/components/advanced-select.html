@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advanced Select - Baset-UI Documentation</title>
+    <meta name="description" content="Advanced Select: create option, maximum choices, select all and clear all, option templates, choice count, sortable tags and saved choices for the remote mode, as options of the Select.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Advanced Select</h1>
+                    <p class="bui-docs-lead">The basic Select with more power when you ask for it: let the user create an option from the typed text, limit the choice, select or clear everything, draw options with an icon, a picture and a description, show a count instead of many tags, reorder the tags, and keep the choice while a remote list changes pages and searches.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+<p>Advanced Select is not a new file: these are <strong>opt-in options of <code>BUI.select</code></strong> in the Core (<code>baset-ui.css</code> and <code>baset-ui.js</code>). Every option is off by default, so a select that does not use them is drawn and behaves exactly as before (the basic Select page and its tests were run again after this change). The Extension of the icons is needed only for the <code>icon</code> of an option.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-icons.css"&gt; &lt;!-- only for option icons --&gt;
+
+&lt;label class="bui-form-label" for="tags"&gt;Tags&lt;/label&gt;
+&lt;select id="tags" name="tags[]" multiple data-bui-select
+        data-bui-searchable data-bui-create data-bui-max="5" data-bui-actions&gt;&lt;/select&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;</code></pre>
+<p><strong>Size decision (Core, with the reason).</strong> The Core grew by 26,072 bytes of JavaScript (5,422 gzip: 282,174 to 308,246 raw) and 3,116 bytes of CSS (512 gzip: 317,064 to 320,180 raw), measured with gzip level 9. This is over the 15 KB guideline of <code>CORE_ASSETS.md</code>, and the features are not needed by most pages, so by the size rule alone they would be an Extension. They were kept as options of the Core Select on purpose: every one of them works on the private state of the Select (the chosen values, the list that is drawn, the filtered items), which is not exported, so an Extension would first need a new public hook interface into Select (a larger change that was not asked for and that risks the basic Select). The same reasoning was used for Select itself in Task 17. <strong>Open question for the owner:</strong> if the weight of the Core matters more, the next step is to design that hook interface and move this code into <code>baset-ui-select-advanced.js</code>; the options and events documented here would not change.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+<p>Every option here is a real option or attribute documented below. <em>Templates</em> adds an icon and a description to each option (declared sample text). Try typing a new word with <em>Create option</em> on, reach the limit with <em>Max</em>, and reorder the tags with the mouse or with Alt and the arrow keys (focus a tag with the Left arrow).</p>
+<div data-docs-playground="advanced-select"></div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+<p>A multiple select that lets the user type a new option, limits the choice, offers Select all and Clear all, and shows a count when many options are chosen. The sample items are declared text.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="def-adv">Labels</label>
+    <select id="def-adv" name="labels" multiple data-bui-select data-bui-searchable data-bui-create data-bui-actions data-bui-clearable data-bui-placeholder="Choose or type a label">
+        <option value="bug" selected>Bug</option>
+        <option value="docs">Documentation</option>
+        <option value="feature">Feature</option>
+        <option value="help">Help wanted</option>
+    </select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="def-adv" name="labels" multiple data-bui-select
+        data-bui-searchable data-bui-create data-bui-actions data-bui-clearable
+        data-bui-placeholder="Choose or type a label"&gt;
+    &lt;option value="bug" selected&gt;Bug&lt;/option&gt;
+    &lt;option value="docs"&gt;Documentation&lt;/option&gt;
+    &lt;option value="feature"&gt;Feature&lt;/option&gt;
+    &lt;option value="help"&gt;Help wanted&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+</div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+<h3>Options</h3>
+<p>These add to the options of Select (searchable, clearable, placeholder, size, placement, closeOnSelect, url, perPage, debounce, loadMore). The ones that need multiple choice (<code>max</code>, <code>actions</code>, <code>countAfter</code>, <code>sortable</code>) are switched off with a Console warning on a single select, and <code>create</code> is switched off with a warning when the select is not searchable.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Advanced Select options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>create</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-create</code></td><td>Searchable only. When the typed text matches no option (and no choice), a last entry <em>Create "text"</em> appears. Choosing it adds an <code>&lt;option&gt;</code> and chooses it (single and multiple).</td></tr>
+<tr><td><code>max</code></td><td>number</td><td><code>0</code></td><td><code>data-bui-max</code></td><td>Multiple only. The most options that can be chosen (0 = no limit). At the limit the other options are marked <code>aria-disabled</code>, a message shows under the list, and Select all stops at the limit.</td></tr>
+<tr><td><code>actions</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-actions</code></td><td>Multiple only. "Select all" and "Clear all" in a header of the list. Select all takes every enabled option that is in the list now (the filtered ones; in remote mode the ones loaded so far).</td></tr>
+<tr><td><code>template</code></td><td>function</td><td><code>null</code></td><td>JavaScript only</td><td><code>(record) =&gt; Node | string</code>: the content of an option. A string is shown as text. See "Templates" in section 06.</td></tr>
+<tr><td><code>countAfter</code></td><td>number</td><td><code>0</code></td><td><code>data-bui-count-after</code></td><td>Multiple only. Above this many chosen options the tags are replaced by "n selected" (0 = never). Use it with <code>clearable</code> or Clear all so the choice can still be cleared.</td></tr>
+<tr><td><code>sortable</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-sortable</code></td><td>Multiple only. The tags can be reordered by dragging, or with the keyboard (section 08). The chosen order is <code>getValue()</code> and, for a form, the order of the submitted values.</td></tr>
+</tbody>
+</table>
+<h3>Option content</h3>
+<p>An option can carry more than a label. On a static select use attributes on the <code>&lt;option&gt;</code>; in <code>setOptions()</code> and in remote items use the same keys.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Option record fields</caption>
+<thead><tr><th scope="col">Field</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>icon</code></td><td><code>data-bui-icon</code></td><td>The name of a library icon (kebab-case, like <code>envelope</code>); it needs the icon Extension. Drawn as an <code>&lt;i class="bui-icon-regular bui-icon-..."&gt;</code>.</td></tr>
+<tr><td><code>avatar</code></td><td><code>data-bui-avatar</code></td><td>A picture URL: <code>http</code>, <code>https</code>, a relative path, or a raster <code>data:image/png|jpeg|gif|webp;base64</code>. Any other scheme (<code>javascript:</code>, SVG data) is refused with a warning. The image is drawn with an empty <code>alt</code> (decorative: the label is next to it).</td></tr>
+<tr><td><code>description</code></td><td><code>data-bui-description</code></td><td>A second line of text under the label, drawn as text.</td></tr>
+</tbody>
+</table>
+<h3>States</h3>
+<p>An option in a group of a disabled <code>optgroup</code>, or with <code>disabled</code>, stays disabled and is skipped by Select all, by the keyboard and by <code>max</code>. The create entry is italic. A dragged tag is raised, and the place where it would drop is marked with a bar (not by color alone: the bar is on the side of the neighbor tag). In forced-colors mode the marks use system colors.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+<h3>Create option</h3>
+<p>Type a word that is not in the list: <em>Create "word"</em> is the last entry. Enter chooses it. The new option becomes a real <code>&lt;option&gt;</code> and a <code>bui:select:create</code> event is fired (cancel <code>bui:select:beforecreate</code> to refuse a word).</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-create">Labels</label>
+    <select id="ex-create" name="labels" multiple data-bui-select data-bui-searchable data-bui-create data-bui-placeholder="Choose or type">
+        <option value="bug" selected>Bug</option><option value="docs">Documentation</option><option value="feature">Feature</option>
+    </select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="ex-create" name="labels" multiple data-bui-select
+        data-bui-searchable data-bui-create data-bui-placeholder="Choose or type"&gt;
+    &lt;option value="bug" selected&gt;Bug&lt;/option&gt;
+    &lt;option value="docs"&gt;Documentation&lt;/option&gt;
+    &lt;option value="feature"&gt;Feature&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+</div>
+<h3>Limit, Select all and Clear all</h3>
+<p>At most 3. Select all stops at the limit and the message says so; once the limit is reached the other options cannot be chosen (the keyboard skips them). Keyboard: Ctrl+A selects all and Ctrl+Shift+A clears the choice while the list is open.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-max">Up to three fruits</label>
+    <select id="ex-max" name="fruit" multiple data-bui-select data-bui-searchable data-bui-max="3" data-bui-actions data-bui-clearable data-bui-placeholder="Pick up to three">
+        <option>Apple</option><option>Banana</option><option>Cherry</option><option>Date</option><option>Elderberry</option><option>Fig</option>
+    </select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="ex-max" name="fruit" multiple data-bui-select
+        data-bui-searchable data-bui-max="3" data-bui-actions data-bui-clearable&gt;
+    &lt;option&gt;Apple&lt;/option&gt; &lt;option&gt;Banana&lt;/option&gt; &lt;option&gt;Cherry&lt;/option&gt;
+    &lt;option&gt;Date&lt;/option&gt; &lt;option&gt;Elderberry&lt;/option&gt; &lt;option&gt;Fig&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+</div>
+<h3>Groups and disabled options</h3>
+<p>Select all skips the disabled option and every option of the disabled group.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-groups">Food</label>
+    <select id="ex-groups" name="food" multiple data-bui-select data-bui-actions data-bui-placeholder="Pick food">
+        <optgroup label="Fruit"><option>Apple</option><option disabled>Banana (sold out)</option><option>Cherry</option></optgroup>
+        <optgroup label="Vegetables"><option>Carrot</option><option>Leek</option></optgroup>
+        <optgroup label="Out of season" disabled><option>Pumpkin</option><option>Squash</option></optgroup>
+    </select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="ex-groups" name="food" multiple data-bui-select data-bui-actions&gt;
+    &lt;optgroup label="Fruit"&gt;
+        &lt;option&gt;Apple&lt;/option&gt; &lt;option disabled&gt;Banana (sold out)&lt;/option&gt; &lt;option&gt;Cherry&lt;/option&gt;
+    &lt;/optgroup&gt;
+    &lt;optgroup label="Vegetables"&gt; &lt;option&gt;Carrot&lt;/option&gt; &lt;option&gt;Leek&lt;/option&gt; &lt;/optgroup&gt;
+    &lt;optgroup label="Out of season" disabled&gt; &lt;option&gt;Pumpkin&lt;/option&gt; &lt;option&gt;Squash&lt;/option&gt; &lt;/optgroup&gt;
+&lt;/select&gt;</code></pre>
+</div>
+<h3>Option templates: icon, description and avatar</h3>
+<p>Icons are library icons, the description is a second line, and the avatars are small pictures. In this page the avatar pictures are generated in the page script (declared: PNG data URIs with the initials); in your page use real URLs. All of it is inserted as text and attributes, never as HTML.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-tpl">Notify</label>
+    <select id="ex-tpl" name="notify" multiple data-bui-select data-bui-searchable data-bui-placeholder="People and channels">
+        <option value="sara" data-bui-avatar="img/sara.png" data-bui-description="Designer">Sara</option>
+        <option value="omar" data-bui-avatar="img/omar.png" data-bui-description="Engineer">Omar</option>
+        <option value="mail" data-bui-icon="envelope" data-bui-description="Send an email">Email</option>
+        <option value="bell" data-bui-icon="bell" data-bui-description="Push notification">Alert</option>
+    </select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="ex-tpl" name="notify" multiple data-bui-select data-bui-searchable&gt;
+    &lt;option value="sara" data-bui-avatar="img/sara.png" data-bui-description="Designer"&gt;Sara&lt;/option&gt;
+    &lt;option value="mail" data-bui-icon="envelope" data-bui-description="Send an email"&gt;Email&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+</div>
+<h3>Count instead of tags</h3>
+<p>From the third choice on, "n selected" replaces the tags (here <code>countAfter</code> is 2).</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-count">Months</label>
+    <select id="ex-count" name="months" multiple data-bui-select data-bui-count-after="2" data-bui-clearable data-bui-placeholder="Pick months">
+        <option selected>January</option><option selected>February</option><option>March</option><option>April</option><option>May</option>
+    </select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="ex-count" name="months" multiple data-bui-select
+        data-bui-count-after="2" data-bui-clearable&gt;...&lt;/select&gt;</code></pre>
+</div>
+<h3>Sortable tags</h3>
+<p>Drag a tag, or focus a tag with the Left arrow (Right in RTL) and press Alt with an arrow. For a form, the selected options swap places so the native order follows the tags.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-sort">Priority order</label>
+    <select id="ex-sort" name="priority" multiple data-bui-select data-bui-searchable data-bui-sortable data-bui-placeholder="Pick and reorder">
+        <option selected>Design</option><option selected>Build</option><option selected>Test</option><option selected>Ship</option><option>Review</option>
+    </select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="ex-sort" name="priority" multiple data-bui-select
+        data-bui-searchable data-bui-sortable&gt;
+    &lt;option selected&gt;Design&lt;/option&gt; &lt;option selected&gt;Build&lt;/option&gt;
+    &lt;option selected&gt;Test&lt;/option&gt;   &lt;option selected&gt;Ship&lt;/option&gt; &lt;option&gt;Review&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+</div>
+<h3>Remote: the choice survives pages and searches</h3>
+<p>Open it, choose from the first page, scroll to load the next page, then type to search: what you chose stays chosen (and stays an <code>&lt;option selected&gt;</code> in the form) even when it is not in the list that is shown. Limit 6. The data is the countries fixture (declared).</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-remote">Countries</label>
+    <select id="ex-remote" name="countries" multiple data-bui-select="remote" data-bui-url="api/countries" data-bui-per-page="15" data-bui-searchable data-bui-actions data-bui-max="6" data-bui-clearable data-bui-placeholder="Search countries"></select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="ex-remote" name="countries" multiple data-bui-select="remote"
+        data-bui-url="api/countries" data-bui-per-page="15"
+        data-bui-searchable data-bui-actions data-bui-max="6" data-bui-clearable&gt;&lt;/select&gt;</code></pre>
+</div>
+<h3>A large list</h3>
+<p>10,000 generated options ("Item 1" to "Item 10000", declared). With <code>countAfter</code> the "Select all" button does not have to draw ten thousand tags.</p>
+<div class="bui-docs-example">
+    <div class="bui-docs-example__preview">
+<div class="bui-form-group">
+    <label class="bui-form-label" for="ex-big">10,000 items</label>
+    <select id="ex-big" name="big" multiple data-bui-select data-bui-searchable data-bui-actions data-bui-count-after="3" data-bui-clearable data-bui-placeholder="Search 10,000 items"></select>
+</div>
+    </div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;select id="ex-big" name="big" multiple data-bui-select
+        data-bui-searchable data-bui-actions data-bui-count-after="3"&gt;
+    &lt;!-- 10,000 options --&gt;
+&lt;/select&gt;</code></pre>
+</div>
+
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+<p>These options and events extend the ones of <a href="select.html">Select</a>; the rest of the API is unchanged. All events are fired on the native <code>&lt;select&gt;</code> and bubble.</p>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Advanced Select methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>selectAll()</code></td><td>instance</td><td>New in Task 25. Same as the "Select all" button (multiple only).</td></tr>
+<tr><td><code>getValue()</code></td><td>string | array</td><td>In multiple mode the order is the chosen order (reordered tags change it).</td></tr>
+<tr><td><code>setValue(list)</code></td><td>instance</td><td>With <code>max</code>, only the first <code>max</code> values are kept (a warning in the Console).</td></tr>
+</tbody>
+</table>
+<h3>Events</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Advanced Select events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>bui:select:beforecreate</code></td><td>event</td><td>Cancelable. <code>detail</code>: <code>value</code>, <code>label</code>, <code>source</code>. Call <code>preventDefault()</code> to refuse the new option.</td></tr>
+<tr><td><code>bui:select:create</code></td><td>event</td><td>A new option was created (not fired when the word already was an option): <code>value</code>, <code>label</code>, <code>source</code>. A <code>change</code> follows.</td></tr>
+<tr><td><code>bui:select:limit</code></td><td>event</td><td>The user tried to go over <code>max</code> (choosing, creating, or Select all): <code>max</code>, <code>source</code>.</td></tr>
+<tr><td><code>bui:select:reorder</code></td><td>event</td><td>The tags were reordered: <code>value</code> (the new order), <code>from</code>, <code>to</code>, <code>source</code>. A <code>change</code> follows.</td></tr>
+</tbody>
+</table>
+<h3>Templates</h3>
+<p>For content that attributes cannot express, give <code>template</code> a function. It gets the option record <code>{ value, label, description, icon, avatar, disabled, group }</code> and returns a DOM element you built, or a string. <strong>A string is always shown as text, never as HTML</strong>; to draw markup, build elements with <code>createElement</code> and <code>textContent</code>. An error in the function is logged and the label is used.</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>BUI.select('#people', {
+    searchable: true,
+    template: function (rec) {
+        var row = document.createElement('span');
+        var name = document.createElement('strong');
+        name.textContent = rec.label;            // text, not HTML
+        var note = document.createElement('small');
+        note.textContent = rec.description;
+        row.append(name, ' ', note);
+        return row;
+    }
+});</code></pre>
+<h3>Create option</h3>
+<p>For a static select the new option is appended to the <code>&lt;select&gt;</code> as a normal <code>&lt;option&gt;</code> and stays there after <code>destroy()</code>. For a remote select it exists only as a choice (a remote option that was created and later removed from the choice is gone). The value of a created option is the typed text (trimmed). If an option with that value already exists, it is chosen instead of creating another.</p>
+<h3>Reordering and the form</h3>
+<p>The submitted order of a native <code>&lt;select multiple&gt;</code> is the order of its options, so after a reorder the chosen options swap places in the DOM to follow the tags (only when they share the same parent). When the chosen options are in different groups the native order is not changed (an Info message in the Console) and <code>getValue()</code> keeps the chosen order. A remote select writes its chosen options in the chosen order.</p>
+<h3>Remote and saved choices</h3>
+<p>The chosen options are kept in the Select itself, not in the list: a new page, a new search, or closing and opening the list never loses them, and every chosen value is an <code>&lt;option selected&gt;</code> in the form (see the remote example). Select all takes only what is loaded and shown.</p>
+<h3>Performance (measured)</h3>
+<p>Chromium (headless, this machine, so only a relative guide). The list is drawn in chunks of 100 as you scroll, so opening and typing do not depend on the size.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Large list measurements</caption>
+<thead><tr><th scope="col">Options</th><th scope="col">init</th><th scope="col">open the list</th><th scope="col">type "99" (filter)</th><th scope="col">Select all (tags)</th><th scope="col">Select all (countAfter 3)</th></tr></thead>
+<tbody>
+<tr><td>1,000</td><td>7 ms</td><td>17 ms</td><td>33 ms</td><td>54 ms</td><td>-</td></tr>
+<tr><td>10,000</td><td>49 ms</td><td>19 ms</td><td>33 ms</td><td>583 ms</td><td>151 ms</td></tr>
+<tr><td>50,000</td><td>255 ms</td><td>56 ms</td><td>33 ms</td><td>1,849 ms</td><td>-</td></tr>
+</tbody>
+</table>
+<p><strong>Decision on windowing (Virtual List): not implemented.</strong> Opening and filtering stay under 60 ms up to 50,000 options, so the 100-option chunks are enough. Two costs remain and are documented: every option the user scrolls past stays in the DOM (about 3,100 nodes after 30 scroll steps), and Select all on a very large list draws one tag per option unless <code>countAfter</code> is set. If lists beyond tens of thousands are needed, a windowed list is a separate task.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+<ul>
+<li>The actions header, the "n selected" text and the tags wrap and cut with an ellipsis; nothing makes the page scroll sideways.</li>
+<li>Option icons and avatars are a fixed 1.5 rem box; long labels wrap inside the option.</li>
+<li>Sortable tags use <code>touch-action: none</code> so a finger can drag them; a touch that starts on a tag does not scroll the page. Start the scroll from the empty part of the field, or turn <code>sortable</code> off for a field that must scroll with the finger. Touch dragging was only simulated, not tried on a device.</li>
+<li>Checked at 320, 480, 576, 768, 992, 1200, 1600 and 1920 px: no horizontal overflow.</li>
+</ul>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+<p>Everything of the <a href="select.html#accessibility">Select accessibility design</a> (combobox and listbox, <code>aria-activedescendant</code>, live region) still applies. What the advanced options add:</p>
+<h3>Keyboard</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Advanced Select keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Behavior</th></tr></thead>
+<tbody>
+<tr><td>Ctrl+A (Cmd+A)</td><td>List open, multiple, <code>actions</code>, no text in the search field: selects all (like the button).</td></tr>
+<tr><td>Ctrl+Shift+A</td><td>Same conditions: clears the choice.</td></tr>
+<tr><td>Left (Right in RTL)</td><td><code>sortable</code>, list closed, search field empty (or not searchable): focuses the last tag.</td></tr>
+<tr><td>Left / Right on a tag</td><td>Moves the focus to the previous or next tag; past the last tag it returns to the select.</td></tr>
+<tr><td>Alt + Left / Alt + Right</td><td>On a focused tag: moves it one place. The new position is announced.</td></tr>
+<tr><td>Home / End</td><td>On a tag: first or last tag.</td></tr>
+<tr><td>Delete / Backspace</td><td>On a tag: removes it and focuses a neighbor.</td></tr>
+<tr><td>Down, Up, Escape, Enter, Space</td><td>On a tag: returns to the select (Down also opens the list).</td></tr>
+</tbody>
+</table>
+<h3>ARIA</h3>
+<ul>
+<li><strong>Create:</strong> the create entry is an ordinary <code>option</code> with the text <em>Create "word"</em>, and its creation is announced ("word created").</li>
+<li><strong>Limit:</strong> options that cannot be chosen are <code>aria-disabled="true"</code>; the message under the list is a text line and the limit is announced when a choice is refused.</li>
+<li><strong>Actions:</strong> two real <code>button</code>s with names; they are out of the Tab order, like the tag remove buttons (the keyboard alternatives are Ctrl+A and Ctrl+Shift+A, and Backspace or the clear button).</li>
+<li><strong>Option content:</strong> the description is part of the option's name; icons are <code>aria-hidden</code> and avatars have an empty <code>alt</code>.</li>
+<li><strong>Sortable:</strong> tags get <code>tabindex="-1"</code> and <code>aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"</code>; moves are announced ("Fourth moved to position 3 of 4"). Dragging has this keyboard alternative.</li>
+<li><strong>Count:</strong> "n selected" is plain text in the control; the tags are not in the page while it shows.</li>
+</ul>
+<h3>Screen reader</h3>
+<p><strong>Not tested with a screen reader.</strong> The announcements go through the Select live region (<code>role="status"</code>, polite) and their texts were checked in the DOM. Known limits:</p>
+<ul>
+<li>In a <em>not searchable</em> sortable select the tags are inside the element that has <code>role="combobox"</code>, which ARIA does not describe as a pattern; the keyboard sort works but screen reader behavior is unverified. The searchable select keeps the tags outside the combobox.</li>
+<li>Groups are drawn as before: the group heading is a visible label and a <code>role="group"</code>.</li>
+<li>The tag remove buttons and the actions are not in the Tab order, as in Select.</li>
+<li>Select all selects the options that are in the list (the loaded and filtered ones), which can differ from what the user expects in a remote select.</li>
+</ul>
+                    </section>
+
+                </div>
+                <!-- Previous / Next links are appended here by docs.js from the order in nav.js. -->
+            </div>
+            <!-- "On this page" is appended here by docs.js (visible from the XL breakpoint). -->
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            /* ---- Documentation fixture server (declared): answers fetch() for "api/countries" from the static JSON file. ---- */
+            var realFetch = window.fetch.bind(window);
+            var dataUrl = new URL('../../documentation/assets/data/select-countries.json', document.baseURI).toString();
+            var cache = null;
+            function all() { return cache ? Promise.resolve(cache) : realFetch(dataUrl).then(function (r) { return r.json(); }).then(function (d) { cache = d; return d; }); }
+            window.fetch = function (input, init) {
+                var url = new URL(typeof input === 'string' ? input : input.url, document.baseURI);
+                if (!/\/api\/countries$/.test(url.pathname)) { return realFetch(input, init); }
+                var signal = init && init.signal;
+                return new Promise(function (resolve, reject) {
+                    var timer = setTimeout(function () {
+                        all().then(function (list) {
+                            var q = (url.searchParams.get('search') || '').toLowerCase();
+                            var page = Number(url.searchParams.get('page')) || 1;
+                            var per = Number(url.searchParams.get('perPage')) || 20;
+                            var hits = list.filter(function (o) { return !q || o.label.toLowerCase().indexOf(q) > -1; });
+                            resolve(new Response(JSON.stringify({ items: hits.slice((page - 1) * per, page * per), total: hits.length }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                        }, reject);
+                    }, 350);
+                    if (signal) { signal.addEventListener('abort', function () { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); }); }
+                });
+            };
+            /* A link with href="#" inside a preview must not scroll the page, and a submit button must not submit it. */
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest ? e.target.closest('a[href="#"]') : null;
+                if (a && a.closest('[data-docs-playground], .bui-docs-example__preview')) { e.preventDefault(); }
+            });
+            document.addEventListener('submit', function (e) {
+                if (e.target.closest && e.target.closest('[data-docs-playground], .bui-docs-example__preview')) { e.preventDefault(); }
+            });
+        })();
+
+        (function () {
+            'use strict';
+            /* ---- Fixtures (declared) used by the examples ---- */
+            function avatar(letters, color) {
+                var c = document.createElement('canvas'); c.width = 48; c.height = 48;
+                var g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, 48, 48);
+                g.fillStyle = '#ffffff'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(letters, 24, 26);
+                return c.toDataURL('image/png');
+            }
+            var tpl = document.getElementById('ex-tpl');
+            if (tpl) {
+                tpl.options[0].setAttribute('data-bui-avatar', avatar('SA', '#0b5cab'));
+                tpl.options[1].setAttribute('data-bui-avatar', avatar('OM', '#0f766e'));
+            }
+            var big = document.getElementById('ex-big');
+            if (big) { var parts = []; for (var i = 1; i <= 10000; i++) { parts.push('<option value="' + i + '">Item ' + i + '</option>'); } big.innerHTML = parts.join(''); }
+            BUI.init(document);
+
+            var BASE = ['inbox', 'starred', 'drafts', 'sent', 'archive', 'spam'];
+            var LABELS = { inbox: 'Inbox', starred: 'Starred', drafts: 'Drafts', sent: 'Sent', archive: 'Archive', spam: 'Spam' };
+            var ICONS = { inbox: 'envelope', starred: 'star', drafts: 'pencil-simple', sent: 'upload-simple', archive: 'download-simple', spam: 'trash' };
+            var NOTES = { inbox: 'New messages', starred: 'Marked as important', drafts: 'Not sent yet', sent: 'Delivered', archive: 'Kept for later', spam: 'Filtered out' };
+            BUI_DOCS_PLAYGROUND.define('advanced-select', {
+                title: 'Advanced Select playground',
+                controls: [
+                    { type: 'switch', name: 'searchable', label: 'Searchable', default: true },
+                    { type: 'switch', name: 'create', label: 'Create option (needs searchable)', default: true },
+                    { type: 'range', name: 'max', label: 'Max (0 = no limit)', default: 0, min: 0, max: 6 },
+                    { type: 'switch', name: 'actions', label: 'Select all / Clear all', default: true },
+                    { type: 'range', name: 'countAfter', label: 'Show a count after (0 = never)', default: 0, min: 0, max: 5 },
+                    { type: 'switch', name: 'sortable', label: 'Sortable tags' },
+                    { type: 'switch', name: 'templates', label: 'Templates (icon and description)' },
+                    { type: 'switch', name: 'clearable', label: 'Clearable' },
+                    { type: 'radio-group', name: 'size', label: 'Size', default: 'md', options: [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }] },
+                    { type: 'switch', name: 'disabled', label: 'Disabled' }
+                ],
+                template: function (state) {
+                    var a = ' id="field" name="folders" multiple data-bui-select';
+                    if (state.searchable) { a += ' data-bui-searchable'; }
+                    if (state.create && state.searchable) { a += ' data-bui-create'; }
+                    if (state.max > 0) { a += ' data-bui-max="' + state.max + '"'; }
+                    if (state.actions) { a += ' data-bui-actions'; }
+                    if (state.countAfter > 0) { a += ' data-bui-count-after="' + state.countAfter + '"'; }
+                    if (state.sortable) { a += ' data-bui-sortable'; }
+                    if (state.clearable) { a += ' data-bui-clearable'; }
+                    if (state.size !== 'md') { a += ' data-bui-size="' + state.size + '"'; }
+                    a += ' data-bui-placeholder="Pick folders"';
+                    if (state.disabled) { a += ' disabled'; }
+                    var chosen = state.max > 0 ? Math.min(2, state.max) : 2;
+                    var out = '<label class="bui-form-label" for="field">Folders</label>\n<select' + a + '>\n';
+                    BASE.forEach(function (key, i) {
+                        var o = '    <option value="' + key + '"';
+                        if (i < chosen) { o += ' selected'; }
+                        if (state.templates) { o += ' data-bui-icon="' + ICONS[key] + '" data-bui-description="' + NOTES[key] + '"'; }
+                        out += o + '>' + LABELS[key] + '</option>\n';
+                    });
+                    return out + '</select>';
+                },
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); }
+            });
+        })();
+    </script>
+</body>
+</html>
