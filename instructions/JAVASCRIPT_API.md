@@ -165,3 +165,9 @@ BUI.{camelCaseName}.{variant}(target, options?)
 - **الأحداث** على الحقل الأصلي وتصعد: `bui:tags:add` (`value` و`label` و`index` و`source`) و`remove` و`invalid` (`value` و`reason`: `duplicate|max|minLength|maxLength|invalid|required` و`message` و`kept` و`source`) و`change` (`value` و`tags` و`source: user|api`، وتسبقها `input` و`change` الأصليان عند تغيير المستخدم) و`search` (`query`) و`beforeopen` و`beforeclose` (قابلان للإلغاء) و`open` و`close` للاقتراحات. أسماء بلا شرطة.
 - **اقتراحات Remote:** `GET url?page=1&perPage=20&search=text` والاستجابة `{ items: [{ value, label, disabled? }], total }` (نفس عقد Select).
 - **Advanced Select** خيارات على `BUI.select` (الأنواع من القيم الافتراضية): `create` (false، يحتاج `searchable`) و`max` (0) و`actions` (false) و`template` (`null`، JavaScript فقط: `(rec) => Node | string`، `rec`: `value` و`label` و`description` و`icon` و`avatar` و`disabled` و`group`) و`countAfter` (0) و`sortable` (false). `max` و`actions` و`countAfter` و`sortable` تحتاج `<select multiple>` (وإلا تحذير وتُطفأ). المقابل `data-bui-create` و`data-bui-max` و`data-bui-actions` و`data-bui-count-after` و`data-bui-sortable`. حقول السجل `icon` و`avatar` و`description` (سمات `data-bui-*` على `<option>`، أو في `setOptions()` وعناصر Remote). طريقة جديدة: `selectAll()`. أحداث جديدة على `<select>` وتصعد: `bui:select:beforecreate` (قابل للإلغاء؛ `value` و`label` و`source`) و`create` و`limit` (`max` و`source`) و`reorder` (`value` و`from` و`to` و`source`).
+
+## إضافات Task 26 (File Upload، Extension)
+- `BUI.upload(el, options)` (`data-bui-upload`): `addFiles/remove/start/cancel/retry/clear/getFiles/destroy`.
+- الأحداث `bui:upload:add|reject|start|progress|success|error|complete`.
+- `transformFile` أو `beforeUpload(file)`: يرجع Blob أو `false` أو Promise.
+- الرفع بـ `XMLHttpRequest` (لتقدم الرفع)، `multipart/form-data`، وأي 2xx نجاح.

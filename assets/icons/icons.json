@@ -833,6 +833,72 @@
         "gallery",
         "landscape"
       ]
+    },
+    {
+      "name": "file",
+      "directional": false,
+      "categories": [
+        "office & editing"
+      ],
+      "tags": [
+        "file",
+        "document"
+      ]
+    },
+    {
+      "name": "file-image",
+      "directional": false,
+      "categories": [
+        "office & editing"
+      ],
+      "tags": [
+        "file",
+        "picture"
+      ]
+    },
+    {
+      "name": "file-video",
+      "directional": false,
+      "categories": [
+        "office & editing"
+      ],
+      "tags": [
+        "file",
+        "movie"
+      ]
+    },
+    {
+      "name": "file-audio",
+      "directional": false,
+      "categories": [
+        "office & editing"
+      ],
+      "tags": [
+        "file",
+        "sound"
+      ]
+    },
+    {
+      "name": "file-pdf",
+      "directional": false,
+      "categories": [
+        "office & editing"
+      ],
+      "tags": [
+        "file",
+        "pdf"
+      ]
+    },
+    {
+      "name": "file-archive",
+      "directional": false,
+      "categories": [
+        "office & editing"
+      ],
+      "tags": [
+        "file",
+        "zip"
+      ]
     }
   ]
 }

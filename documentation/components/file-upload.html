@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>File Upload - Baset-UI Documentation</title>
+    <meta name="description" content="File upload with queue, progress and validation.">
+    
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+<link rel="stylesheet" href="../../assets/css/extensions/baset-ui-upload.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+<link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>File Upload</h1>
+                    <p class="bui-docs-lead">Choose or drop files, validate them, and upload with progress.</p>
+                </header>
+
+                <div class="bui-docs-content"><section class="bui-docs-section" aria-labelledby="installation-include"><h2 id="installation-include">01. Installation &amp; Include</h2><pre class="bui-docs-code" data-lang="html"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;assets/css/baset-ui.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;assets/css/extensions/baset-ui-icons.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;assets/css/extensions/baset-ui-upload.css&quot;&gt;
+&lt;script src=&quot;assets/js/baset-ui.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;assets/js/extensions/baset-ui-upload.js&quot;&gt;&lt;/script&gt;</code></pre><div class="bui-docs-callout bui-docs-callout--warning" role="note"><p class="bui-docs-callout__title">Warning</p><p>Browser checks are not security. The server must validate the type, size and content of every file.</p></div></section><section class="bui-docs-section" aria-labelledby="customize"><h2 id="customize">02. Customize</h2><p>Every documented option has a control. This static site has no upload server: with a URL set, uploads here fail unless the URL accepts the request. Hooks are JavaScript only.</p><div data-docs-playground="upload"></div></section><section class="bui-docs-section" aria-labelledby="default"><h2 id="default">03. Default</h2><p>Without <code>url</code> (form mode) the files stay on the native input and are sent with the form.</p><div class="bui-docs-example"><div class="bui-docs-example__preview"><div data-bui-upload><input type="file" multiple aria-label="Files"></div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-upload&gt;
+  &lt;input type=&quot;file&quot; name=&quot;files&quot; multiple&gt;
+&lt;/div&gt;</code></pre></div></section><section class="bui-docs-section" aria-labelledby="variants-options"><h2 id="variants-options">04. Variants &amp; Options</h2><h3>Modes</h3><p>Without <code>url</code> (form mode) files stay on the native input and are submitted with the form. With <code>url</code> the component uploads them itself and empties the input, so the form does not submit the files or the server response.</p><h3>File states</h3><table class="bui-docs-table"><caption class="bui-docs-sr-only">File states</caption><thead><tr><th scope="col">State</th><th scope="col">Actions</th></tr></thead><tbody><tr><td>queued</td><td>Remove</td></tr><tr><td>uploading</td><td>Cancel, Remove</td></tr><tr><td>done</td><td>Remove</td></tr><tr><td>error</td><td>Retry, Remove</td></tr><tr><td>canceled</td><td>Retry, Remove</td></tr></tbody></table><h3>Options</h3><table class="bui-docs-table"><caption class="bui-docs-sr-only">Options</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead><tbody><tr><td>url</td><td>string</td><td>""</td><td>data-bui-url</td><td>Upload target</td></tr><tr><td>fieldName</td><td>string</td><td>"file"</td><td>data-bui-field-name</td><td>Multipart field name</td></tr><tr><td>accept</td><td>string</td><td>""</td><td>data-bui-accept</td><td>Extensions and MIME types; falls back to the input accept</td></tr><tr><td>maxSize</td><td>number</td><td>0</td><td>data-bui-max-size</td><td>Bytes per file; 0 is unlimited</td></tr><tr><td>maxTotalSize</td><td>number</td><td>0</td><td>data-bui-max-total-size</td><td>Bytes in the list; 0 is unlimited</td></tr><tr><td>maxFiles</td><td>number</td><td>0</td><td>data-bui-max-files</td><td>Files in the list; 0 is unlimited. Without multiple the limit is 1</td></tr><tr><td>concurrency</td><td>number</td><td>2</td><td>data-bui-concurrency</td><td>Parallel uploads</td></tr><tr><td>auto</td><td>boolean</td><td>true</td><td>data-bui-auto</td><td>Upload as soon as files are added</td></tr><tr><td>headers</td><td>object</td><td>{}</td><td>data-bui-headers (JSON)</td><td>Extra request headers</td></tr><tr><td>data</td><td>object</td><td>{}</td><td>data-bui-data (JSON)</td><td>Extra form fields</td></tr><tr><td>withCredentials</td><td>boolean</td><td>false</td><td>data-bui-with-credentials</td><td>Cross-origin credentials</td></tr><tr><td>directory</td><td>boolean</td><td>false</td><td>data-bui-directory</td><td>Folder picker</td></tr><tr><td>paste</td><td>boolean</td><td>false</td><td>data-bui-paste</td><td>Paste images while focus is inside</td></tr><tr><td>notify</td><td>boolean</td><td>false</td><td>data-bui-notify</td><td>Toast on success or failure</td></tr><tr><td>beforeUpload</td><td>function</td><td>null</td><td>JavaScript only</td><td>Receives the File; returns a File, Blob, false (cancel) or a Promise</td></tr><tr><td>transformFile</td><td>function</td><td>null</td><td>JavaScript only</td><td>Same contract; takes precedence over beforeUpload</td></tr></tbody></table><p>The native <code>multiple</code>, <code>disabled</code> and <code>required</code> attributes of the input are respected. With <code>url</code>, <code>required</code> blocks submission until a file is done and nothing is still uploading.</p><h3>File type icons</h3><p>Images show a thumbnail (the image icon if it cannot be decoded). Video, audio, PDF and archive files have their own icon; anything else uses the generic file icon. The icons extension stylesheet is required.</p><h3>Known limitations</h3><ul><li>Dropped folders are not read.</li><li>No chunked or resumable upload.</li></ul></section><section class="bui-docs-section" aria-labelledby="examples"><h2 id="examples">05. Examples</h2><h3>Required in a form</h3><div class="bui-docs-example"><div class="bui-docs-example__preview"><div data-bui-upload>
+  <input type="file" name="files" aria-label="Required in a form" multiple required>
+</div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-upload&gt;
+  &lt;input type=&quot;file&quot; name=&quot;files&quot; aria-label=&quot;Required in a form&quot; multiple required&gt;
+&lt;/div&gt;</code></pre></div><h3>Images with limits and paste</h3><div class="bui-docs-example"><div class="bui-docs-example__preview"><div data-bui-upload data-bui-accept="image/*" data-bui-max-size="1048576" data-bui-max-total-size="3145728" data-bui-max-files="3" data-bui-paste="true">
+  <input type="file" name="files" aria-label="Images with limits and paste" multiple>
+</div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-upload data-bui-accept=&quot;image/*&quot; data-bui-max-size=&quot;1048576&quot; data-bui-max-total-size=&quot;3145728&quot; data-bui-max-files=&quot;3&quot; data-bui-paste=&quot;true&quot;&gt;
+  &lt;input type=&quot;file&quot; name=&quot;files&quot; aria-label=&quot;Images with limits and paste&quot; multiple&gt;
+&lt;/div&gt;</code></pre></div><h3>Manual upload with a transform</h3><pre class="bui-docs-code" data-lang="javascript"><code>const upload = BUI.upload(&#x27;#files&#x27;, {
+    url: &#x27;/upload&#x27;,
+    auto: false,
+    headers: { &#x27;X-CSRF-TOKEN&#x27;: token },
+    transformFile: (file) =&gt; Promise.resolve(file)
+});
+document.querySelector(&#x27;#send&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; upload.start());</code></pre></section><section class="bui-docs-section" aria-labelledby="javascript-api"><h2 id="javascript-api">06. JavaScript API</h2><pre class="bui-docs-code" data-lang="javascript"><code>const upload = BUI.upload(&#x27;#el&#x27;, { url: &#x27;/upload&#x27; });</code></pre><table class="bui-docs-table"><caption class="bui-docs-sr-only">Methods</caption><thead><tr><th scope="col">Method</th><th scope="col">Description</th></tr></thead><tbody><tr><td>addFiles(files)</td><td>Validate and add a FileList or array</td></tr><tr><td>remove(id)</td><td>Remove a file and abort its request</td></tr><tr><td>start()</td><td>Upload all queued files</td></tr><tr><td>cancel(id)</td><td>Cancel one file; without id, all pending</td></tr><tr><td>retry(id)</td><td>Retry a failed or canceled file</td></tr><tr><td>clear()</td><td>Remove all files</td></tr><tr><td>getFiles()</td><td>Array of { id, file, status, progress, response }</td></tr><tr><td>destroy()</td><td>Abort, release previews and restore the markup</td></tr></tbody></table><table class="bui-docs-table"><caption class="bui-docs-sr-only">Events</caption><thead><tr><th scope="col">Event</th><th scope="col">detail</th></tr></thead><tbody><tr><td>bui:upload:add</td><td>file record</td></tr><tr><td>bui:upload:reject</td><td>{ file, reason: type, size, count or total }</td></tr><tr><td>bui:upload:start</td><td>file record</td></tr><tr><td>bui:upload:progress</td><td>file record</td></tr><tr><td>bui:upload:success</td><td>file record</td></tr><tr><td>bui:upload:error</td><td>file record</td></tr><tr><td>bui:upload:complete</td><td>{ files }, when the queue drains</td></tr></tbody></table><h3>Server contract</h3><p>A multipart/form-data POST per file, sent with XMLHttpRequest because it reports upload progress. Any 2xx status is success. A JSON body such as <code>{ "id": 1, "url": "..." }</code> is parsed into <code>response</code>; other text is kept as is.</p></section><section class="bui-docs-section" aria-labelledby="responsive-behavior"><h2 id="responsive-behavior">07. Responsive Behavior</h2><p>The same single column from 320px up: thumbnail beside the name and size, then the actions and progress bar on their own rows. Long names and button labels wrap. There are no breakpoint variants.</p></section><section class="bui-docs-section" aria-labelledby="accessibility"><h2 id="accessibility">08. Accessibility</h2><h3>Keyboard</h3><p>Tab reaches the drop zone and each file action; Enter or Space activates them. Dragging is never required. After removal, focus moves to a neighboring file or the drop zone.</p><h3>ARIA</h3><p>The drop zone and actions are native buttons, action names include the file name, the list is labeled, and each progress bar has role progressbar named after its file.</p><h3>Screen reader</h3><p>A status region announces additions, the halfway point and the result. Not tested with a screen reader.</p></section>
+
+                </div>
+                
+            </div>
+            
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+<script src="../../assets/js/extensions/baset-ui-upload.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+<script src="../../documentation/assets/js/playground.js"></script>
+<script>
+BUI_DOCS_PLAYGROUND.define('upload', (function () {
+    var hook = '';
+    function box(n, l, d) { return { type: 'checkbox', name: n, label: l, default: !!d }; }
+    function num(n, l, d, max) { return { type: 'number', name: n, label: l, default: d || 0, min: 0, max: max }; }
+    function text(n, l, d) { return { type: 'text', name: n, label: l, default: d || '' }; }
+    return {
+        controls: [text('url', 'url'), text('fieldName', 'fieldName', 'file'), text('accept', 'accept'),
+            num('maxSize', 'maxSize (bytes)'), num('maxTotalSize', 'maxTotalSize (bytes)'), num('maxFiles', 'maxFiles', 0, 20),
+            num('concurrency', 'concurrency', 2, 6), box('auto', 'auto', true), box('headers', 'headers (sample)'), box('data', 'data (sample)'),
+            box('withCredentials', 'withCredentials'), box('directory', 'directory'), box('paste', 'paste'), box('notify', 'notify'),
+            { type: 'select', name: 'hook', label: 'Hook', default: '', options: [{ value: '', label: 'None' }, { value: 'beforeUpload', label: 'beforeUpload' }, { value: 'transformFile', label: 'transformFile' }] },
+            box('multiple', 'multiple', true), box('required', 'required'), box('disabled', 'disabled')],
+        template: function (s, h) {
+            var a = '';
+            function add(n, v) { a += ' data-bui-' + n + '="' + h.escape(String(v)) + '"'; }
+            if (s.url) add('url', s.url);
+            if (s.fieldName && s.fieldName !== 'file') add('field-name', s.fieldName);
+            if (s.accept) add('accept', s.accept);
+            if (s.maxSize) add('max-size', s.maxSize);
+            if (s.maxTotalSize) add('max-total-size', s.maxTotalSize);
+            if (s.maxFiles) add('max-files', s.maxFiles);
+            if (s.concurrency !== 2) add('concurrency', s.concurrency);
+            if (!s.auto) add('auto', false);
+            if (s.headers) add('headers', '{"X-Sample":"1"}');
+            if (s.data) add('data', '{"folder":"sample"}');
+            if (s.withCredentials) add('with-credentials', true);
+            ['directory', 'paste', 'notify'].forEach(function (n) { if (s[n]) add(n, true); });
+            var input = '<input type="file" name="files" aria-label="Files"' + ['multiple', 'required', 'disabled'].filter(function (n) { return s[n]; }).map(function (n) { return ' ' + n; }).join('') + '>';
+            return { html: '<div id="files"' + (s.hook ? '' : ' data-bui-upload') + a + '>\n  ' + input + '\n</div>',
+                js: s.hook ? "BUI.upload('#files', {\n    " + s.hook + ": (file) => file\n});" : '' };
+        },
+        beforeRender: function (f) { BUI.destroy(f); },
+        afterRender: function (f, s) {
+            var el = f.querySelector('#files'), o = {};
+            if (s.hook) { o[s.hook] = function (file) { return file; }; BUI.upload(el, o); } else { BUI.init(f); }
+        }
+    };
+})());
+</script>
+</body>
+</html>

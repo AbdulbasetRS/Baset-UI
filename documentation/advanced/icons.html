@@ -176,12 +176,12 @@ node tools/build-icons.js --check</code></pre>
 
 <section class="bui-docs-section" aria-labelledby="performance">
 <h2 id="performance">Size</h2>
-<p>Measured for Task 07 with 51 icons in six weights:</p>
+<p>Measured for Task 26 with 57 icons in six weights:</p>
 <table class="bui-docs-table">
 <caption class="bui-docs-sr-only">Size of the icons stylesheet</caption>
 <thead><tr><th scope="col">File</th><th scope="col">Raw</th><th scope="col">Gzip</th></tr></thead>
 <tbody>
-<tr><td><code>baset-ui-icons.css</code></td><td>149,674 bytes</td><td>28,515 bytes</td></tr>
+<tr><td><code>baset-ui-icons.css</code></td><td>171,253 bytes</td><td>31,817 bytes</td></tr>
 </tbody>
 </table>
 <p>The cost grows with the number of icons (about 3 KB raw per icon, for all six weights), and every weight of every icon is in the file even when a page uses one weight. A page that needs a handful of icons can build a smaller file from the same generator by editing the manifest, which is a decision for the project owner and not part of this task.</p>

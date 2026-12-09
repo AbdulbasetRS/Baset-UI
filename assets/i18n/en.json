@@ -194,5 +194,23 @@
         "invalidTag": "not valid",
         "invalidTags": "Remove or correct the invalid tags.",
         "pasted": "{added} added, {refused} not added."
+    },
+    "upload": {
+        "required": "Upload a file before sending.",
+        "choose": "Choose files or drop them here",
+        "list": "Selected files",
+        "remove": "Remove {name}",
+        "cancel": "Cancel {name}",
+        "retry": "Retry {name}",
+        "queued": "Queued",
+        "uploading": "Uploading",
+        "done": "Done",
+        "error": "Upload failed",
+        "canceled": "Canceled",
+        "added": "{name} added",
+        "type": "{name}: file type is not allowed",
+        "size": "{name}: file is too large",
+        "total": "{name}: total size limit reached",
+        "count": "{name}: too many files"
     }
 }

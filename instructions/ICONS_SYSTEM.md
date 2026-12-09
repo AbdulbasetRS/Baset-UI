@@ -25,10 +25,12 @@
 - وزن بلا اسم أيقونة لا يرسم شيئاً (لا مربع ممتلئ).
 - خصائص `--bui-icon-{weight}-src` و`--bui-icon-size` داخلية (مسجلة بـ `@property` بلا وراثة) وليست API.
 
-## المجموعة الأولية (51 أيقونة)
+## المجموعة (57 أيقونة: 51 من Task 07 وست لأنواع الملفات من Task 26)
 القائمة النهائية في `assets/icons/icons.json` (مصدر الحقيقة، يعرضها الكتالوج). اختيرت لتغطي المكونات القادمة: x, check, plus, minus، الأسهم والأقواس (caret-up/down/left/right، caret-double-left/right، caret-up-down، arrow-up/down/left/right)، حالات التنبيه (info, warning, warning-circle, check-circle, x-circle, question)، magnifying-glass, calendar-blank, clock, list, dots-three, dots-three-vertical, trash, pencil-simple, gear, user, house, funnel, download-simple, upload-simple, copy, eye, eye-slash, star, heart, bell, envelope, link, sun, moon, sort-ascending, sort-descending, arrows-clockwise, map-pin, airplane-in-flight, image.
 - الاتجاهية (تُقلب في RTL): `caret-left`, `caret-right`, `caret-double-left`, `caret-double-right`, `arrow-left`, `arrow-right`.
 - ما عداها يُضاف لاحقاً بالإجراء أدناه.
+
+- أيقونات أنواع الملفات (Task 26، بموافقة المالك): `file`, `file-image`, `file-video`, `file-audio`, `file-pdf`, `file-archive`.
 
 ## Adding an icon (إجراء إضافة أيقونة)
 الأداة: `tools/build-icons.js` (Node فقط، بلا Dependencies).
@@ -53,3 +55,6 @@
 - أيقونة معلوماتية خارج عنصر تحكم: `role="img"` و`aria-label`.
 - لا يعتمد المعنى على الأيقونة وحدها في السياقات الحرجة. التباين = تباين لون النص (3:1 للأيقونة ذات المعنى).
 - Forced Colors: الأيقونة خلفية مرسومة فيستبدلها المتصفح، لذلك يعيد CSS تلوينها بـ `CanvasText` مع `forced-color-adjust: none`. الطباعة: `print-color-adjust: exact`.
+
+## الحجم بعد Task 26
+57 أيقونة: 171,253 بايت خام و31,817 gzip (بقياس المولّد). كان 149,674 و28,515.

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-mode="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Upload manual test</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/css/baset-ui.css"><link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css"><link rel="stylesheet" href="../../assets/css/extensions/baset-ui-upload.css"></head>
+<body class="bui-p-3">
+<!-- Fixture: sample labels only. "/missing-endpoint" intentionally fails; a static project has no upload server. -->
+<p><button type="button" onclick="var d=document.documentElement;d.dir=d.dir==='rtl'?'ltr':'rtl'">RTL/LTR</button>
+<button type="button" onclick="var d=document.documentElement;d.dataset.buiMode=d.dataset.buiMode==='dark'?'light':'dark'">Light/Dark</button></p>
+<p>Check: Tab, Enter, Space; drop files; remove moves focus; paste an image; submit the required form while empty.</p>
+<form><h2>Required form mode</h2>
+<div data-bui-upload><input type="file" name="files" multiple aria-label="Required form mode" required></div>
+<button>Submit</button></form>
+<h2>Limits and paste</h2>
+<div data-bui-upload data-bui-accept="image/*" data-bui-max-size="1048576" data-bui-max-files="3" data-bui-paste="true"><input type="file" name="files" multiple aria-label="Limits and paste"></div>
+
+<h2>Failing upload, manual</h2>
+<div data-bui-upload data-bui-url="/missing-endpoint" data-bui-auto="false" data-bui-notify="true"><input type="file" name="files" multiple aria-label="Failing upload, manual"></div>
+
+<button type="button" onclick="document.querySelectorAll('[data-bui-url]').forEach(function(e){BUI.upload(e).start()})">Start</button>
+<h2>Folder</h2>
+<div data-bui-upload data-bui-directory="true"><input type="file" name="files" multiple aria-label="Folder"></div>
+
+<script src="../../assets/js/baset-ui.js"></script><script src="../../assets/js/extensions/baset-ui-upload.js"></script>
+</body></html>

@@ -102,3 +102,6 @@ BUI.locale.apply(root);                              // يطبق HTML Binding ع
 
 ## مفاتيح Task 25
 أُضيفت إلى `en.json` و`ar.json` و`fr.json` معاً: مفاتيح `select.*` جديدة (7): `create` (`{label}`) و`created` (`{label}`) و`max` (جمع بـ `{count}`) و`selectAll` و`clearAll` و`count` (جمع بـ `{count}`: "n selected") و`moved` (`{label}` و`{position}` و`{total}`)، ومجموعة `tags` (15): `label` (اسم قائمة الوسوم) و`suggestions` و`remove` (`{label}`) و`added` (`{label}`) و`addedInvalid` (`{label}` و`{message}`) و`removed` (`{label}`) و`cleared` و`duplicate` (`{value}`) و`max` (`{max}`) و`minLength` (`{min}`) و`maxLength` (`{max}`) و`invalid` (`{value}`) و`invalidTag` (كلمة تضاف لاسم الوسم غير الصالح) و`invalidTags` (رسالة صلاحية الحقل الأصلي) و`pasted` (`{added}` و`{refused}`). تعيد استعمال `select.results|loadError|retry|loadMore` و`common.loading|noResults`. جمع العربية بكل فئات CLDR الست. النص الإنجليزي المكتوب في JS احتياط حتى تُفعَّل لغة (نفس درس Task 13)، ويُعاد رسم الوسوم والعدّاد والأزرار عند `bui:locale:change`. نصوص قواعد `validate` التي يكتبها المطور لا تُترجم تلقائياً (مسؤوليته). الاختبار: `node tests/i18n-keys.js` (139 مفتاحاً، ناجح).
+
+## مفاتيح Task 26
+مجموعة `upload` (16 مفتاحاً) في `en` و`ar` و`fr`.

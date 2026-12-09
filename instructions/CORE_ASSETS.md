@@ -111,3 +111,8 @@ Tags Input (Task 25: `baset-ui-tags.js/css`، انظر قرار Task 25 أدنا
 
 ### قرار Task 24: Tabs وTooltip في الـ Core لا Extension
 الإضافة 28,447 بايت خام JS (5,936 gzip) و14,916 بايت خام CSS (2,490 gzip) (`baset-ui.js` 282,174 خام و61,108 gzip، و`baset-ui.css` 317,064 خام و45,453 gzip بعد Task 24، بقياس gzip مستوى 9)، أي يتجاوز حد 15KB (الشرط 1) ولو قُسّم على المكونين (Tabs نحو 16KB خام JS وTooltip نحو 12KB). لكن الشرط 2 غير متحقق: التبويبات والتلميحات من أكثر مكونات الواجهات شيوعاً في معظم الصفحات، وبلا منطق ثقيل أو بيانات أو ملفات إضافية (الشرطان 3 و4 غير متحققين). المطلوب شرطان على الأقل للجعل Extension، فيبقيان في الـ Core، وهذا ما تنص عليه المهمة (الملفات المتوقعة `baset-ui.js/css`). Tooltip يعتمد على `BUI.position` والطبقة العائمة الداخلية (`floatingController`) اللتين في الـ Core أصلاً. الملف يُسلَّم غير مضغوط وبتعليقات كثيرة (التصغير يحتاج موافقة على أداة).
+
+### قرار Task 26: File Upload Extension
+JS 16030 بايت خام (4502 gzip) وCSS 1469 بايت خام (593 gzip). لا تحتاجه معظم الصفحات، ولا يعتمد الـ Core عليه. يستعمل `BUI.register` و`BUI.trigger` و`BUI.progress` و`BUI.toast`.
+
+الحجم النهائي لـ Task 26: `baset-ui-upload.js` 16,816 بايت خام (4,725 gzip) و`baset-ui-upload.css` 1,619 بايت خام (645 gzip).

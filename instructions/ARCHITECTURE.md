@@ -211,3 +211,7 @@ Baset-UI/
 
 ## تعديل المعمارية
 أي تعديل على هذا الهيكل يتطلب: سبب مكتوب هنا، وإدخال في CHANGELOG، وموافقة المالك إذا كان يغير مسارات عامة.
+
+### File Upload (Task 26)
+- Extension في `assets/{js,css}/extensions/baset-ui-upload.*`، وصفحة `documentation/components/file-upload.html`. بلا تعديل على الـ Core.
+- ملف خارج قائمة المهمة: `tests/manual/upload.html` لأن TESTING.md يطلب Checklist يدوياً. Fixture معلن بلا خادم.

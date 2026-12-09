@@ -36,3 +36,6 @@
 | `index.html` في الجذر | متطلب GitHub Pages |
 | `instructions/` خارج `documentation/` | فصل تعليمات التطوير عن محتوى المستخدمين |
 | ترخيص MIT في `LICENSE` | قرار مبدئي، **يحتاج تأكيد المالك** |
+
+## Task 26
+أضيف مكون File Upload (Extension)، ومجموعة الأيقونات صارت 57.

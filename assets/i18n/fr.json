@@ -195,5 +195,23 @@
         "invalidTag": "non valide",
         "invalidTags": "Supprimez ou corrigez les étiquettes non valides.",
         "pasted": "{added} ajoutées, {refused} non ajoutées."
+    },
+    "upload": {
+        "required": "Envoyez un fichier avant de valider.",
+        "choose": "Choisissez ou déposez des fichiers",
+        "list": "Fichiers sélectionnés",
+        "remove": "Retirer {name}",
+        "cancel": "Annuler {name}",
+        "retry": "Réessayer {name}",
+        "queued": "En attente",
+        "uploading": "Envoi en cours",
+        "done": "Terminé",
+        "error": "Échec de l’envoi",
+        "canceled": "Annulé",
+        "added": "{name} ajouté",
+        "type": "{name} : type de fichier non autorisé",
+        "size": "{name} : fichier trop volumineux",
+        "total": "{name} : taille totale dépassée",
+        "count": "{name} : trop de fichiers"
     }
 }
