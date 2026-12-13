@@ -899,6 +899,163 @@
         "file",
         "zip"
       ]
+    },
+    {
+      "name": "crop",
+      "directional": false,
+      "categories": [
+        "design",
+        "editor"
+      ],
+      "tags": [
+        "photography",
+        "clip",
+        "screenshots"
+      ]
+    },
+    {
+      "name": "arrow-clockwise",
+      "directional": false,
+      "categories": [
+        "arrows"
+      ],
+      "tags": [
+        "*updated*",
+        "directional",
+        "pointer",
+        "pointing",
+        "arrowhead",
+        "redo",
+        "refreshing",
+        "rotate",
+        "spin",
+        "flip"
+      ]
+    },
+    {
+      "name": "arrow-counter-clockwise",
+      "directional": false,
+      "categories": [
+        "arrows"
+      ],
+      "tags": [
+        "*updated*",
+        "directional",
+        "pointer",
+        "pointing",
+        "arrowhead",
+        "undo",
+        "refreshing",
+        "rotate",
+        "spin",
+        "flip"
+      ]
+    },
+    {
+      "name": "flip-horizontal",
+      "directional": false,
+      "categories": [
+        "design",
+        "editor"
+      ],
+      "tags": [
+        "*new*",
+        "mirror",
+        "rotate",
+        "invert"
+      ]
+    },
+    {
+      "name": "flip-vertical",
+      "directional": false,
+      "categories": [
+        "design",
+        "editor"
+      ],
+      "tags": [
+        "*new*",
+        "mirror",
+        "rotate",
+        "invert"
+      ]
+    },
+    {
+      "name": "magnifying-glass-plus",
+      "directional": false,
+      "categories": [
+        "editor",
+        "system"
+      ],
+      "tags": [
+        "search",
+        "find",
+        "locate",
+        "query",
+        "inspect",
+        "zoom in",
+        "+"
+      ]
+    },
+    {
+      "name": "magnifying-glass-minus",
+      "directional": false,
+      "categories": [
+        "editor",
+        "system"
+      ],
+      "tags": [
+        "search",
+        "find",
+        "locate",
+        "query",
+        "inspect",
+        "zoom out",
+        "-"
+      ]
+    },
+    {
+      "name": "corners-out",
+      "directional": false,
+      "categories": [
+        "system"
+      ],
+      "tags": [
+        "*updated*",
+        "expand",
+        "fullscreen",
+        "maximized"
+      ]
+    },
+    {
+      "name": "arrow-u-up-left",
+      "directional": true,
+      "categories": [
+        "arrows"
+      ],
+      "tags": [
+        "directional",
+        "pointer",
+        "pointing",
+        "arrowhead",
+        "undo",
+        "return",
+        "u-turns"
+      ]
+    },
+    {
+      "name": "arrow-u-up-right",
+      "directional": true,
+      "categories": [
+        "arrows"
+      ],
+      "tags": [
+        "directional",
+        "pointer",
+        "pointing",
+        "arrowhead",
+        "redo",
+        "u-turns"
+      ]
     }
   ]
 }

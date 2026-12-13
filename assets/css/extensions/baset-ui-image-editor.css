@@ -1,0 +1,122 @@
+/*!
+ * Baset-UI Image Editor (Extension, Task 27). Load after baset-ui.css (and baset-ui-icons.css for the toolbar icons).
+ * Layout: stage + panel on wide screens; on narrow screens the stage comes first, then the toolbar
+ * (a bottom bar that scrolls sideways), then the panel. The stage is always left-to-right
+ * (dir="ltr"): the picture is never mirrored. Toolbar and panel follow the page direction.
+ */
+:root, [data-bui-mode], [data-bui-theme] {
+    --bui-image-editor-height: 38rem;
+    --bui-image-editor-panel-width: 20rem;
+    --bui-image-editor-stage-bg: var(--bui-color-border);
+    --bui-image-editor-radius: var(--bui-radius-md);
+    --bui-image-editor-crop-color: #ffffff;
+    --bui-image-editor-crop-edge: rgba(0, 0, 0, 0.7);
+    --bui-image-editor-dim: rgba(0, 0, 0, 0.55);
+    --bui-image-editor-grid: rgba(255, 255, 255, 0.55);
+    --bui-image-editor-handle-size: 0.875rem;
+    --bui-image-editor-handle-touch: 2.75rem;
+    --bui-image-editor-handle-bg: #ffffff;
+    --bui-image-editor-handle-border: #1b1f27;
+}
+
+.bui-image-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "toolbar" "panel";
+    gap: var(--bui-space-3);
+    min-inline-size: 0;
+    color: var(--bui-color-text);
+}
+.bui-image-editor__toolbar { grid-area: toolbar; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--bui-space-1); overflow-x: auto; padding-block: var(--bui-space-1); }
+.bui-image-editor__toolbar .bui-btn { flex: none; }
+.bui-image-editor__sep { flex: none; align-self: stretch; inline-size: 1px; margin-inline: var(--bui-space-1); background: var(--bui-color-border); }
+.bui-image-editor__toolbar .bui-btn[aria-pressed="true"] { background: var(--bui-color-primary-subtle); color: var(--bui-color-primary-hover); box-shadow: inset 0 0 0 1px var(--bui-color-primary-border); }
+.bui-image-editor__toolbar .bui-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+.bui-image-editor__stage {
+    grid-area: stage; position: relative; overflow: hidden; box-sizing: border-box;
+    block-size: min(65vh, 28rem); min-block-size: 16rem;
+    background: var(--bui-image-editor-stage-bg); border-radius: var(--bui-image-editor-radius);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.bui-image-editor__stage:focus-visible { outline: var(--bui-focus-ring-width) solid var(--bui-color-focus); outline-offset: 2px; }
+.bui-image-editor.is-dragging .bui-image-editor__stage { cursor: grabbing; }
+.bui-image-editor__canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
+
+.bui-image-editor__message { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--bui-space-4); text-align: center; color: var(--bui-color-text); background: var(--bui-color-surface); }
+.bui-image-editor__message:empty { display: none; }
+.bui-image-editor__message[data-kind="error"] { color: var(--bui-color-danger); }
+
+.bui-image-editor__crop {
+    position: absolute; box-sizing: border-box; cursor: move;
+    border: 2px solid var(--bui-image-editor-crop-color);
+    outline: 1px solid var(--bui-image-editor-crop-edge); outline-offset: 0;
+    box-shadow: 0 0 0 100vmax var(--bui-image-editor-dim);
+    background-image:
+        linear-gradient(to right, transparent calc(33.333% - 0.5px), var(--bui-image-editor-grid) calc(33.333% - 0.5px), var(--bui-image-editor-grid) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px)),
+        linear-gradient(to right, transparent calc(66.666% - 0.5px), var(--bui-image-editor-grid) calc(66.666% - 0.5px), var(--bui-image-editor-grid) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(33.333% - 0.5px), var(--bui-image-editor-grid) calc(33.333% - 0.5px), var(--bui-image-editor-grid) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(66.666% - 0.5px), var(--bui-image-editor-grid) calc(66.666% - 0.5px), var(--bui-image-editor-grid) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px));
+}
+.bui-image-editor__crop[hidden] { display: none; }
+.bui-image-editor__crop:focus-visible { outline: calc(var(--bui-focus-ring-width) + 1px) solid var(--bui-color-focus); outline-offset: 1px; }
+
+.bui-image-editor__handle {
+    position: absolute; box-sizing: border-box; padding: 0; margin: 0;
+    inline-size: var(--bui-image-editor-handle-size); block-size: var(--bui-image-editor-handle-size);
+    background: var(--bui-image-editor-handle-bg); border: 2px solid var(--bui-image-editor-handle-border); border-radius: 3px;
+    transform: translate(-50%, -50%);
+}
+.bui-image-editor__handle::before { content: ""; position: absolute; inset: calc((var(--bui-image-editor-handle-size) - var(--bui-image-editor-handle-touch)) / 2 - 2px); }
+.bui-image-editor__handle:focus-visible { outline: calc(var(--bui-focus-ring-width) + 1px) solid var(--bui-color-focus); outline-offset: 2px; }
+.bui-image-editor__handle--nw { left: 0; top: 0; cursor: nwse-resize; }
+.bui-image-editor__handle--n { left: 50%; top: 0; cursor: ns-resize; }
+.bui-image-editor__handle--ne { left: 100%; top: 0; cursor: nesw-resize; }
+.bui-image-editor__handle--e { left: 100%; top: 50%; cursor: ew-resize; }
+.bui-image-editor__handle--se { left: 100%; top: 100%; cursor: nwse-resize; }
+.bui-image-editor__handle--s { left: 50%; top: 100%; cursor: ns-resize; }
+.bui-image-editor__handle--sw { left: 0; top: 100%; cursor: nesw-resize; }
+.bui-image-editor__handle--w { left: 0; top: 50%; cursor: ew-resize; }
+
+.bui-image-editor__panel { grid-area: panel; min-inline-size: 0; }
+.bui-image-editor__section { margin: 0; padding: 0 0 var(--bui-space-3); border: 0; min-inline-size: 0; }
+.bui-image-editor__legend { padding: 0; margin-block-end: var(--bui-space-2); font-weight: var(--bui-font-weight-semibold); font-size: var(--bui-font-size-base); }
+.bui-image-editor__field { display: grid; gap: var(--bui-space-1); margin-block-end: var(--bui-space-2); min-inline-size: 0; }
+.bui-image-editor__field-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--bui-space-2); }
+.bui-image-editor__field .bui-form-label { margin: 0; }
+.bui-image-editor__value { font-variant-numeric: tabular-nums; color: var(--bui-color-text-muted); direction: ltr; unicode-bidi: isolate; }
+.bui-image-editor__grid2, .bui-image-editor__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bui-space-2); }
+.bui-image-editor__pair[hidden] { display: none; }
+.bui-image-editor__radios { display: flex; flex-wrap: wrap; gap: var(--bui-space-1) var(--bui-space-3); margin-block-end: var(--bui-space-2); }
+.bui-image-editor__summary { margin: var(--bui-space-2) 0 0; color: var(--bui-color-text-muted); font-size: var(--bui-font-size-sm); }
+.bui-image-editor__actions { display: flex; gap: var(--bui-space-2); }
+.bui-image-editor__actions[hidden], .bui-image-editor__field[hidden] { display: none; }
+.bui-image-editor.is-empty .bui-image-editor__toolbar, .bui-image-editor.is-empty .bui-image-editor__panel { opacity: 0.5; }
+.bui-image-editor__dialog-error { margin: 0 auto 0 0; margin-inline: 0 auto; color: var(--bui-color-danger); align-self: center; }
+.bui-image-editor__dialog-error:empty { display: none; }
+
+@media (min-width: 768px) {
+    .bui-image-editor {
+        grid-template-columns: minmax(0, 1fr) var(--bui-image-editor-panel-width);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "toolbar toolbar" "stage panel";
+        block-size: var(--bui-image-editor-height); max-block-size: 80vh;
+    }
+    .bui-image-editor__toolbar { flex-wrap: wrap; overflow: visible; }
+    .bui-image-editor__stage { block-size: auto; min-block-size: 0; }
+    .bui-image-editor__panel { overflow-y: auto; padding-inline-end: var(--bui-space-1); }
+}
+
+/* Inside a dialog the editor leaves room for the header and footer; the body scrolls when the screen is shorter still. */
+.bui-dialog__body .bui-image-editor { --bui-image-editor-height: max(24rem, min(38rem, calc(100vh - 14rem))); }
+
+@media (pointer: coarse) {
+    .bui-image-editor { --bui-image-editor-handle-size: 1.25rem; }
+}
+
+@media (forced-colors: active) {
+    .bui-image-editor__crop { border-color: Highlight; outline-color: CanvasText; box-shadow: none; }
+    .bui-image-editor__handle { background: ButtonFace; border-color: ButtonText; }
+    .bui-image-editor__stage { background: Canvas; border: 1px solid CanvasText; }
+    .bui-image-editor__toolbar .bui-btn[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

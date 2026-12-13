@@ -39,3 +39,6 @@
 
 ## Task 26
 أضيف مكون File Upload (Extension)، ومجموعة الأيقونات صارت 57.
+
+## Task 27
+أُضيف Image Editor (Extension `baset-ui-image-editor.js/css`، محرر Canvas بلا مكتبات يعمل مستقلاً أو في `BUI.dialog` ويتكامل مع File Upload عبر `transformFile`)، وRange Slider في Form Controls، وقسم Media في الـ Sidebar، وعشر أيقونات (67).

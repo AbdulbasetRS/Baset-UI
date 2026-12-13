@@ -2,7 +2,7 @@
  * Baset-UI - Core Stylesheet
  * Version: 0.0.0-foundation
  *
- * Task 03: Design Tokens + Layout (Container, Grid, Flexbox, Spacing). Task 09: Button, Button Group, Close Button. Task 10: Avatar, Badge, Progress. Task 11: Card, List Group. Task 12: Form Controls, Input, Checkbox, Radio, Switch. Task 15: Alert, Toast. Task 16: Popover, Menu. Task 17: Select. Task 24: Tabs, Tooltip.
+ * Task 03: Design Tokens + Layout (Container, Grid, Flexbox, Spacing). Task 09: Button, Button Group, Close Button. Task 10: Avatar, Badge, Progress. Task 11: Card, List Group. Task 12: Form Controls, Input, Checkbox, Radio, Switch. Task 15: Alert, Toast. Task 16: Popover, Menu. Task 17: Select. Task 24: Tabs, Tooltip. Task 27: Range.
  * Section order follows instructions/CORE_ASSETS.md:
  *   1 Tokens  2 Dark Mode  3 Base  4 Layout  5 Utilities  6 Components  7 Responsive Utilities  8 Print / Reduced motion
  * Tokens are declared so they work on ANY element (see "Token scopes" below and
@@ -511,6 +511,20 @@
     --bui-menu-z: var(--bui-z-dropdown);
     --bui-menu-duration: var(--bui-duration-base);
     --bui-menu-easing: var(--bui-easing-standard);
+
+    /* Range tokens (Task 27). The native <input type="range">: a groove and a round thumb. Sizes come from the spacing scale. */
+    --bui-range-track-height: var(--bui-space-1);
+    --bui-range-track-bg: var(--bui-color-border-strong);
+    --bui-range-thumb-size-sm: var(--bui-space-3);
+    --bui-range-thumb-size-md: calc(var(--bui-space-3) + var(--bui-space-1));
+    --bui-range-thumb-size-lg: calc(var(--bui-space-3) + var(--bui-space-2));
+    --bui-range-thumb-bg: var(--bui-color-primary);
+    --bui-range-thumb-bg-hover: var(--bui-color-primary-hover);
+    --bui-range-thumb-border-width: var(--bui-border-width-thick);
+    --bui-range-thumb-border-color: var(--bui-color-bg);
+    --bui-range-touch-height: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
+    --bui-range-disabled-opacity: var(--bui-btn-disabled-opacity);
+    --bui-range-duration: var(--bui-duration-fast);
 
     /* Select tokens (Task 17). The control follows the Input look; the list follows the Menu look. Values come from the global tokens only. */
     --bui-select-font-size-sm: var(--bui-font-size-sm);
@@ -1179,7 +1193,7 @@ pre { margin-block: 0 var(--bui-space-3); overflow: auto; }
 .bui-shadow-xl { box-shadow: var(--bui-shadow-xl) !important; }
 
 /* =====================================================================
- * 6. COMPONENTS (alphabetical): Accordion (Task 18), Alert (Task 15), Avatar, Badge (Task 10), Button, Button Group (Task 09), Card (Task 11), Checkbox (Task 12), Close Button (Task 09), Dialog (Task 13), Drawer (Task 13), Form Controls (Task 12), Input (Task 12), List Group (Task 11), Pagination (Task 18), Progress (Task 10), Radio (Task 12), Select (Task 17), Switch (Task 12), Tabs (Task 24), Toast (Task 15), Tooltip (Task 24).
+ * 6. COMPONENTS (alphabetical): Accordion (Task 18), Alert (Task 15), Avatar, Badge (Task 10), Button, Button Group (Task 09), Card (Task 11), Checkbox (Task 12), Close Button (Task 09), Dialog (Task 13), Drawer (Task 13), Form Controls (Task 12), Input (Task 12), List Group (Task 11), Pagination (Task 18), Progress (Task 10), Radio (Task 12), Range (Task 27), Select (Task 17), Switch (Task 12), Tabs (Task 24), Toast (Task 15), Tooltip (Task 24).
  * ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -3630,6 +3644,56 @@ a.bui-pagination__link[aria-disabled="true"] { pointer-events: none; }
     transform: scale(0.4);
 }
 .bui-radio__input:checked::before { opacity: 1; transform: scale(1); }
+
+/* ---------------------------------------------------------------------
+ * Range (Task 27). The native <input type="range" class="bui-range">: CSS only. A groove and a round thumb; the value is read and
+ * written with the native element (min, max, step, value, input and change events), so keyboard, touch and form behaviour are the
+ * browser's. In an RTL page the browser puts the minimum at the right. No fill before the thumb (WebKit has no pseudo-element for it).
+ * --------------------------------------------------------------------- */
+.bui-range {
+    --bui-range-_thumb: var(--bui-range-thumb-size-md);
+    display: block; box-sizing: border-box; inline-size: 100%; margin: 0; padding: 0;
+    block-size: var(--bui-range-_thumb); background: transparent; color: inherit; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+}
+.bui-range--sm { --bui-range-_thumb: var(--bui-range-thumb-size-sm); }
+.bui-range--lg { --bui-range-_thumb: var(--bui-range-thumb-size-lg); }
+.bui-range:focus { outline: none; }
+.bui-range::-webkit-slider-runnable-track { block-size: var(--bui-range-track-height); border-radius: var(--bui-radius-full); background: var(--bui-range-track-bg); }
+.bui-range::-moz-range-track { block-size: var(--bui-range-track-height); border-radius: var(--bui-radius-full); background: var(--bui-range-track-bg); }
+.bui-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; box-sizing: border-box;
+    inline-size: var(--bui-range-_thumb); block-size: var(--bui-range-_thumb);
+    margin-block-start: calc((var(--bui-range-track-height) - var(--bui-range-_thumb)) / 2);
+    border: var(--bui-range-thumb-border-width) solid var(--bui-range-thumb-border-color); border-radius: var(--bui-radius-full);
+    background: var(--bui-range-thumb-bg); box-shadow: 0 0 0 1px var(--bui-range-thumb-bg);
+    transition: background-color var(--bui-range-duration) var(--bui-easing-standard), box-shadow var(--bui-range-duration) var(--bui-easing-standard);
+}
+.bui-range::-moz-range-thumb {
+    box-sizing: border-box; inline-size: var(--bui-range-_thumb); block-size: var(--bui-range-_thumb);
+    border: var(--bui-range-thumb-border-width) solid var(--bui-range-thumb-border-color); border-radius: var(--bui-radius-full);
+    background: var(--bui-range-thumb-bg); box-shadow: 0 0 0 1px var(--bui-range-thumb-bg);
+    transition: background-color var(--bui-range-duration) var(--bui-easing-standard), box-shadow var(--bui-range-duration) var(--bui-easing-standard);
+}
+@media (hover: hover) {
+    .bui-range:hover:not(:disabled)::-webkit-slider-thumb { background: var(--bui-range-thumb-bg-hover); box-shadow: 0 0 0 1px var(--bui-range-thumb-bg-hover); }
+    .bui-range:hover:not(:disabled)::-moz-range-thumb { background: var(--bui-range-thumb-bg-hover); box-shadow: 0 0 0 1px var(--bui-range-thumb-bg-hover); }
+}
+.bui-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--bui-range-thumb-bg), 0 0 0 calc(var(--bui-focus-ring-width) + 1px) var(--bui-color-focus); }
+.bui-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--bui-range-thumb-bg), 0 0 0 calc(var(--bui-focus-ring-width) + 1px) var(--bui-color-focus); }
+.bui-range:disabled { cursor: not-allowed; opacity: var(--bui-range-disabled-opacity); }
+@media (pointer: coarse) {
+    .bui-range { --bui-range-_thumb: calc(var(--bui-range-thumb-size-md) + var(--bui-space-1)); block-size: var(--bui-range-touch-height); }
+    .bui-range--sm { --bui-range-_thumb: var(--bui-range-thumb-size-md); }
+    .bui-range--lg { --bui-range-_thumb: var(--bui-range-thumb-size-lg); }
+}
+@media (forced-colors: active) {
+    .bui-range::-webkit-slider-runnable-track { background: ButtonText; }
+    .bui-range::-moz-range-track { background: ButtonText; }
+    .bui-range::-webkit-slider-thumb { background: Highlight; border-color: Canvas; box-shadow: 0 0 0 1px Highlight; }
+    .bui-range::-moz-range-thumb { background: Highlight; border-color: Canvas; box-shadow: 0 0 0 1px Highlight; }
+    .bui-range:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
 
 /* ---------------------------------------------------------------------
  * Select (Task 17). A custom combobox built over a native <select> (BUI.select, data-bui-select). The script wraps the native element

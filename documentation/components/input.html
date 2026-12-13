@@ -57,7 +57,7 @@
                     <section class="bui-docs-section" aria-labelledby="customize">
                         <h2 id="customize">02. Customize</h2>
 
-<p>Every option below is a real class or attribute documented in section 04. Options that do not apply to a combination are ignored in the code (for example, the password toggle needs the password type and a button).</p>
+<p>Every option below is a real class or attribute documented in section 04. Options that do not apply to a combination are ignored in the code (for example, the password toggle needs the password type and a button). The Range type uses <code>bui-range</code> instead of <code>bui-input</code>, so it only takes the size and the disabled state.</p>
 <div data-docs-playground="input"></div>
 
                     </section>
@@ -213,6 +213,17 @@
 </div>
 </div>
 </div>
+<h3>Range slider</h3>
+<p>A slider is the native <code>&lt;input type="range"&gt;</code> with the class <code>bui-range</code>. CSS only: a thin groove and a round thumb, three sizes (<code>bui-range--sm|lg</code>, medium by default), hover, a focus ring on the thumb and a disabled state. The value, <code>min</code>, <code>max</code>, <code>step</code>, the <code>input</code> and <code>change</code> events and the keyboard are the browser's. Always give it a label. The groove has no filled part before the thumb (WebKit offers no way to style it in CSS only), so show the value next to it, for example in an <code>&lt;output&gt;</code>. In a right-to-left page the browser puts the minimum at the right. The Image Editor uses it for angle, brightness, contrast, saturation, scale and quality. There are no validation states.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-form-group"><label class="bui-form-label" for="in-range-md">Volume</label><input class="bui-range" id="in-range-md" type="range" min="0" max="100" value="40"></div>
+<div class="bui-form-group"><label class="bui-form-label" for="in-range-sm">Small</label><input class="bui-range bui-range--sm" id="in-range-sm" type="range" min="0" max="10" step="1" value="3"></div>
+<div class="bui-form-group"><label class="bui-form-label" for="in-range-lg">Large</label><input class="bui-range bui-range--lg" id="in-range-lg" type="range" min="0" max="100" value="70"></div>
+<div class="bui-form-group"><label class="bui-form-label" for="in-range-dis">Disabled</label><input class="bui-range" id="in-range-dis" type="range" min="0" max="100" value="25" disabled></div>
+</div>
+</div>
+<p>Tokens (declared with the other component tokens): <code>--bui-range-track-height</code>, <code>--bui-range-track-bg</code>, <code>--bui-range-thumb-size-sm|md|lg</code>, <code>--bui-range-thumb-bg</code>, <code>--bui-range-thumb-bg-hover</code>, <code>--bui-range-thumb-border-width</code>, <code>--bui-range-thumb-border-color</code>, <code>--bui-range-touch-height</code>, <code>--bui-range-disabled-opacity</code> and <code>--bui-range-duration</code>. On touch screens (<code>pointer: coarse</code>) the thumb grows and the control is at least 44px tall.</p>
 <h3>Options</h3>
 <table class="bui-docs-table">
 <caption class="bui-docs-sr-only">Input options</caption>
@@ -224,6 +235,7 @@
 <tr><td>disabled</td><td>boolean</td><td>false</td><td><code>disabled</code></td><td>Native attribute.</td></tr>
 <tr><td>direction</td><td>attribute</td><td>page direction</td><td><code>dir="auto|ltr|rtl"</code></td><td>Direction of the typed text.</td></tr>
 <tr><td>group</td><td>block</td><td>-</td><td><code>bui-input-group</code>, <code>bui-input-group__text</code></td><td>Prefix and suffix. Sizes: <code>bui-input-group--sm|lg</code>.</td></tr>
+<tr><td>range</td><td>element</td><td>-</td><td><code>&lt;input type="range" class="bui-range"&gt;</code></td><td>Slider. Sizes <code>bui-range--sm|lg</code>. See "Range slider" above.</td></tr>
 <tr><td>password toggle</td><td>attribute</td><td>-</td><td><code>data-bui-password-toggle</code></td><td>Optional JavaScript (see section 06).</td></tr>
 </tbody>
 </table>
@@ -379,6 +391,7 @@ toggle.destroy();</code></pre>
 
 <h3>Keyboard</h3>
 <p>Native: Tab and Shift+Tab move between fields, typing, selection and the date picker behave as the browser defines. The password toggle is a button: Enter or Space toggles it, and it is a normal tab stop after the input. The focus ring is the global ring drawn around the field.</p>
+<p>Range slider: native. Left, Right, Up and Down change the value by one step, Home and End jump to the ends, Page Up and Page Down change it by a larger step. The focus ring is drawn around the thumb. In a right-to-left page the minimum is at the right and Left raises the value. Measured contrast with the page background (default and ocean themes, light and dark): groove 3.73:1 or more, thumb 6.01:1 or more. Range has not been tested with a screen reader.</p>
 <h3>ARIA and semantics</h3>
 <ul>
 <li>Every input needs a visible <code>label</code> (or an <code>aria-label</code> when a design hides it). A placeholder is not a label.</li>
@@ -424,7 +437,7 @@ toggle.destroy();</code></pre>
                 title: 'Input playground',
                 controls: [
                     { type: 'select', name: 'type', label: 'Type', default: 'text',
-                      options: [{ value: 'text', label: 'Text' }, { value: 'email', label: 'Email' }, { value: 'password', label: 'Password' }, { value: 'number', label: 'Number' }, { value: 'search', label: 'Search' }, { value: 'url', label: 'URL' }, { value: 'tel', label: 'Telephone' }, { value: 'date', label: 'Date' }, { value: 'textarea', label: 'Textarea' }] },
+                      options: [{ value: 'text', label: 'Text' }, { value: 'email', label: 'Email' }, { value: 'password', label: 'Password' }, { value: 'number', label: 'Number' }, { value: 'search', label: 'Search' }, { value: 'url', label: 'URL' }, { value: 'tel', label: 'Telephone' }, { value: 'date', label: 'Date' }, { value: 'textarea', label: 'Textarea' }, { value: 'range', label: 'Range slider' }] },
                     { type: 'radio-group', name: 'size', label: 'Size', default: 'md',
                       options: [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }] },
                     { type: 'select', name: 'state', label: 'State', default: 'default',
@@ -439,6 +452,9 @@ toggle.destroy();</code></pre>
                 ],
                 template: function (state, h) {
                     var isArea = state.type === 'textarea';
+                    if (state.type === 'range') {
+                        return '<label class="bui-form-label" for="field">Label</label>\n<input class="bui-range' + (state.size !== 'md' ? ' bui-range--' + state.size : '') + '" id="field" type="range" min="0" max="100" value="40"' + (state.state === 'disabled' ? ' disabled' : '') + '>';
+                    }
                     var cls = 'bui-input' + (state.size !== 'md' ? ' bui-input--' + state.size : '') + (state.state === 'valid' ? ' is-valid' : state.state === 'invalid' ? ' is-invalid' : '');
                     var attrs = ' id="field"';
                     if (!isArea) { attrs += ' type="' + state.type + '"'; }

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Image Editor - Baset-UI Documentation</title>
+    <meta name="description" content="A light in-browser image editor: crop, rotate, flip, zoom, resize, adjust and export.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-image-editor.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Image Editor</h1>
+                    <p class="bui-docs-lead">Crop, rotate, flip, zoom, resize and adjust a picture in the browser, then export it as PNG, JPEG or WebP.</p>
+                </header>
+
+                <div class="bui-docs-content">
+<section class="bui-docs-section" aria-labelledby="installation-include"><h2 id="installation-include">01. Installation &amp; Include</h2>
+<p>The Image Editor is an Extension. Load its stylesheet and script after the Core. The toolbar uses the icon Extension. Dialog mode (<code>BUI.imageEditor.edit()</code>) and the Range slider come from the Core.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-icons.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-image-editor.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-image-editor.js"&gt;&lt;/script&gt;</code></pre>
+<p>No other library is needed. Drawing, cropping, EXIF orientation and export use the browser's own canvas and image APIs.</p></section>
+
+<section class="bui-docs-section" aria-labelledby="customize"><h2 id="customize">02. Customize</h2>
+<p>Change the options and the code updates with them. The preview uses a sample picture drawn by this page (a declared fixture), not a file from the library. The preview area is a container, not a viewport, so the responsive layout switch depends on the browser window width.</p>
+<div data-docs-playground="imageeditor"></div></section>
+
+<section class="bui-docs-section" aria-labelledby="default"><h2 id="default">03. Default</h2>
+<p>An empty element and a source. The sample below is drawn on the page by a script (fixture: a 1200 by 800 picture made with canvas). Use the button to edit a picture from your own device; it is read in the browser and is never uploaded.</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview">
+<div id="ex-default"></div>
+<p id="ex-default-result" role="status"></p>
+<div class="bui-form-group"><label class="bui-form-label" for="ex-default-file">Edit your own image</label><input class="bui-input bui-input--sm" type="file" id="ex-default-file" accept="image/*"></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="editor"&gt;&lt;/div&gt;
+&lt;script&gt;
+    BUI.imageEditor('#editor', { source: 'photo.jpg' });
+&lt;/script&gt;</code></pre></div></section>
+
+<section class="bui-docs-section" aria-labelledby="variants-options"><h2 id="variants-options">04. Variants &amp; Options</h2>
+<h3>Operations</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Image editor operations</caption><thead><tr><th scope="col">Operation</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Crop</td><td>Free or locked ratio (Free, 1:1, 4:3, 16:9, custom W:H). Drag the box, drag the eight handles, use the arrow keys, or type X, Y, Width and Height.</td></tr>
+<tr><td>Rotate</td><td>90 degrees left or right (toolbar) and a free angle from -45 to 45 degrees (slider). Together they reach any angle. The crop stays inside the rotated picture.</td></tr>
+<tr><td>Flip</td><td>Horizontal and vertical. The flip is what you see: after a rotation it still mirrors the picture on screen.</td></tr>
+<tr><td>Zoom and pan</td><td>1x to 8x (1x fits the picture). Toolbar buttons, plus and minus keys, Ctrl or Command with the mouse wheel, pinch on touch. Drag outside the crop box to pan.</td></tr>
+<tr><td>Resize</td><td>Output width and height in pixels, with or without keeping proportions, and a scale slider. Plus the <code>maxWidth</code> and <code>maxHeight</code> caps.</td></tr>
+<tr><td>Adjust</td><td>Brightness, contrast and saturation, from -100 to 100.</td></tr>
+<tr><td>History</td><td>Undo, redo (the last 100 states) and reset. Ctrl or Command + Z, and Ctrl + Shift + Z or Ctrl + Y.</td></tr>
+<tr><td>Compare</td><td>Shows the original, unedited picture while the button is pressed on.</td></tr>
+<tr><td>Export</td><td>PNG, JPEG or WebP (only the types this browser can encode are offered), with quality, file name and a Blob, File or data URL result.</td></tr>
+</tbody></table>
+<h3>Options</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Image editor options</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead><tbody>
+<tr><td><code>source</code></td><td>string, File, Blob, HTMLImageElement, null</td><td>null</td><td><code>data-bui-source</code></td><td>The image to edit. A URL string (same origin, or another origin that sends CORS headers), a File or Blob, or an image element (its current URL is used). Loaded on creation when set; use <code>load()</code> later otherwise.</td></tr>
+<tr><td><code>aspectRatio</code></td><td>number, string, null</td><td>null</td><td><code>data-bui-aspect-ratio</code></td><td>Locks the crop shape: <code>"free"</code> or <code>null</code>, <code>"1:1"</code>, <code>"4:3"</code>, <code>"16:9"</code>, any <code>"W:H"</code>, or a number (width divided by height).</td></tr>
+<tr><td><code>outputType</code></td><td>string</td><td>"image/png"</td><td><code>data-bui-output-type</code></td><td>Default export format: <code>png</code>, <code>jpeg</code>, <code>webp</code> or the MIME type. A type the browser cannot encode falls back to PNG with a warning.</td></tr>
+<tr><td><code>quality</code></td><td>number</td><td>0.92</td><td><code>data-bui-quality</code></td><td>JPEG and WebP quality, from 0.01 to 1. PNG ignores it.</td></tr>
+<tr><td><code>maxWidth</code></td><td>number</td><td>0</td><td><code>data-bui-max-width</code></td><td>Largest output width in pixels (0 means no limit). The output is scaled down, keeping proportions. Never scales up.</td></tr>
+<tr><td><code>maxHeight</code></td><td>number</td><td>0</td><td><code>data-bui-max-height</code></td><td>Largest output height in pixels (0 means no limit).</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>""</td><td><code>data-bui-name</code></td><td>Output file name without extension. Default: the source file name, or <code>image</code>.</td></tr>
+<tr><td><code>alt</code></td><td>string</td><td>""</td><td><code>data-bui-alt</code></td><td>A text description of the picture. Used in the accessible name of the image area.</td></tr>
+<tr><td><code>compare</code></td><td>boolean</td><td>true</td><td><code>data-bui-compare</code></td><td>Shows the toolbar button that displays the original image.</td></tr>
+<tr><td><code>exportButton</code></td><td>boolean</td><td>true</td><td><code>data-bui-export-button</code></td><td>Shows the Export button in the panel. Hidden inside <code>edit()</code>, which has its own Apply button.</td></tr>
+</tbody></table>
+<h3>Output</h3>
+<ul>
+<li>PNG is lossless. JPEG has no transparency, so transparent areas become white. WebP keeps transparency.</li>
+<li>The crop is aligned to whole source pixels. With no rotation, no resizing and no adjustments, an exported crop is an exact copy of those pixels.</li>
+<li>The exported file carries no metadata (no EXIF, no location).</li>
+<li>Source formats: whatever the browser can decode (usually JPEG, PNG, WebP, GIF, AVIF, BMP). An animated GIF is edited as its first frame. An SVG works only when it declares a width and height (without them the browser picks 300 by 150). Large pictures are fine: the live preview uses a copy limited to 2560 pixels on its longest side, and the export decodes the original again at full size.</li>
+<li>The largest export is 16384 pixels on a side (and 268 million pixels in total). Larger requests are scaled down to fit.</li>
+</ul></section>
+
+<section class="bui-docs-section" aria-labelledby="examples"><h2 id="examples">05. Examples</h2>
+<h3>Inline editor with export</h3>
+<p>The default example above already exports; this one fixes the ratio to 1:1 and the output to JPEG at 85 percent quality, then shows the result of the <code>bui:imageeditor:export</code> event.</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><div id="ex-avatar"></div>
+<p id="ex-avatar-result" role="status"></p></div>
+<pre class="bui-docs-code" data-lang="javascript"><code>var editor = BUI.imageEditor('#avatar-editor', {
+    source: file,
+    aspectRatio: '1:1',
+    outputType: 'image/jpeg',
+    quality: 0.85,
+    maxWidth: 512
+});
+document.getElementById('avatar-editor').addEventListener('bui:imageeditor:export', function (e) {
+    console.log(e.detail.width, e.detail.height, e.detail.size);   // 512 512 ...
+});</code></pre></div>
+<h3>In a dialog</h3>
+<p><code>BUI.imageEditor.edit(source, options)</code> opens the editor in a <code>BUI.dialog</code> with Cancel and Apply. It resolves with the edited <code>File</code>, or <code>false</code> when the person cancels. Only one editor dialog is open at a time; further calls wait their turn.</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview">
+<button type="button" class="bui-btn" id="ex-dialog-sample">Edit the sample</button>
+<label class="bui-btn bui-btn--outline bui-btn--secondary" for="ex-dialog-file">Choose an image</label><input type="file" id="ex-dialog-file" accept="image/*" class="bui-visually-hidden">
+<p id="ex-dialog-result" role="status"></p></div>
+<pre class="bui-docs-code" data-lang="javascript"><code>BUI.imageEditor.edit(file, { aspectRatio: '1:1', outputType: 'image/jpeg' }).then(function (edited) {
+    if (edited === false) return;          // cancelled
+    console.log(edited.name, edited.type, edited.size);
+});</code></pre></div>
+<h3>With File Upload</h3>
+<p>Return <code>edit()</code> from the File Upload <code>transformFile</code> hook. When an upload starts, each image opens in the editor; Apply sends the edited file, Cancel (or Escape) cancels that upload, and files that are not images go through untouched. A failure to read an image ends that upload in the error state. This is the integration: it needs a server that accepts the upload, so it is shown as code here (the static documentation site has none). It was tested against a temporary local server (see the test report).</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>BUI.upload('#uploader', {
+    url: '/api/photos',
+    auto: false,
+    transformFile: function (file) {
+        return /^image\//.test(file.type)
+            ? BUI.imageEditor.edit(file, { aspectRatio: '1:1', outputType: 'image/jpeg', maxWidth: 1600 })
+            : file;
+    }
+});</code></pre>
+<p>There is no per-row Edit button in the file list: the editor runs when the upload starts. With <code>auto: false</code> that is when the person presses the upload button.</p>
+<h3>Photos from a phone (EXIF orientation)</h3>
+<p>Phones often store a photo sideways and mark the rotation in the EXIF data. The editor applies that orientation, so the picture appears upright and the numbers are for the upright picture. This example builds a JPEG whose EXIF orientation is 6 (fixture made by the page: a picture stored 400 by 200 that must show as 200 by 400, with the word TOP at the top).</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><button type="button" class="bui-btn bui-btn--outline" id="ex-exif">Open the EXIF 6 sample</button><p id="ex-exif-result" role="status"></p></div>
+<pre class="bui-docs-code" data-lang="javascript"><code>// "file" is a JPEG with EXIF orientation 6 (rotated 90 degrees clockwise)
+BUI.imageEditor.edit(file).then(function (edited) {
+    // the editor showed it upright, so the crop and the output size are for the upright picture
+});</code></pre></div></section>
+
+<section class="bui-docs-section" aria-labelledby="javascript-api"><h2 id="javascript-api">06. JavaScript API</h2>
+<p>The component is registered as <code>imageeditor</code>: the attribute is <code>data-bui-imageeditor</code> and the events are <code>bui:imageeditor:*</code>. <code>BUI.imageEditor</code> is the function (the same as <code>BUI.imageeditor</code>).</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-imageeditor data-bui-source="photo.jpg" data-bui-aspect-ratio="16:9"&gt;&lt;/div&gt;</code></pre><pre class="bui-docs-code" data-lang="javascript"><code>var editor = BUI.imageEditor('#editor', { source: 'photo.jpg', aspectRatio: '4:3', outputType: 'image/webp', quality: 0.9, maxWidth: 1600 });
+editor.rotate(90).flip('h').setAdjustments({ brightness: 10 });
+editor.export({ dataURL: true }).then(function (result) {
+    console.log(result.file, result.width, result.height, result.dataURL);
+});</code></pre>
+<h3>Methods</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Image editor methods</caption><thead><tr><th scope="col">Method</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead><tbody>
+<tr><td><code>load(source)</code></td><td>Promise</td><td>Loads (or replaces) the image. Resolves with the instance, rejects with an error that has a <code>code</code> (see errors below).</td></tr>
+<tr><td><code>crop(rect)</code></td><td>instance</td><td>Sets the crop to <code>{ x, y, width, height }</code> in pixels, relative to the top left of the rotated picture (the same numbers as the X, Y, Width and Height fields). It is fitted inside the picture. <code>crop(null)</code> selects the whole picture.</td></tr>
+<tr><td><code>rotate(angle, options)</code></td><td>instance</td><td>Adds <code>angle</code> degrees (clockwise). <code>{ absolute: true }</code> sets the angle instead. Any number is accepted.</td></tr>
+<tr><td><code>flip(axis)</code></td><td>instance</td><td><code>"h"</code> (default) or <code>"v"</code>. Mirrors what is on screen.</td></tr>
+<tr><td><code>zoom(level)</code></td><td>instance</td><td>Sets the zoom from 1 (fit) to 8.</td></tr>
+<tr><td><code>setAdjustments(values)</code></td><td>instance</td><td><code>{ brightness, contrast, saturation }</code>, each from -100 to 100. Missing keys stay as they are.</td></tr>
+<tr><td><code>resize(size)</code></td><td>instance</td><td><code>{ width }</code>, <code>{ height }</code> or <code>{ scale }</code> (1 = the crop size). <code>lock: false</code> allows a different proportion.</td></tr>
+<tr><td><code>undo() / redo() / reset()</code></td><td>instance</td><td>History controls. <code>reset()</code> returns to the loaded state and can itself be undone.</td></tr>
+<tr><td><code>export(options)</code></td><td>Promise</td><td>Renders the result. Options: <code>type</code>, <code>quality</code>, <code>name</code>, <code>width</code>, <code>height</code>, <code>scale</code>, <code>maxWidth</code>, <code>maxHeight</code>, <code>dataURL</code> (also returns a data URL). Resolves with <code>{ blob, file, name, type, width, height, size, dataURL? }</code>.</td></tr>
+<tr><td><code>getState()</code></td><td>object</td><td>A copy of the current edits and output size (crop, angle, flips, adjustments, zoom, output, canUndo, canRedo).</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>Changes <code>aspectRatio</code>, <code>outputType</code>, <code>quality</code>, <code>maxWidth</code>, <code>maxHeight</code>, <code>name</code>, <code>alt</code>, <code>compare</code>, <code>exportButton</code> or <code>source</code>.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>Removes the listeners and the interface, releases the image memory and restores the element.</td></tr>
+</tbody></table>
+<h3>BUI.imageEditor.edit(source, options)</h3>
+<p>Returns a Promise of the edited <code>File</code> or <code>false</code> (cancelled). <code>options</code> are the editor options <code>aspectRatio</code>, <code>outputType</code>, <code>quality</code>, <code>maxWidth</code>, <code>maxHeight</code>, <code>name</code>, <code>alt</code>, <code>compare</code>, plus <code>title</code> (the dialog title). It rejects (with an error that has a <code>code</code>) when the image cannot be loaded, after the person closes the dialog. <code>BUI.imageEditor.supportedTypes()</code> lists the export types this browser can encode.</p>
+<h3>Events</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Image editor events</caption><thead><tr><th scope="col">Event</th><th scope="col">detail</th><th scope="col">Description</th></tr></thead><tbody>
+<tr><td><code>bui:imageeditor:load</code></td><td><code>width</code>, <code>height</code>, <code>type</code>, <code>size</code>, <code>name</code></td><td>The image was decoded and is ready.</td></tr>
+<tr><td><code>bui:imageeditor:change</code></td><td><code>state</code>, <code>source</code> (<code>user</code>, <code>api</code>, <code>undo</code>, <code>redo</code>, <code>reset</code>), <code>canUndo</code>, <code>canRedo</code></td><td>An edit was completed. Not fired on every pointer move, only when a drag, a slider change or a command ends.</td></tr>
+<tr><td><code>bui:imageeditor:export</code></td><td>the export result</td><td>An export finished.</td></tr>
+<tr><td><code>bui:imageeditor:error</code></td><td><code>code</code>, <code>message</code>, <code>error</code></td><td>Loading or exporting failed. Codes: <code>load</code>, <code>cors</code>, <code>decode</code>, <code>type</code>, <code>export</code>.</td></tr>
+</tbody></table>
+<h3>Errors and CORS</h3>
+<ul>
+<li><code>load</code>: the address could not be fetched (not found, offline).</li>
+<li><code>cors</code>: the image is on another site that does not allow cross-origin access. The editor never draws such an image on its canvas, so the canvas is never "tainted"; instead it shows a clear message. The other site must send <code>Access-Control-Allow-Origin</code>.</li>
+<li><code>decode</code>: the file is damaged or in a format the browser cannot read. <code>type</code>: the file is not an image. <code>export</code>: the browser could not render or encode the result (for example it is too large).</li>
+</ul>
+<h3>Decisions</h3>
+<ul>
+<li><strong>EXIF orientation</strong> is handled by the browser: the image is decoded with <code>createImageBitmap(blob, { imageOrientation: "from-image" })</code>, with an <code>&lt;img&gt;</code> fallback. The EXIF bytes are never parsed by hand, and exported files carry no EXIF.</li>
+<li><strong>Memory.</strong> A large picture is decoded once to learn its size, then a smaller working copy (at most 2560 pixels) is kept for the live preview and the full decode is released. The original file is kept, and decoded again only for an export. <code>destroy()</code> releases everything.</li>
+<li><strong>No UI freeze.</strong> Decoding and encoding are asynchronous in the browser. Drawing is batched with <code>requestAnimationFrame</code>. Where a browser has no canvas <code>filter</code> (older Safari) the brightness, contrast and saturation are applied by a pixel loop that works in slices. No Web Worker is used: nothing here needed one.</li>
+</ul></section>
+
+<section class="bui-docs-section" aria-labelledby="responsive-behavior"><h2 id="responsive-behavior">07. Responsive Behavior</h2>
+<ul>
+<li><strong>768px and wider:</strong> the toolbar runs across the top, the image area is on one side and the panel (crop, rotate, adjust, resize, export) on the other. The panel scrolls inside the editor. The editor height is the token <code>--bui-image-editor-height</code>.</li>
+<li><strong>Below 768px:</strong> a single column. The image area first, then the toolbar as a bottom bar that scrolls sideways, then the panel.</li>
+<li>In a right-to-left page the toolbar and panel are mirrored. The image area is not: the picture and the crop handles never flip, and its arrow keys are physical.</li>
+<li>On touch screens the handles have a 44px touch area, the range sliders grow, and the image area uses <code>touch-action: none</code> so a drag edits instead of scrolling the page. Use the area around the editor to scroll. One finger drags the crop box, a handle, or (zoomed in, outside the crop box) pans; two fingers pinch to zoom.</li>
+<li>In a dialog below 768px the dialog is full screen and its body scrolls.</li>
+</ul></section>
+
+<section class="bui-docs-section" aria-labelledby="accessibility"><h2 id="accessibility">08. Accessibility</h2>
+<h3>Keyboard</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Image editor keyboard</caption><thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td>Tab</td><td>The image area, then the crop box, then the eight handles, then the toolbar and the panel.</td></tr>
+<tr><td>Arrow keys on the crop box</td><td>Move the crop by 1 screen pixel (Shift: 10).</td></tr>
+<tr><td>Alt + arrow keys on the crop box</td><td>Resize about the centre. Right and Down grow, Left and Up shrink.</td></tr>
+<tr><td>Arrow keys on a handle</td><td>Move that handle (Shift: 10).</td></tr>
+<tr><td>Arrow keys on the image area</td><td>Pan, when zoomed in.</td></tr>
+<tr><td>+ / - / 0 (image area)</td><td>Zoom in, zoom out, fit.</td></tr>
+<tr><td>Ctrl or Command + Z, Ctrl + Shift + Z, Ctrl + Y</td><td>Undo and redo (not while typing in a field).</td></tr>
+<tr><td>Arrow keys, Home, End on the toolbar</td><td>Move between toolbar buttons. In a right-to-left page the arrows follow the reading direction.</td></tr>
+</tbody></table>
+<p>Every action that can be done with the pointer can also be done with the keyboard, and the numeric fields (X, Y, Width, Height, ratio, output size) give exact values.</p>
+<h3>ARIA</h3>
+<ul>
+<li>The editor is a <code>group</code> with a name. The image area is a <code>group</code> named "Image area" (or from the <code>alt</code> option) and described by the key hints. The crop box is a <code>group</code> whose name carries its size ("Crop area, 800 by 600 pixels"); each handle is a <code>button</code> named by its position.</li>
+<li>The toolbar is a <code>toolbar</code> with one tab stop (roving focus). Buttons are real <code>button</code> elements with names from the translation files and a tooltip. Undo and redo use <code>aria-disabled</code> so they keep focus; Compare uses <code>aria-pressed</code>.</li>
+<li>The canvas is <code>aria-hidden</code>. Changes are announced in a polite status region ("Crop 800 by 600 pixels", "Angle 90 degrees", "Zoom 125 percent", "Exported ..."). Errors use <code>role="alert"</code>.</li>
+<li>Names, hints and announcements come from <code>imageEditor.*</code> in the language files (English, Arabic, French). Contrast of the interface text is at least 5.9:1 in the default and ocean themes, light and dark. The crop box and handles are white with a dark edge, so they stay visible on both light and dark pictures.</li>
+</ul>
+<h3>Limits of accessibility for an image editor</h3>
+<ul>
+<li>Editing a picture is a visual task. The editor cannot describe the picture to a screen reader, so the <code>alt</code> option is the only description. Results (sizes, angle, crop) are announced, the content is not.</li>
+<li>Moving the crop with the keyboard works in screen pixels at the current zoom; for exact placement use the numeric fields.</li>
+<li>There are ten tab stops in the image area (area, crop box, eight handles). The numeric fields are the shorter route.</li>
+<li>If the crop box is zoomed out of view, focusing its handles does not scroll the view; press 0 to fit.</li>
+<li>Not tested with a screen reader (NVDA, JAWS, VoiceOver, TalkBack). The names and announcements above were checked only in the browser's accessibility tree and the status text.</li>
+</ul></section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-image-editor.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            /* Docs only. FIXTURES, declared on the page: no image file is shipped for these examples.
+               1. SAMPLE: a 1200 x 800 picture drawn with canvas.
+               2. EXIF sample: a 400 x 200 JPEG (left half red, right half blue, with the word TOP) stored sideways with EXIF orientation 6. */
+            function drawSample(w, h) {
+                var c = document.createElement('canvas'); c.width = w; c.height = h;
+                var g = c.getContext('2d'), grad = g.createLinearGradient(0, 0, w, h);
+                grad.addColorStop(0, '#2d6cdf'); grad.addColorStop(0.55, '#e0578f'); grad.addColorStop(1, '#f2c14e');
+                g.fillStyle = grad; g.fillRect(0, 0, w, h);
+                g.fillStyle = '#fdeb6a'; g.beginPath(); g.arc(w * 0.22, h * 0.3, h * 0.18, 0, 6.2832); g.fill();
+                g.fillStyle = '#1f5a3c'; g.fillRect(w * 0.55, h * 0.4, w * 0.3, h * 0.45);
+                g.fillStyle = '#f4f5f7'; g.beginPath(); g.moveTo(w * 0.2, h * 0.9); g.lineTo(w * 0.4, h * 0.55); g.lineTo(w * 0.6, h * 0.9); g.closePath(); g.fill();
+                g.fillStyle = '#ffffff'; g.font = 'bold ' + Math.round(h * 0.05) + 'px sans-serif'; g.fillText('Sample picture ' + w + ' x ' + h, w * 0.04, h * 0.09);
+                return c;
+            }
+            function toFile(canvas, name, type, quality) {
+                return new Promise(function (resolve) { canvas.toBlob(function (b) { resolve(new File([b], name, { type: type })); }, type, quality); });
+            }
+            var SAMPLE = null;
+            function sample() { return SAMPLE || (SAMPLE = toFile(drawSample(1200, 800), 'sample.png', 'image/png')); }
+            function exifSample() {
+                var c = document.createElement('canvas'); c.width = 400; c.height = 200; var g = c.getContext('2d');
+                g.fillStyle = '#d62d2d'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#2d2dd6'; g.fillRect(200, 0, 200, 200);
+                g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.save(); g.translate(360, 100); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('TOP', 0, 14); g.restore();
+                return new Promise(function (resolve) {
+                    c.toBlob(function (b) {
+                        b.arrayBuffer().then(function (buf) {
+                            var src = new Uint8Array(buf);
+                            /* APP1 EXIF segment, big-endian TIFF, one IFD entry: Orientation (0x0112) = 6 */
+                            var exif = [0xFF, 0xE1, 0x00, 0x22, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x4D, 0x4D, 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08, 0x00, 0x01, 0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+                            var out = new Uint8Array(src.length + exif.length);
+                            out.set(src.subarray(0, 2), 0); out.set(exif, 2); out.set(src.subarray(2), 2 + exif.length);
+                            resolve(new File([out], 'phone-photo.jpg', { type: 'image/jpeg' }));
+                        });
+                    }, 'image/jpeg', 0.92);
+                });
+            }
+            function sizeText(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB'; }
+            var urls = {};
+            function show(box, key, r, label) {
+                if (urls[key]) URL.revokeObjectURL(urls[key]);
+                urls[key] = URL.createObjectURL(r.blob);
+                box.textContent = '';
+                var t = document.createElement('span'); t.textContent = (label || 'Exported') + ': ' + r.width + ' by ' + r.height + ' pixels, ' + r.type + ', ' + sizeText(r.size) + '. ';
+                var a = document.createElement('a'); a.href = urls[key]; a.download = r.name; a.textContent = 'Download ' + r.name;
+                box.appendChild(t); box.appendChild(a);
+            }
+            window.addEventListener('pagehide', function () { Object.keys(urls).forEach(function (k) { URL.revokeObjectURL(urls[k]); }); });
+
+            /* 03 Default */
+            var defHost = document.getElementById('ex-default'), defEd = null, defRes = document.getElementById('ex-default-result');
+            sample().then(function (f) { defEd = BUI.imageEditor(defHost, { source: f, alt: 'A sample picture with a sun, a green block and a white triangle' }); });
+            defHost.addEventListener('bui:imageeditor:export', function (e) { show(defRes, 'def', e.detail); });
+            document.getElementById('ex-default-file').addEventListener('change', function (e) { if (e.target.files[0]) defEd.load(e.target.files[0]).then(null, function () { /* shown by the editor */ }); });
+
+            /* 05 Examples */
+            var avHost = document.getElementById('ex-avatar'), avRes = document.getElementById('ex-avatar-result');
+            sample().then(function (f) { BUI.imageEditor(avHost, { source: f, aspectRatio: '1:1', outputType: 'image/jpeg', quality: 0.85, maxWidth: 512, name: 'avatar' }); });
+            avHost.addEventListener('bui:imageeditor:export', function (e) { show(avRes, 'av', e.detail); });
+            var dlgRes = document.getElementById('ex-dialog-result');
+            function openEdit(src) {
+                BUI.imageEditor.edit(src, { aspectRatio: '1:1', outputType: 'image/jpeg' }).then(function (file) {
+                    if (file === false) { dlgRes.textContent = 'Cancelled: nothing was changed.'; return; }
+                    dlgRes.textContent = 'Applied: ' + file.name + ', ' + file.type + ', ' + sizeText(file.size) + '.';
+                }, function (err) { dlgRes.textContent = 'Error (' + err.code + '): ' + err.message; });
+            }
+            document.getElementById('ex-dialog-sample').addEventListener('click', function () { sample().then(openEdit); });
+            document.getElementById('ex-dialog-file').addEventListener('change', function (e) { if (e.target.files[0]) openEdit(e.target.files[0]); e.target.value = ''; });
+            document.getElementById('ex-exif').addEventListener('click', function () {
+                var out = document.getElementById('ex-exif-result');
+                exifSample().then(function (f) { return BUI.imageEditor.edit(f, { aspectRatio: 'free', alt: 'Left half red, right half blue, the word TOP' }); }).then(function (file) { out.textContent = file === false ? 'Cancelled.' : 'Applied: ' + file.name; }, function (err) { out.textContent = 'Error (' + err.code + '): ' + err.message; });
+                out.textContent = 'In the editor the picture is 200 by 400 pixels and the word TOP is at the top.';
+            });
+
+            /* 02 Customize */
+            var live = null;
+            BUI_DOCS_PLAYGROUND.define('imageeditor', {
+                title: 'Image Editor playground',
+                controls: [
+                    { type: 'select', name: 'aspectRatio', label: 'Aspect ratio', default: 'free', options: [{ value: 'free', label: 'Free' }, { value: '1:1', label: '1:1' }, { value: '4:3', label: '4:3' }, { value: '16:9', label: '16:9' }] },
+                    { type: 'radio-group', name: 'outputType', label: 'Output type', default: 'image/png', options: [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }, { value: 'image/webp', label: 'WebP' }] },
+                    { type: 'range', name: 'quality', label: 'Quality', default: 92, min: 10, max: 100, step: 1, unit: '%' },
+                    { type: 'number', name: 'maxWidth', label: 'Maximum width (0 = no limit)', default: 0, min: 0, max: 4000, step: 100 },
+                    { type: 'switch', name: 'compare', label: 'Compare button', default: true },
+                    { type: 'switch', name: 'exportButton', label: 'Export button', default: true },
+                    { type: 'text', name: 'alt', label: 'Image description', default: '', maxLength: 60 }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame, s) {
+                    var host = frame.querySelector('#editor'); if (!host) return;
+                    sample().then(function (f) {
+                        if (!frame.contains(host)) return;
+                        BUI.imageEditor(host, optionsOf(s, f));
+                    });
+                },
+                template: function (s, h) {
+                    var o = optionsOf(s, 'photo.jpg'), lines = [];
+                    Object.keys(o).forEach(function (k) { lines.push('    ' + k + ': ' + (typeof o[k] === 'string' ? "'" + o[k].replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'" : o[k])); });
+                    return { html: '<div id="editor"></div>', js: "BUI.imageEditor('#editor', {\n" + lines.join(',\n') + '\n});' };
+                }
+            });
+            function optionsOf(s, source) {
+                var o = { source: source };
+                if (s.aspectRatio !== 'free') o.aspectRatio = s.aspectRatio;
+                if (s.outputType !== 'image/png') o.outputType = s.outputType;
+                if (s.outputType !== 'image/png' && s.quality !== 92) o.quality = s.quality / 100;
+                if (s.maxWidth > 0) o.maxWidth = s.maxWidth;
+                if (!s.compare) o.compare = false;
+                if (!s.exportButton) o.exportButton = false;
+                if (s.alt) o.alt = s.alt;
+                return o;
+            }
+        })();
+    </script>
+</body>
+</html>

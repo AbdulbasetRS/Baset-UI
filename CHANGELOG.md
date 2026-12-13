@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Added (Task 27: Image Editor)
+- **Image Editor (Extension)**: `assets/js/extensions/baset-ui-image-editor.js` (81,411 بايت خام، 20,905 gzip) و`assets/css/extensions/baset-ui-image-editor.css` (8,595، 2,214 gzip)، محرر Canvas بلا مكتبات: قص (حر/1:1/4:3/16:9/مخصص) بمقابض ماوس ولمس وكيبورد وحقول رقمية، تدوير 90 وزاوية حرة، قلب بصري، تكبير وتحريك، تغيير حجم المخرج، سطوع/تباين/تشبع، Undo/Redo/Reset، معاينة قبل/بعد، وتصدير PNG/JPEG/WebP (Blob وFile وDataURL). `BUI.imageEditor(el, opts)` (مسجل باسم `imageeditor`، السمة `data-bui-imageeditor` والأحداث `bui:imageeditor:load|change|export|error`) و`BUI.imageEditor.edit(source, opts)` الذي يفتح المحرر في `BUI.dialog` ويرجع `File` أو `false` فيصلح مباشرة لخطاف `transformFile` في File Upload (حوار واحد في كل مرة). EXIF بـ `createImageBitmap(..., { imageOrientation: "from-image" })` وبلا EXIF في المخرج، نسخة معاينة حتى 2560px مع الأصل لفك التصدير الكامل، رفض صريح للصور من أصل آخر بلا CORS (لا Canvas ملوث)، وبديل بكسلي لـ `filter` الـ Canvas. 73 مفتاح `imageEditor.*` في en وar وfr. صفحة `documentation/components/image-editor.html` (الأقسام الثمانية وPlayground) وقسم Media جديد في `nav.js`، و`tests/manual/image-editor.html`.
+- **Range slider** في Form Controls: `<input type="range" class="bui-range">` (CSS فقط في `baset-ui.css`، +5,031 بايت خام و+797 gzip)، أحجام `--sm|--lg`، Tokens `--bui-range-*`، وتوثيقه وPlayground في صفحة Input وصف في `tests/manual/forms.html`.
+- عشر أيقونات لأدوات المحرر من Phosphor 2.1.1 بالإجراء الموثق (`crop`, `arrow-clockwise`, `arrow-counter-clockwise`, `flip-horizontal`, `flip-vertical`, `magnifying-glass-plus`, `magnifying-glass-minus`, `corners-out`, `arrow-u-up-left`, `arrow-u-up-right`): 67 أيقونة، و`baset-ui-icons.css` من 171,253 إلى 196,147 بايت خام (من 31,817 إلى 36,087 gzip).
+
+### Tested (Task 27: Chromium 158 عبر Playwright، خارج المستودع)
+- دقة البكسل مقابل PIL (27 فحصاً)، EXIF والصيغ والأخطاء وCORS وصورة 8000x6000 (26)، تفاعل ماوس/كيبورد/حقول (37)، اختبار عشوائي لـ 400 عملية مع ثوابت وتصدير، لمس وقرص بمحاكاة CDP (9)، تكامل File Upload مع خادم مؤقت (17)، تسرب وتدمير وar/fr وRTL (15)، تباين وOverflow في 80 تركيبة، صفحة التوثيق وPlayground (10 فحوص و24 حالة)، الصفحة اليدوية (12)، و58 صفحة توثيق بلا أخطاء Console ولا 404 ولا Overflow عند 320/768/1280، و`tests/manual/core.html` (43/43)، و`node tests/i18n-keys.js` و`node tools/build-icons.js --check`.
+- **لم يُختبر:** قارئ شاشة، Safari وFirefox، لمس فعلي، Forced Colors الفعلي، HEIC/AVIF/BMP.
+
+### Fixed (Task 27)
+- أخطاء وُجدت أثناء الاختبار وأُصلحت قبل التسليم: حواف شبه شفافة عند الزاوية الحرة (صار هامش 2px داخل الصورة المدورة)، واختيار "Custom" كان يرجع فوراً إلى النسبة الجاهزة، و`reset()` كان يفقد الحالة الأصلية بعد تجاوز حد 100 حالة، وتحذير Tooltip لغياب الاسم (الاسم يُضبط قبل إنشائه)، وتذييل حوار المحرر كان يخرج من الشاشة القصيرة (صار الحوار `scrollable`)، وإشارة الأرقام في RTL (`+10` كانت تظهر `10+`).
+
 ### Added (Task 26: File Upload)
 - `baset-ui-upload.js/css` ومفاتيح `upload.*` وصفحة توثيق مختصرة مع Playground. اختبار آلي جزئي في Chromium (خادم مؤقت). أضيف: `directory` و`paste` و`notify` و`transformFile` ورسالة required. أُصلح: إعادة المحاولة اليدوية كانت تبدأ كل المنتظر، و`required` كان يمنع الإرسال دائماً مع `url`. أضيفت `tests/manual/upload.html` وإعلان منتصف التقدم، و`required` يمنع الإرسال أثناء الرفع. وُسِّعت صفحة التوثيق وPlayground. أضيفت ست أيقونات أنواع ملفات من Phosphor 2.1.1 (57 أيقونة؛ `baset-ui-icons.css` من 149,674 إلى 171,253 بايت خام). أُصلح ظهور شريط التقدم للملفات غير المرفوعة.
 

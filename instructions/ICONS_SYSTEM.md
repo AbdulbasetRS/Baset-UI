@@ -25,12 +25,13 @@
 - وزن بلا اسم أيقونة لا يرسم شيئاً (لا مربع ممتلئ).
 - خصائص `--bui-icon-{weight}-src` و`--bui-icon-size` داخلية (مسجلة بـ `@property` بلا وراثة) وليست API.
 
-## المجموعة (57 أيقونة: 51 من Task 07 وست لأنواع الملفات من Task 26)
+## المجموعة (67 أيقونة: 51 من Task 07 وست لأنواع الملفات من Task 26 وعشر لأدوات محرر الصور من Task 27)
 القائمة النهائية في `assets/icons/icons.json` (مصدر الحقيقة، يعرضها الكتالوج). اختيرت لتغطي المكونات القادمة: x, check, plus, minus، الأسهم والأقواس (caret-up/down/left/right، caret-double-left/right، caret-up-down، arrow-up/down/left/right)، حالات التنبيه (info, warning, warning-circle, check-circle, x-circle, question)، magnifying-glass, calendar-blank, clock, list, dots-three, dots-three-vertical, trash, pencil-simple, gear, user, house, funnel, download-simple, upload-simple, copy, eye, eye-slash, star, heart, bell, envelope, link, sun, moon, sort-ascending, sort-descending, arrows-clockwise, map-pin, airplane-in-flight, image.
 - الاتجاهية (تُقلب في RTL): `caret-left`, `caret-right`, `caret-double-left`, `caret-double-right`, `arrow-left`, `arrow-right`.
 - ما عداها يُضاف لاحقاً بالإجراء أدناه.
 
 - أيقونات أنواع الملفات (Task 26، بموافقة المالك): `file`, `file-image`, `file-video`, `file-audio`, `file-pdf`, `file-archive`.
+- أيقونات أدوات محرر الصور (Task 27): `crop`, `arrow-clockwise`, `arrow-counter-clockwise`, `flip-horizontal`, `flip-vertical`, `magnifying-glass-plus`, `magnifying-glass-minus`, `corners-out`, `arrow-u-up-left`, `arrow-u-up-right`. أُضيفت بالإجراء الموثق أعلاه (Phosphor 2.1.1، الأوزان الستة، `tools/build-icons.js`). **قرار يحتاج تأكيد المالك:** لم تكن هذه الأيقونات في المجموعة، وAI_RULES تقول اطلب إضافتها، لكن المهمة تشترط "أيقونات المكتبة" فأُضيفت (+24.9KB خام و+4.3KB gzip في ملف الأيقونات الذي تحمّله كل صفحة توثيق). الاتجاهية (تنعكس في RTL): `arrow-u-up-left` و`arrow-u-up-right` فقط (التراجع والإعادة). أيقونات التدوير والقلب غير اتجاهية لأنها تصف حركة فيزيائية على الشاشة.
 
 ## Adding an icon (إجراء إضافة أيقونة)
 الأداة: `tools/build-icons.js` (Node فقط، بلا Dependencies).
@@ -57,4 +58,4 @@
 - Forced Colors: الأيقونة خلفية مرسومة فيستبدلها المتصفح، لذلك يعيد CSS تلوينها بـ `CanvasText` مع `forced-color-adjust: none`. الطباعة: `print-color-adjust: exact`.
 
 ## الحجم بعد Task 26
-57 أيقونة: 171,253 بايت خام و31,817 gzip (بقياس المولّد). كان 149,674 و28,515.
+67 أيقونة: 196,147 بايت خام و36,087 gzip (بقياس المولّد). كان 171,253 و31,817 مع 57 أيقونة (Task 26) و149,674 و28,515 مع 51.

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!--
+    Manual test page for the Image Editor (Task 27).
+    Test fixture only. DECLARED FIXTURES (no image file is shipped for this page, and no network request is made unless you type a URL):
+      - "Standard": a 1200 x 800 picture drawn with canvas.
+      - "EXIF 6" and "EXIF 8": small JPEGs (stored 400 x 200) made at run time with an EXIF orientation marker spliced in. They must open as 200 x 400.
+      - "Alpha": a 300 x 200 PNG, left half transparent.
+      - "Large": a 8000 x 6000 picture drawn with canvas on demand (48 million pixels; the button warns because it needs a few hundred MB).
+      - "Broken": 40 bytes that are not an image.  "Text": a plain text file.
+    The file chooser opens any image from your device (JPEG, PNG, WebP, GIF, SVG, AVIF ...). Nothing is uploaded. The URL field loads an address you type
+    (it must allow CORS, otherwise the editor shows its CORS message, which is a test case too).
+    The "Upload hook" block wires BUI.imageEditor.edit() into File Upload with transformFile. Leave the URL empty to see the hook run and the result
+    in the log without a server; type the address of your own upload endpoint to send the edited file.
+    The selects switch the theme, the mode and the direction of the whole page; the language switch loads assets/i18n/{ar,fr}.json, so the page must be served over http or https.
+-->
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Image Editor manual test - Baset-UI</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-image-editor.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-upload.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <style>
+        body { padding: var(--bui-space-3); }
+        .t-bar { display: flex; flex-wrap: wrap; gap: var(--bui-space-2); align-items: center; margin-block-end: var(--bui-space-3); }
+        .t-block { margin-block-end: var(--bui-space-4); }
+        h2 { font-size: var(--bui-font-size-lg); }
+        pre { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 14rem; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>Image Editor</h1>
+    <div class="t-bar">
+        <label>Theme <select id="t-theme"><option value="default">default</option><option value="ocean">ocean</option></select></label>
+        <label>Mode <select id="t-mode"><option value="light">light</option><option value="dark">dark</option></select></label>
+        <label>Direction <select id="t-dir"><option value="ltr">ltr</option><option value="rtl">rtl</option></select></label>
+        <label>Language <select id="t-lang"><option value="">none (English fallback)</option><option value="ar">ar</option><option value="fr">fr</option><option value="en">en</option></select></label>
+    </div>
+
+    <h2>Fixtures</h2>
+    <div class="t-bar">
+        <button type="button" class="bui-btn bui-btn--sm" data-fx="standard">Standard</button>
+        <button type="button" class="bui-btn bui-btn--sm" data-fx="exif6">EXIF 6</button>
+        <button type="button" class="bui-btn bui-btn--sm" data-fx="exif8">EXIF 8</button>
+        <button type="button" class="bui-btn bui-btn--sm" data-fx="alpha">Alpha PNG</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" data-fx="large">Large 8000 x 6000 (heavy)</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline bui-btn--secondary" data-fx="broken">Broken</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline bui-btn--secondary" data-fx="text">Text file</button>
+        <label class="bui-btn bui-btn--sm bui-btn--outline bui-btn--secondary" for="t-file">Open a file</label><input type="file" id="t-file" accept="image/*,.svg,.gif,.txt" class="bui-visually-hidden">
+        <input class="bui-input bui-input--sm" id="t-url" type="url" placeholder="Image URL (CORS needed)" style="max-inline-size:18rem" aria-label="Image URL">
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="t-url-go">Load URL</button>
+    </div>
+
+    <h2>Inline editor</h2>
+    <div class="t-block" id="ed"></div>
+    <div class="t-bar">
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-rot">rotate(90)</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-rot17">rotate(17)</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-fliph">flip('h')</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-crop">crop 25%</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-adj">adjust +30/+20/-40</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-zoom">zoom(3)</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-undo">undo</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-redo">redo</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-reset">reset</button>
+        <button type="button" class="bui-btn bui-btn--sm" id="b-export">export(dataURL) and show</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="b-state">log getState()</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline bui-btn--secondary" id="b-destroy">destroy / recreate</button>
+        <label><input type="checkbox" id="o-ratio"> aspectRatio 16:9 (update)</label>
+        <label><input type="checkbox" id="o-max"> maxWidth 800 (update)</label>
+        <label><input type="checkbox" id="o-jpeg"> outputType jpeg 0.7 (update)</label>
+    </div>
+    <p id="t-result" role="status"></p>
+    <img id="t-img" alt="Last exported result" style="max-inline-size:20rem;border:1px solid var(--bui-color-border);display:none">
+
+    <h2>In a dialog (BUI.imageEditor.edit)</h2>
+    <div class="t-bar">
+        <button type="button" class="bui-btn bui-btn--sm" id="d-open">Edit the current fixture in a dialog</button>
+        <button type="button" class="bui-btn bui-btn--sm bui-btn--outline" id="d-two">Two dialogs in a row (queue)</button>
+    </div>
+
+    <h2>Upload hook (transformFile)</h2>
+    <div class="t-block" style="max-inline-size:40rem">
+        <div class="bui-form-group"><label class="bui-form-label" for="u-url">Upload URL (empty: no request is sent, the hook still runs)</label><input class="bui-input bui-input--sm" id="u-url" type="text" placeholder="/your/endpoint"></div>
+        <div id="uploader"><input type="file" multiple accept="image/*,.txt" aria-label="Files"></div>
+    </div>
+
+    <h2>Event log</h2>
+    <pre id="log" aria-live="off"></pre>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-image-editor.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-upload.js"></script>
+    <script>
+        (function () {
+            var html = document.documentElement, log = document.getElementById('log'), host = document.getElementById('ed'), ed = null, current = null, count = 0;
+            function say(t) { count++; log.textContent = count + ' ' + t + '\n' + log.textContent.split('\n').slice(0, 60).join('\n'); }
+            function paint(w, h, label) {
+                var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, w, h);
+                gr.addColorStop(0, '#2d6cdf'); gr.addColorStop(0.55, '#e0578f'); gr.addColorStop(1, '#f2c14e'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+                g.fillStyle = '#fdeb6a'; g.beginPath(); g.arc(w * 0.22, h * 0.3, h * 0.18, 0, 6.2832); g.fill();
+                g.fillStyle = '#1f5a3c'; g.fillRect(w * 0.55, h * 0.4, w * 0.3, h * 0.45);
+                g.fillStyle = '#f4f5f7'; g.beginPath(); g.moveTo(w * 0.2, h * 0.9); g.lineTo(w * 0.4, h * 0.55); g.lineTo(w * 0.6, h * 0.9); g.closePath(); g.fill();
+                g.fillStyle = '#fff'; g.font = 'bold ' + Math.round(h * 0.05) + 'px sans-serif'; g.fillText(label || (w + ' x ' + h), w * 0.04, h * 0.09);
+                return c;
+            }
+            function file(canvas, name, type, q) { return new Promise(function (r) { canvas.toBlob(function (b) { r(new File([b], name, { type: type })); }, type, q); }); }
+            function withExif(canvasFile, orientation) {
+                return canvasFile.arrayBuffer().then(function (buf) {
+                    var src = new Uint8Array(buf), exif = [0xFF, 0xE1, 0x00, 0x22, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x4D, 0x4D, 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08, 0x00, 0x01, 0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, orientation, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+                    var out = new Uint8Array(src.length + exif.length); out.set(src.subarray(0, 2), 0); out.set(exif, 2); out.set(src.subarray(2), 2 + exif.length);
+                    return new File([out], 'exif' + orientation + '.jpg', { type: 'image/jpeg' });
+                });
+            }
+            function exifBase() {
+                var c = document.createElement('canvas'); c.width = 400; c.height = 200; var g = c.getContext('2d');
+                g.fillStyle = '#d62d2d'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#2d2dd6'; g.fillRect(200, 0, 200, 200);
+                g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.save(); g.translate(360, 100); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('TOP', 0, 14); g.restore();
+                return file(c, 'x.jpg', 'image/jpeg', 0.92);
+            }
+            var FIX = {
+                standard: function () { return file(paint(1200, 800, 'Standard 1200 x 800'), 'standard.png', 'image/png'); },
+                exif6: function () { return exifBase().then(function (f) { return withExif(f, 6); }); },
+                exif8: function () { return exifBase().then(function (f) { return withExif(f, 8); }); },
+                alpha: function () { var c = document.createElement('canvas'); c.width = 300; c.height = 200; var g = c.getContext('2d'); g.fillStyle = '#0a8f3c'; g.fillRect(150, 0, 150, 200); return file(c, 'alpha.png', 'image/png'); },
+                large: function () { if (!window.confirm('This draws a 48 megapixel canvas (a few hundred MB). Continue?')) return Promise.reject(new Error('cancelled')); return file(paint(8000, 6000, 'Large 8000 x 6000'), 'large.jpg', 'image/jpeg', 0.8); },
+                broken: function () { return Promise.resolve(new File([new Uint8Array(40).fill(7)], 'broken.jpg', { type: 'image/jpeg' })); },
+                text: function () { return Promise.resolve(new File(['hello'], 'note.txt', { type: 'text/plain' })); }
+            };
+            function make(src) {
+                if (ed) ed.destroy();
+                ed = BUI.imageEditor(host, { source: src || null, alt: 'Test picture' });
+                current = src;
+            }
+            ['load', 'change', 'export', 'error'].forEach(function (n) {
+                host.addEventListener('bui:imageeditor:' + n, function (e) { var d = e.detail || {}; say(n + ' ' + (d.source || d.code || '') + (d.width ? ' ' + d.width + 'x' + d.height : '') + (d.message ? ' ' + d.message : '')); });
+            });
+            document.querySelectorAll('[data-fx]').forEach(function (b) { b.addEventListener('click', function () { FIX[b.dataset.fx]().then(function (f) { make(f); }, function (e) { say('fixture: ' + e.message); }); }); });
+            document.getElementById('t-file').addEventListener('change', function (e) { if (e.target.files[0]) make(e.target.files[0]); e.target.value = ''; });
+            document.getElementById('t-url-go').addEventListener('click', function () { var u = document.getElementById('t-url').value.trim(); if (u) make(u); });
+            function on(id, fn) { document.getElementById(id).addEventListener('click', function () { if (ed) fn(); }); }
+            on('b-rot', function () { ed.rotate(90); }); on('b-rot17', function () { ed.rotate(17); }); on('b-fliph', function () { ed.flip('h'); });
+            on('b-crop', function () { var s = ed.getState(); ed.crop({ x: Math.round(s.crop.width * 0.25), y: Math.round(s.crop.height * 0.25), width: Math.round(s.crop.width * 0.5), height: Math.round(s.crop.height * 0.5) }); });
+            on('b-adj', function () { ed.setAdjustments({ brightness: 30, contrast: 20, saturation: -40 }); });
+            on('b-zoom', function () { ed.zoom(3); }); on('b-undo', function () { ed.undo(); }); on('b-redo', function () { ed.redo(); }); on('b-reset', function () { ed.reset(); });
+            on('b-state', function () { say(JSON.stringify(ed.getState())); });
+            on('b-export', function () {
+                ed.export({ dataURL: true }).then(function (r) {
+                    var img = document.getElementById('t-img'); img.src = r.dataURL; img.style.display = '';
+                    document.getElementById('t-result').textContent = r.name + ', ' + r.type + ', ' + r.width + ' x ' + r.height + ', ' + r.size + ' bytes';
+                }, function (e) { document.getElementById('t-result').textContent = 'Error ' + e.code + ': ' + e.message; });
+            });
+            document.getElementById('b-destroy').addEventListener('click', function () { if (ed) { ed.destroy(); ed = null; say('destroyed; the element was restored'); } else make(current); });
+            function opt(id, on, off) { document.getElementById(id).addEventListener('change', function (e) { if (ed) ed.update(e.target.checked ? on : off); }); }
+            opt('o-ratio', { aspectRatio: '16:9' }, { aspectRatio: null }); opt('o-max', { maxWidth: 800 }, { maxWidth: 0 }); opt('o-jpeg', { outputType: 'image/jpeg', quality: 0.7 }, { outputType: 'image/png', quality: 0.92 });
+            function dialogOf(src, n) {
+                return BUI.imageEditor.edit(src, { aspectRatio: '1:1', outputType: 'image/jpeg' }).then(function (f) { say('dialog ' + (n || '') + ' -> ' + (f === false ? 'cancelled' : f.name + ' ' + f.type + ' ' + f.size + ' bytes')); }, function (e) { say('dialog ' + (n || '') + ' error ' + e.code + ': ' + e.message); });
+            }
+            document.getElementById('d-open').addEventListener('click', function () { dialogOf(current || FIX.standard()); });
+            document.getElementById('d-two').addEventListener('click', function () { Promise.all([FIX.standard(), FIX.exif6()]).then(function (a) { dialogOf(a[0], 1); dialogOf(a[1], 2); }); });
+            var up = null;
+            function startUpload() {
+                if (up) up.destroy();
+                var url = document.getElementById('u-url').value.trim();
+                up = BUI.upload(document.getElementById('uploader'), {
+                    url: url || '/no-request', auto: false,
+                    transformFile: function (f) {
+                        say('transformFile ' + f.name);
+                        if (!/^image\//.test(f.type)) return f;
+                        return BUI.imageEditor.edit(f, { aspectRatio: '1:1', outputType: 'image/jpeg' }).then(function (r) {
+                            say('hook result ' + (r === false ? 'cancelled' : r.name + ' ' + r.size + ' bytes'));
+                            if (r !== false && !url) return false;   /* no endpoint: do not send */
+                            return r;
+                        });
+                    }
+                });
+            }
+            startUpload(); document.getElementById('u-url').addEventListener('change', startUpload);
+            function setAttr(n, v) { html.setAttribute(n, v); }
+            document.getElementById('t-theme').addEventListener('change', function (e) { setAttr('data-bui-theme', e.target.value); });
+            document.getElementById('t-mode').addEventListener('change', function (e) { setAttr('data-bui-mode', e.target.value); });
+            document.getElementById('t-dir').addEventListener('change', function (e) { html.dir = e.target.value; });
+            document.getElementById('t-lang').addEventListener('change', function (e) { if (e.target.value) BUI.locale.use(e.target.value, { url: '../../assets/i18n/' + e.target.value + '.json' }).catch(function (err) { say('locale: ' + err.message); }); });
+            FIX.standard().then(make);
+        })();
+    </script>
+</body>
+</html>

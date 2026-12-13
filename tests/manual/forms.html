@@ -169,6 +169,15 @@
         <button type="submit" class="bui-btn" id="v-submit">Validate</button>
     </form>
 
+    <h2>Range (Task 27): sizes, value, disabled, form reset</h2>
+    <form class="t-block" id="range-form" onreset="setTimeout(function(){document.getElementById('range-out').textContent=document.getElementById('range-md').value},0)">
+        <div class="bui-form-group"><label class="bui-form-label" for="range-sm">Small (min 0, max 10, step 1)</label><input class="bui-range bui-range--sm" id="range-sm" type="range" min="0" max="10" step="1" value="3"></div>
+        <div class="bui-form-group"><label class="bui-form-label" for="range-md">Medium <output id="range-out" for="range-md">40</output></label><input class="bui-range" id="range-md" name="volume" type="range" min="0" max="100" value="40" oninput="document.getElementById('range-out').textContent=this.value"></div>
+        <div class="bui-form-group"><label class="bui-form-label" for="range-lg">Large (step 0.5)</label><input class="bui-range bui-range--lg" id="range-lg" type="range" min="-45" max="45" step="0.5" value="0"></div>
+        <div class="bui-form-group"><label class="bui-form-label" for="range-dis">Disabled</label><input class="bui-range" id="range-dis" type="range" value="25" disabled></div>
+        <button type="reset" class="bui-btn bui-btn--outline bui-btn--secondary">Reset (the value returns to 40)</button>
+    </form>
+
     <h2>Autofill and tab order</h2>
     <form class="t-narrow t-block" id="auto" autocomplete="on">
         <div class="bui-form-group"><label class="bui-form-label" for="a-name">Full name</label><input class="bui-input" id="a-name" name="name" autocomplete="name"></div>
