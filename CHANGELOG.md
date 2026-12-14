@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Added (Task 28: Rich Text Editor)
+- **Rich Text Editor (Extension)**: `assets/js/extensions/baset-ui-richtext.js` (64,034 بايت خام، 16,334 gzip) و`assets/css/extensions/baset-ui-richtext.css` (16,175 خام، 4,196 gzip). صفحة `documentation/components/rich-text-editor.html` (قسم Forms)، وصفحة `tests/manual/richtext.html`، ومفاتيح `richtext.*` في en وar وfr.
+- **قرار بوابة Task 28 (المالك):** الخيار (أ)، تنفيذ خاص محدود فوق `contenteditable` و`beforeinput` وSelection API دون `document.execCommand` ودون مكتبة، مع Sanitizer بقائمة سماح للمدخلات والمخرجات. التفاصيل في `instructions/CORE_ASSETS.md`.
+
+### Tested (Task 28: Chromium عبر Playwright، خارج المستودع)
+- 61 فحصاً آلياً: 27 متجه XSS عبر `setHTML` واللصق (المحرر والمخرج داخل قائمة السماح، ولم يُنفَّذ شيء، ولا طلبات من المحتوى)، القيمة الأولية، الاختصارات، الكتل والقوائم، الروابط، الحد الأقصى، القص واللصق، أشكال لصق تحاكي Word وGoogle Docs والويب (Fixtures مكتوبة يدوياً)، النموذج وReset، شريط الأدوات بالكيبورد وRTL، داخل Dialog، تبديل اللغة، destroy.
+- اختبار عشوائي (8 بذور x 150 عملية)، IME عبر CDP، لمس بمحاكاة، تباين (أدنى نص 5.90:1 وغير نصي 3.73:1)، تسرب (60 دورة: صفر)، Overflow في صفحة التوثيق (64 تركيبة: صفر)، 30 حالة Playground، 59 صفحة بلا أخطاء Console، و`tests/manual/core.html` 43/43.
+- **غير مختبر:** قارئ شاشة، Safari/Firefox، أجهزة لمس ولوحات مفاتيح الهاتف الفعلية، لصق من Word/Google Docs الفعليين، Forced Colors.
+
 ### Added (Task 27: Image Editor)
 - **Image Editor (Extension)**: `assets/js/extensions/baset-ui-image-editor.js` (81,411 بايت خام، 20,905 gzip) و`assets/css/extensions/baset-ui-image-editor.css` (8,595، 2,214 gzip)، محرر Canvas بلا مكتبات: قص (حر/1:1/4:3/16:9/مخصص) بمقابض ماوس ولمس وكيبورد وحقول رقمية، تدوير 90 وزاوية حرة، قلب بصري، تكبير وتحريك، تغيير حجم المخرج، سطوع/تباين/تشبع، Undo/Redo/Reset، معاينة قبل/بعد، وتصدير PNG/JPEG/WebP (Blob وFile وDataURL). `BUI.imageEditor(el, opts)` (مسجل باسم `imageeditor`، السمة `data-bui-imageeditor` والأحداث `bui:imageeditor:load|change|export|error`) و`BUI.imageEditor.edit(source, opts)` الذي يفتح المحرر في `BUI.dialog` ويرجع `File` أو `false` فيصلح مباشرة لخطاف `transformFile` في File Upload (حوار واحد في كل مرة). EXIF بـ `createImageBitmap(..., { imageOrientation: "from-image" })` وبلا EXIF في المخرج، نسخة معاينة حتى 2560px مع الأصل لفك التصدير الكامل، رفض صريح للصور من أصل آخر بلا CORS (لا Canvas ملوث)، وبديل بكسلي لـ `filter` الـ Canvas. 73 مفتاح `imageEditor.*` في en وar وfr. صفحة `documentation/components/image-editor.html` (الأقسام الثمانية وPlayground) وقسم Media جديد في `nav.js`، و`tests/manual/image-editor.html`.
 - **Range slider** في Form Controls: `<input type="range" class="bui-range">` (CSS فقط في `baset-ui.css`، +5,031 بايت خام و+797 gzip)، أحجام `--sm|--lg`، Tokens `--bui-range-*`، وتوثيقه وPlayground في صفحة Input وصف في `tests/manual/forms.html`.

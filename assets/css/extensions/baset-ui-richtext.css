@@ -1,0 +1,180 @@
+/*!
+ * Baset-UI - Extension: Rich Text Editor
+ * Version: 0.0.0-foundation
+ *
+ * Task 28. Load after baset-ui.css, use with assets/js/extensions/baset-ui-richtext.js. Component tokens (--bui-richtext-*) are in Layer 3.
+ * .bui-richtext-content styles the saved HTML: put it on the element where you print the value.
+ * The toolbar glyphs are CSS masks made from Phosphor 2.1.1 (MIT, see THIRD_PARTY.md), so the icon Extension is not needed.
+ */
+:root,
+[data-bui-mode],
+[data-bui-theme] {
+    --bui-richtext-bg: var(--bui-color-bg);
+    --bui-richtext-color: var(--bui-color-text);
+    --bui-richtext-muted-color: var(--bui-color-text-muted);
+    --bui-richtext-border-color: var(--bui-color-border-strong);
+    --bui-richtext-border-width: var(--bui-border-width);
+    --bui-richtext-radius: var(--bui-radius-md);
+    --bui-richtext-toolbar-bg: var(--bui-color-surface);
+    --bui-richtext-pressed-bg: var(--bui-color-neutral-100);
+    --bui-richtext-focus-color: var(--bui-color-focus);
+    --bui-richtext-valid-color: var(--bui-color-success);
+    --bui-richtext-invalid-color: var(--bui-color-danger);
+    --bui-richtext-link-color: var(--bui-color-primary-hover);
+    --bui-richtext-padding: var(--bui-space-3);
+    --bui-richtext-button-size: var(--bui-space-5);
+    --bui-richtext-icon-size: var(--bui-space-3);
+    --bui-richtext-min-height: calc(var(--bui-space-6) * 3);
+    --bui-richtext-max-height: calc(var(--bui-space-6) * 8);
+}
+
+.bui-richtext {
+    position: relative;
+    min-inline-size: 0;
+    border: var(--bui-richtext-border-width) solid var(--bui-richtext-border-color);
+    border-radius: var(--bui-richtext-radius);
+    background: var(--bui-richtext-bg);
+    color: var(--bui-richtext-color);
+}
+.bui-richtext.is-focused { border-color: var(--bui-richtext-focus-color); box-shadow: 0 0 0 1px var(--bui-richtext-focus-color); }
+.bui-richtext.is-valid { border-color: var(--bui-richtext-valid-color); box-shadow: inset 0 0 0 1px var(--bui-richtext-valid-color); }
+.bui-richtext.is-invalid,
+.bui-richtext.is-marked-invalid,
+.bui-richtext.is-over { border-color: var(--bui-richtext-invalid-color); box-shadow: inset 0 0 0 2px var(--bui-richtext-invalid-color); }
+
+.bui-richtext__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bui-space-2);
+    padding: var(--bui-space-1);
+    background: var(--bui-richtext-toolbar-bg);
+    border-block-end: var(--bui-richtext-border-width) solid var(--bui-richtext-border-color);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+}
+.bui-richtext__group { display: flex; flex-wrap: wrap; gap: 2px; }
+.bui-richtext__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--bui-richtext-button-size);
+    block-size: var(--bui-richtext-button-size);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--bui-radius-sm);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+.bui-richtext__button[aria-pressed="true"] { background: var(--bui-richtext-pressed-bg); border-color: var(--bui-richtext-color); }
+.bui-richtext__button:focus-visible { outline: 2px solid var(--bui-richtext-focus-color); outline-offset: -2px; }
+.bui-richtext__button:disabled,
+.bui-richtext__button[aria-disabled="true"] { color: var(--bui-richtext-muted-color); opacity: 0.55; cursor: default; }
+@media (hover: hover) {
+    .bui-richtext__button:not(:disabled):not([aria-disabled="true"]):hover { background: var(--bui-richtext-pressed-bg); }
+}
+@media (pointer: coarse) {
+    .bui-richtext__button { inline-size: 2.75rem; block-size: 2.75rem; }
+}
+
+.bui-richtext__icon {
+    inline-size: var(--bui-richtext-icon-size);
+    block-size: var(--bui-richtext-icon-size);
+    background: currentColor;
+    -webkit-mask: var(--bui-richtext-_icon) center / contain no-repeat;
+    mask: var(--bui-richtext-_icon) center / contain no-repeat;
+}
+.bui-richtext__icon--bold { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M178.48,115.7A44,44,0,0,0,148,40H80a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8h80a48,48,0,0,0,18.48-92.3ZM88,56h60a28,28,0,0,1,0,56H88Zm72,136H88V128h72a32,32,0,0,1,0,64Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--italic { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M200,56a8,8,0,0,1-8,8H157.77L115.1,192H144a8,8,0,0,1,0,16H64a8,8,0,0,1,0-16H98.23L140.9,64H112a8,8,0,0,1,0-16h80A8,8,0,0,1,200,56Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--underline { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M200,224a8,8,0,0,1-8,8H64a8,8,0,0,1,0-16H192A8,8,0,0,1,200,224Zm-72-24a64.07,64.07,0,0,0,64-64V56a8,8,0,0,0-16,0v80a48,48,0,0,1-96,0V56a8,8,0,0,0-16,0v80A64.07,64.07,0,0,0,128,200Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--strike { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M224,128a8,8,0,0,1-8,8H175.93c9.19,7.11,16.07,17.2,16.07,32,0,13.34-7,25.7-19.75,34.79C160.33,211.31,144.61,216,128,216s-32.33-4.69-44.25-13.21C71,193.7,64,181.34,64,168a8,8,0,0,1,16,0c0,17.35,22,32,48,32s48-14.65,48-32c0-14.85-10.54-23.58-38.77-32H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM76.33,104a8,8,0,0,0,7.61-10.49A17.3,17.3,0,0,1,83.11,88c0-18.24,19.3-32,44.89-32,18.84,0,34.16,7.42,41,19.85a8,8,0,0,0,14-7.7C173.33,50.52,152.77,40,128,40,93.29,40,67.11,60.63,67.11,88a33.73,33.73,0,0,0,1.62,10.49A8,8,0,0,0,76.33,104Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--code { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--h2 { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M152,56V176a8,8,0,0,1-16,0V124H48v52a8,8,0,0,1-16,0V56a8,8,0,0,1,16,0v52h88V56a8,8,0,0,1,16,0Zm88,144H208l33.55-44.74a32,32,0,1,0-55.73-29.93,8,8,0,1,0,15.08,5.34,16.28,16.28,0,0,1,2.32-4.3,16,16,0,1,1,25.54,19.27L185.6,203.2A8,8,0,0,0,192,216h48a8,8,0,0,0,0-16Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--h3 { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M152,56V176a8,8,0,0,1-16,0V124H48v52a8,8,0,0,1-16,0V56a8,8,0,0,1,16,0v52h88V56a8,8,0,0,1,16,0Zm73.52,90.63,21-30A8,8,0,0,0,240,104H192a8,8,0,0,0,0,16h32.63l-19.18,27.41A8,8,0,0,0,212,160a20,20,0,1,1-14.29,34,8,8,0,1,0-11.42,11.19A36,36,0,0,0,248,180,36.07,36.07,0,0,0,225.52,146.63Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--quote { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M100,56H40A16,16,0,0,0,24,72v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,100,56Zm0,80H40V72h60ZM216,56H156a16,16,0,0,0-16,16v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,216,56Zm0,80H156V72h60Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--code-block { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M58.34,101.66l-32-32a8,8,0,0,1,0-11.32l32-32A8,8,0,0,1,69.66,37.66L43.31,64,69.66,90.34a8,8,0,0,1-11.32,11.32Zm40,0a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0,0-11.32l-32-32A8,8,0,0,0,98.34,37.66L124.69,64,98.34,90.34A8,8,0,0,0,98.34,101.66ZM200,40H176a8,8,0,0,0,0,16h24V200H56V136a8,8,0,0,0-16,0v64a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--ul { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--ol { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M224,128a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM104,72H216a8,8,0,0,0,0-16H104a8,8,0,0,0,0,16ZM216,184H104a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM43.58,55.16,48,52.94V104a8,8,0,0,0,16,0V40a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,0,0,7.16,14.32ZM79.77,156.72a23.73,23.73,0,0,0-9.6-15.95,24.86,24.86,0,0,0-34.11,4.7,23.63,23.63,0,0,0-3.57,6.46,8,8,0,1,0,15,5.47,7.84,7.84,0,0,1,1.18-2.13,8.76,8.76,0,0,1,12-1.59A7.91,7.91,0,0,1,63.93,159a7.64,7.64,0,0,1-1.57,5.78,1,1,0,0,0-.08.11L33.59,203.21A8,8,0,0,0,40,216H72a8,8,0,0,0,0-16H56l19.08-25.53A23.47,23.47,0,0,0,79.77,156.72Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--link { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,16,.45A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--clear { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M213.38,221.92a8,8,0,0,1-11.3-.54L136,148.69V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V131.09L64,69.49V88a8,8,0,0,1-16,0V56a8,8,0,0,1,.72-3.31l-6.64-7.31A8,8,0,1,1,53.92,34.62l160,176A8,8,0,0,1,213.38,221.92ZM105.79,64H120V80.43a8,8,0,0,0,16,0V64h56V88a8,8,0,0,0,16,0V56a8,8,0,0,0-8-8H105.79a8,8,0,0,0,0,16Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--align-start { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,48H168a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm176,24H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-48,40H40a8,8,0,0,0,0,16H168a8,8,0,0,0,0-16Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--align-center { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM64,96a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Zm152,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-24,40H64a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--align-end { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM216,96H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--undo { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z'/%3E%3C/svg%3E"); }
+.bui-richtext__icon--redo { --bui-richtext-_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M170.34,130.34,204.69,96H88a48,48,0,0,0,0,96h88a8,8,0,0,1,0,16H88A64,64,0,0,1,88,80H204.69L170.34,45.66a8,8,0,0,1,11.32-11.32l48,48a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32Z'/%3E%3C/svg%3E"); }
+/* Undo, redo and the start and end alignment glyphs point the other way in RTL. */
+.bui-richtext__icon--undo:dir(rtl),
+.bui-richtext__icon--redo:dir(rtl),
+.bui-richtext__icon--align-start:dir(rtl),
+.bui-richtext__icon--align-end:dir(rtl) { transform: scaleX(-1); }
+
+.bui-richtext__editor {
+    position: relative;
+    min-block-size: var(--bui-richtext-min-height);
+    max-block-size: var(--bui-richtext-max-height);
+    overflow: auto;
+    padding: var(--bui-richtext-padding);
+    white-space: pre-wrap;
+    outline: none;
+}
+.bui-richtext__editor.is-empty[data-placeholder]::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    inset-block-start: var(--bui-richtext-padding);
+    inset-inline: var(--bui-richtext-padding);
+    color: var(--bui-richtext-muted-color);
+    pointer-events: none;
+}
+.bui-richtext.is-disabled,
+.bui-richtext.is-disabled .bui-richtext__editor { background: var(--bui-color-surface); color: var(--bui-richtext-muted-color); }
+.bui-richtext.is-readonly .bui-richtext__editor:focus-visible { outline: 2px solid var(--bui-richtext-focus-color); outline-offset: -2px; }
+
+.bui-richtext__footer { display: flex; justify-content: flex-end; padding: var(--bui-space-1) var(--bui-richtext-padding); color: var(--bui-richtext-muted-color); font-size: var(--bui-font-size-sm); }
+.bui-richtext.is-over .bui-richtext__count { color: var(--bui-color-danger-hover); font-weight: 700; }
+
+/* The textarea keeps the value for the form. It stays rendered so the browser can show its validation message. */
+.bui-richtext__native {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    resize: none;
+}
+
+/* Content: the editor and the saved HTML */
+.bui-richtext-content { overflow-wrap: anywhere; }
+.bui-richtext-content > * { margin-block: 0 var(--bui-space-2); margin-inline: 0; }
+.bui-richtext-content > :last-child { margin-block-end: 0; }
+.bui-richtext-content p,
+.bui-richtext-content h2,
+.bui-richtext-content h3,
+.bui-richtext-content h4,
+.bui-richtext-content li,
+.bui-richtext-content blockquote { text-align: start; }
+.bui-richtext-content [data-bui-align="center"] { text-align: center; }
+.bui-richtext-content [data-bui-align="end"] { text-align: end; }
+.bui-richtext-content h2 { font-size: 1.5em; line-height: 1.3; }
+.bui-richtext-content h3 { font-size: 1.25em; line-height: 1.35; }
+.bui-richtext-content h4 { font-size: 1.1em; line-height: 1.4; }
+/* Same padding on both sides: an item with dir="auto" can put its marker on either side. */
+.bui-richtext-content ul,
+.bui-richtext-content ol { padding-inline: var(--bui-space-5); }
+.bui-richtext-content blockquote { padding-inline-start: var(--bui-space-3); border-inline-start: 4px solid var(--bui-richtext-border-color); }
+.bui-richtext-content pre { padding: var(--bui-space-3); border-radius: var(--bui-radius-sm); background: var(--bui-richtext-pressed-bg); white-space: pre-wrap; text-align: left; font-family: var(--bui-font-family-mono, monospace); }
+.bui-richtext-content :not(pre) > code,
+.bui-richtext-content code { font-family: var(--bui-font-family-mono, monospace); background: var(--bui-richtext-pressed-bg); border-radius: var(--bui-radius-sm); padding-inline: 0.2em; }
+.bui-richtext-content a { color: var(--bui-richtext-link-color); text-decoration: underline; }
+
+@media (forced-colors: active) {
+    .bui-richtext__icon { background: ButtonText; forced-color-adjust: none; }
+    .bui-richtext__button:disabled .bui-richtext__icon,
+    .bui-richtext__button[aria-disabled="true"] .bui-richtext__icon { background: GrayText; }
+    .bui-richtext__button[aria-pressed="true"] { background: Highlight; forced-color-adjust: none; }
+    .bui-richtext__button[aria-pressed="true"] .bui-richtext__icon { background: HighlightText; }
+}

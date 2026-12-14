@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rich Text Editor - manual test</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/css/baset-ui.css">
+<link rel="stylesheet" href="../../assets/css/extensions/baset-ui-richtext.css">
+<link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+</head>
+<body>
+<!-- Declared fixtures: every text below is sample text. Nothing is sent anywhere; no network requests besides the language files. -->
+<main class="bui-container">
+<h1>Rich Text Editor</h1>
+<p>
+    <button type="button" class="bui-btn bui-btn--sm" data-test="mode">Light / Dark</button>
+    <button type="button" class="bui-btn bui-btn--sm" data-test="dir">LTR / RTL</button>
+    <button type="button" class="bui-btn bui-btn--sm" data-test="theme">Theme</button>
+    <button type="button" class="bui-btn bui-btn--sm" data-test="ar">ar</button>
+    <button type="button" class="bui-btn bui-btn--sm" data-test="fr">fr</button>
+</p>
+<form id="form">
+    <div class="bui-form-group">
+        <label class="bui-form-label" for="body">Body (required, 200 characters)</label>
+        <textarea id="body" name="body" data-bui-richtext required maxlength="200" placeholder="Write here"></textarea>
+    </div>
+    <div class="bui-form-group">
+        <label class="bui-form-label" for="mixed">Mixed Arabic and English</label>
+        <textarea id="mixed" name="mixed" data-bui-richtext>&lt;h2&gt;مرحبا Baset-UI&lt;/h2&gt;&lt;p&gt;هذا سطر عربي فيه كلمة English.&lt;/p&gt;&lt;p&gt;This English line has كلمة inside.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;عنصر أول&lt;/li&gt;&lt;li&gt;Second item&lt;/li&gt;&lt;/ul&gt;</textarea>
+    </div>
+    <div class="bui-form-group">
+        <label class="bui-form-label" for="ro">Read only</label>
+        <textarea id="ro" name="ro" data-bui-richtext readonly>&lt;p&gt;Read only &lt;strong&gt;text&lt;/strong&gt;.&lt;/p&gt;</textarea>
+    </div>
+    <div class="bui-form-group">
+        <label class="bui-form-label" for="off">Disabled, short toolbar</label>
+        <textarea id="off" name="off" data-bui-richtext data-bui-toolbar="bold italic | undo redo" disabled>&lt;p&gt;Disabled.&lt;/p&gt;</textarea>
+    </div>
+    <button type="submit" class="bui-btn">Submit</button>
+    <button type="reset" class="bui-btn bui-btn--outline">Reset</button>
+</form>
+<p><button type="button" class="bui-btn bui-btn--sm" data-test="dialog-open" data-bui-dialog-open="#dlg">Editor inside a Dialog</button></p>
+<dialog class="bui-dialog" id="dlg" data-bui-dialog aria-labelledby="dlg-title"><div class="bui-dialog__panel">
+    <div class="bui-dialog__header"><h2 class="bui-dialog__title" id="dlg-title">Dialog</h2><button type="button" class="bui-btn-close" data-bui-dismiss aria-label="Close">x</button></div>
+    <div class="bui-dialog__body"><textarea data-bui-richtext aria-label="Editor in a dialog"></textarea></div>
+</div></dialog>
+<h2>Submitted value and events</h2>
+<pre id="log" dir="ltr" style="white-space: pre-wrap"></pre>
+</main>
+<script src="../../assets/js/baset-ui.js"></script>
+<script src="../../assets/js/extensions/baset-ui-richtext.js"></script>
+<script>
+(function () {
+    var d = document.documentElement, log = document.getElementById('log');
+    function add(text) { log.textContent = text + '\n' + log.textContent; }
+    document.getElementById('form').addEventListener('submit', function (e) { e.preventDefault(); add('submit ' + JSON.stringify(Object.fromEntries(new FormData(e.target)))); });
+    ['change', 'focus', 'blur'].forEach(function (n) { document.addEventListener('bui:richtext:' + n, function (e) { add(n + ' ' + (e.target.id || '') + ' ' + JSON.stringify(e.detail)); }); });
+    document.addEventListener('click', function (e) {
+        var k = e.target.getAttribute && e.target.getAttribute('data-test');
+        if (k === 'mode') d.setAttribute('data-bui-mode', d.getAttribute('data-bui-mode') === 'dark' ? 'light' : 'dark');
+        if (k === 'dir') d.dir = d.dir === 'rtl' ? 'ltr' : 'rtl';
+        if (k === 'theme') d.setAttribute('data-bui-theme', d.getAttribute('data-bui-theme') === 'ocean' ? 'default' : 'ocean');
+        if (k === 'ar' || k === 'fr') BUI.locale.use(k);
+    });
+})();
+</script>
+</body>
+</html>

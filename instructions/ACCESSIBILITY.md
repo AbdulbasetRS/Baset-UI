@@ -58,3 +58,5 @@
 قسم **Accessibility** في كل صفحة مكون يوثق: Keyboard، ARIA، سلوك Screen Reader.
 
 - (Task 26) File Upload: منطقة الإفلات `button` أصلي، ومنطقة `role=status` تعلن الإضافة ومنتصف التقدم والنتيجة، والتركيز ينتقل بعد الإزالة. **لم يُختبر بقارئ شاشة.**
+
+- (Task 28) Rich Text Editor: `role=textbox` + `aria-multiline` باسم من Label الأصلي، `role=toolbar` بنقطة Tab واحدة وأسهم تنعكس في RTL، Alt+F10 للشريط وEsc للعودة، `aria-pressed` للتبديل، `role=status` للإعلانات، Tab لا يُحبس. **لم يُختبر بقارئ شاشة.** حدود: دعم المناطق القابلة للتحرير يختلف بين قارئات الشاشة، ولا إزاحة قوائم بالكيبورد.

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rich Text Editor - Baset-UI Documentation</title>
+    <meta name="description" content="A small rich text editor with an allowlist sanitizer, form support and RTL text.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-richtext.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Rich Text Editor</h1>
+                    <p class="bui-docs-lead">A small editor for formatted text that sends clean, allowlisted HTML with your form.</p>
+                </header>
+
+                <div class="bui-docs-content">
+<section class="bui-docs-section" aria-labelledby="installation-include"><h2 id="installation-include">01. Installation &amp; Include</h2>
+<p>The Rich Text Editor is an Extension. Load its stylesheet and script after the Core. The link dialog uses <code>BUI.dialog</code> from the Core. The toolbar glyphs are inside the stylesheet, so the icon Extension is not needed.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-richtext.css"&gt;
+
+&lt;label class="bui-form-label" for="body"&gt;Message&lt;/label&gt;
+&lt;textarea id="body" name="body" data-bui-richtext&gt;&lt;/textarea&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-richtext.js"&gt;&lt;/script&gt;</code></pre>
+<div class="bui-docs-callout bui-docs-callout--warning" role="note"><p class="bui-docs-callout__title">Warning</p><p>The sanitizer runs in the browser and can be bypassed by anyone who sends the request directly. A server that stores or prints this HTML must sanitize it again with its own allowlist.</p></div>
+</section>
+<section class="bui-docs-section" aria-labelledby="customize"><h2 id="customize">02. Customize</h2>
+<p>Each control maps to a documented option.</p>
+<div data-docs-playground="richtext"></div>
+</section>
+<section class="bui-docs-section" aria-labelledby="default"><h2 id="default">03. Default</h2>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><div class="bui-form-group"><label class="bui-form-label" for="rt-default">Message</label><textarea id="rt-default" name="rt-default" data-bui-richtext placeholder="Write a message"></textarea></div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-form-group"&gt;&lt;label class="bui-form-label" for="rt-default"&gt;Message&lt;/label&gt;&lt;textarea id="rt-default" name="rt-default" data-bui-richtext placeholder="Write a message"&gt;&lt;/textarea&gt;&lt;/div&gt;</code></pre>
+</div>
+</section>
+<section class="bui-docs-section" aria-labelledby="variants-options"><h2 id="variants-options">04. Variants &amp; Options</h2>
+<h3>Short toolbar</h3>
+<p>Separate groups with <code>|</code>. The toolbar only hides buttons: shortcuts and pasted formatting still work.</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><div class="bui-form-group"><label class="bui-form-label" for="rt-short">Comment</label><textarea id="rt-short" name="rt-short" data-bui-richtext data-bui-toolbar="bold italic | ul ol | link"></textarea></div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-form-group"&gt;&lt;label class="bui-form-label" for="rt-short"&gt;Comment&lt;/label&gt;&lt;textarea id="rt-short" name="rt-short" data-bui-richtext data-bui-toolbar="bold italic | ul ol | link"&gt;&lt;/textarea&gt;&lt;/div&gt;</code></pre>
+</div>
+<h3>Character limit</h3>
+<p>The limit counts visible characters, not HTML. A native <code>maxlength</code> attribute works the same way.</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><div class="bui-form-group"><label class="bui-form-label" for="rt-max">Summary</label><textarea id="rt-max" name="rt-max" data-bui-richtext data-bui-max-length="120"></textarea></div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-form-group"&gt;&lt;label class="bui-form-label" for="rt-max"&gt;Summary&lt;/label&gt;&lt;textarea id="rt-max" name="rt-max" data-bui-richtext data-bui-max-length="120"&gt;&lt;/textarea&gt;&lt;/div&gt;</code></pre>
+</div>
+<h3>Read only, disabled and validation</h3>
+<p>Use the native <code>readonly</code>, <code>disabled</code> and <code>required</code> attributes, and the <code>is-valid</code> or <code>is-invalid</code> class on the textarea.</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><div class="bui-form-group"><label class="bui-form-label" for="rt-ro">Terms</label><textarea id="rt-ro" name="rt-ro" data-bui-richtext readonly>&lt;p>This text is &lt;strong>read only&lt;/strong>.&lt;/p></textarea></div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-form-group"&gt;&lt;label class="bui-form-label" for="rt-ro"&gt;Terms&lt;/label&gt;&lt;textarea id="rt-ro" name="rt-ro" data-bui-richtext readonly&gt;&amp;lt;p&gt;This text is &amp;lt;strong&gt;read only&amp;lt;/strong&gt;.&amp;lt;/p&gt;&lt;/textarea&gt;&lt;/div&gt;</code></pre>
+</div>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><div class="bui-form-group"><label class="bui-form-label" for="rt-bad">Reply</label><textarea id="rt-bad" name="rt-bad" data-bui-richtext class="is-invalid">&lt;p>Invalid state.&lt;/p></textarea></div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-form-group"&gt;&lt;label class="bui-form-label" for="rt-bad"&gt;Reply&lt;/label&gt;&lt;textarea id="rt-bad" name="rt-bad" data-bui-richtext class="is-invalid"&gt;&amp;lt;p&gt;Invalid state.&amp;lt;/p&gt;&lt;/textarea&gt;&lt;/div&gt;</code></pre>
+</div>
+<h3>Toolbar items</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Toolbar items</caption><thead><tr><th scope="col">Item</th><th scope="col">Action</th><th scope="col">Shortcut</th></tr></thead><tbody><tr><td><code>bold italic underline strike code</code></td><td>Text formatting</td><td>Ctrl+B, I, U, Shift+X, E</td></tr><tr><td><code>h2 h3</code></td><td>Headings</td><td>Ctrl+Alt+2, 3</td></tr><tr><td><code>quote code-block</code></td><td>Block quote and code block</td><td>-</td></tr><tr><td><code>ul ol</code></td><td>Lists</td><td>Ctrl+Shift+8, 7</td></tr><tr><td><code>link clear</code></td><td>Link dialog, clear formatting</td><td>Ctrl+K, Ctrl+Backslash</td></tr><tr><td><code>align-start align-center align-end</code></td><td>Logical alignment</td><td>-</td></tr><tr><td><code>undo redo</code></td><td>History</td><td>Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z</td></tr></tbody></table>
+<p>On macOS use Command instead of Ctrl. Some browsers or systems reserve a few of these combinations.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="examples"><h2 id="examples">05. Examples</h2>
+<h3>Form submit and reset</h3>
+<p>The textarea stays the form field. Its value is the clean HTML, or an empty string when there is no visible text.</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><form id="rt-form" novalidate><div class="bui-form-group"><label class="bui-form-label" for="rt-post">Post</label><textarea id="rt-post" name="rt-post" data-bui-richtext required></textarea></div><button type="submit" class="bui-btn">Show value</button> <button type="reset" class="bui-btn bui-btn--outline">Reset</button></form><pre id="rt-out" dir="ltr" style="white-space: pre-wrap"></pre></div><pre class="bui-docs-code" data-lang="html"><code>&lt;form id="post"&gt;
+  &lt;label for="body"&gt;Post&lt;/label&gt;
+  &lt;textarea id="body" name="body" data-bui-richtext required&gt;&lt;/textarea&gt;
+  &lt;button type="submit" class="bui-btn"&gt;Save&lt;/button&gt;
+  &lt;button type="reset" class="bui-btn bui-btn--outline"&gt;Reset&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+</div>
+<h3>Mixed Arabic and English</h3>
+<p>Each block takes its direction from its own first strong letter (<code>dir="auto"</code>). Code blocks are always left to right.</p>
+<div class="bui-docs-example"><div class="bui-docs-example__preview"><div class="bui-form-group"><label class="bui-form-label" for="rt-mixed">Mixed text</label><textarea id="rt-mixed" name="rt-mixed" data-bui-richtext>&lt;p>هذا سطر عربي فيه English.&lt;/p>&lt;p>An English line with عربي inside.&lt;/p></textarea></div></div><pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-form-group"&gt;&lt;label class="bui-form-label" for="rt-mixed"&gt;Mixed text&lt;/label&gt;&lt;textarea id="rt-mixed" name="rt-mixed" data-bui-richtext&gt;&amp;lt;p&gt;هذا سطر عربي فيه English.&amp;lt;/p&gt;&amp;lt;p&gt;An English line with عربي inside.&amp;lt;/p&gt;&lt;/textarea&gt;&lt;/div&gt;</code></pre>
+</div>
+<h3>Printing the saved HTML</h3>
+<p>Put <code>bui-richtext-content</code> on the container so headings, quotes, code and alignment look the same. Sanitize on the server first.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div class="bui-richtext-content"&gt;
+  &lt;!-- HTML sanitized by your server --&gt;
+&lt;/div&gt;</code></pre>
+</section>
+<section class="bui-docs-section" aria-labelledby="javascript-api"><h2 id="javascript-api">06. JavaScript API</h2>
+<pre class="bui-docs-code" data-lang="javascript"><code>const editor = BUI.richText('#body', { maxLength: 500 });
+
+editor.setHTML('&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;/p&gt;');
+editor.getHTML();  // '&lt;p dir="auto"&gt;Hello &lt;strong&gt;world&lt;/strong&gt;&lt;/p&gt;'
+editor.getText();  // 'Hello world'
+
+document.querySelector('#body').addEventListener('bui:richtext:change', (e) =&gt; {
+  console.log(e.detail.html, e.detail.source);
+});</code></pre>
+<h3>Options</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Options</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead><tbody><tr><td>toolbar</td><td>string</td><td>all items</td><td>data-bui-toolbar</td><td>Items and groups</td></tr><tr><td>placeholder</td><td>string</td><td>textarea placeholder</td><td>data-bui-placeholder or placeholder</td><td>Hint in an empty editor</td></tr><tr><td>maxLength</td><td>number</td><td>0 (none)</td><td>data-bui-max-length or maxlength</td><td>Character limit</td></tr><tr><td>counter</td><td>boolean</td><td>true</td><td>data-bui-counter</td><td>Shows the character count</td></tr><tr><td>pastePlainText</td><td>boolean</td><td>false</td><td>data-bui-paste-plain-text</td><td>Always paste as plain text</td></tr><tr><td>label</td><td>string</td><td>""</td><td>data-bui-label</td><td>Accessible name when there is no label element</td></tr></tbody></table>
+<h3>Methods</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Methods</caption><thead><tr><th scope="col">Method</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>getHTML()</code></td><td>Clean HTML, empty string when there is no visible text</td></tr><tr><td><code>setHTML(html)</code></td><td>Sanitizes and replaces the content</td></tr><tr><td><code>getText()</code></td><td>Plain text, one line per block</td></tr><tr><td><code>clear()</code></td><td>Empties the editor</td></tr><tr><td><code>focus()</code></td><td>Focuses the editing area</td></tr><tr><td><code>disable(flag)</code></td><td>Disables, or enables with <code>false</code></td></tr><tr><td><code>destroy()</code></td><td>Restores the textarea and keeps its current value</td></tr></tbody></table>
+<h3>Events</h3>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Events</caption><thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead><tbody><tr><td><code>bui:richtext:change</code></td><td><code>html</code>, <code>source</code>: user, api or reset</td></tr><tr><td><code>bui:richtext:focus</code></td><td>-</td></tr><tr><td><code>bui:richtext:blur</code></td><td>-</td></tr></tbody></table>
+<p>Events fire on the textarea. User edits also fire the native <code>input</code> and <code>change</code> events.</p>
+<h3>What the sanitizer keeps</h3>
+<p>Elements: <code>p h2 h3 h4 blockquote pre ul ol li strong em u s code a br</code>. Attributes: <code>dir</code>, <code>data-bui-align</code> (center or end), and on links <code>href</code> and <code>rel</code>. Link addresses must be http, https, mailto, tel or relative. Everything else is removed, including scripts, styles, event handlers, classes, ids, images and frames.</p>
+<p>Paste from Word, Google Docs and web pages keeps headings, lists and basic marks. Tables become one paragraph per row, images are dropped, fonts and colors are removed, and left, right and justified alignment is ignored. Press Ctrl+Shift+V for plain text.</p>
+<h3>Limits</h3>
+<ul><li>No images, tables, mentions or live collaboration.</li><li>Drag and drop inside the editor is turned off.</li><li>Tab moves focus, so lists cannot be indented from the keyboard. Pasted nested lists are kept.</li><li>A page that enforces Trusted Types blocks <code>DOMParser</code> and needs its own policy, which is not provided.</li></ul>
+</section>
+<section class="bui-docs-section" aria-labelledby="responsive-behavior"><h2 id="responsive-behavior">07. Responsive Behavior</h2>
+<p>The editor fills its container. Toolbar groups wrap onto new lines, and buttons grow to 44px on touch screens. The editing area scrolls after <code>--bui-richtext-max-height</code>. Typing with a phone keyboard has only been tested in an emulated Chromium.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="accessibility"><h2 id="accessibility">08. Accessibility</h2>
+<table class="bui-docs-table"><caption class="bui-docs-sr-only">Keyboard</caption><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody><tr><td>Tab</td><td>Moves to the toolbar (one stop) or the editing area, then on</td></tr><tr><td>Alt+F10</td><td>From the editing area to the toolbar</td></tr><tr><td>Arrow keys, Home, End</td><td>Move between buttons, mirrored in RTL</td></tr><tr><td>Escape</td><td>From the toolbar back to the text</td></tr><tr><td>Enter on an empty list item or quote</td><td>Leaves it</td></tr><tr><td>Enter on an empty last code line</td><td>Leaves the code block</td></tr></tbody></table>
+<p>The editing area is a multiline textbox named by the textarea label. The toolbar has <code>role="toolbar"</code>, toggle buttons use <code>aria-pressed</code>, and undo and redo use <code>aria-disabled</code>. A polite status region announces formatting, paste, undo, redo and the limit.</p>
+<div class="bui-docs-callout bui-docs-callout--warning" role="note"><p class="bui-docs-callout__title">Warning</p><p>Not tested with a screen reader. Support for editable areas differs between screen readers and browsers. The character count is read as the description of the editor, not on every keystroke.</p></div>
+</section>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-richtext.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('rt-form');
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                document.getElementById('rt-out').textContent = form.checkValidity() ? new FormData(form).get('rt-post') : 'Write something first.';
+            });
+            var FULL = 'full';
+            var TOOLBARS = { basic: 'bold italic underline | ul ol | link', text: 'bold italic underline strike code | clear | undo redo' };
+            BUI_DOCS_PLAYGROUND.define('richtext', {
+                title: 'Rich Text Editor playground',
+                controls: [
+                    { type: 'select', name: 'toolbar', label: 'Toolbar', default: FULL, options: [{ value: FULL, label: 'All items' }, { value: 'basic', label: 'Basic' }, { value: 'text', label: 'Text only' }] },
+                    { type: 'text', name: 'placeholder', label: 'Placeholder', default: 'Write here', maxLength: 60 },
+                    { type: 'number', name: 'maxLength', label: 'Maximum length (0 = none)', default: 0, min: 0, max: 2000, step: 50 },
+                    { type: 'text', name: 'label', label: 'Field label', default: 'Message', maxLength: 40 },
+                    { type: 'switch', name: 'counter', label: 'Counter', default: true },
+                    { type: 'switch', name: 'pastePlainText', label: 'Paste as plain text', default: false },
+                    { type: 'switch', name: 'readonly', label: 'Read only', default: false },
+                    { type: 'switch', name: 'disabled', label: 'Disabled', default: false }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); },
+                template: function (s, h) {
+                    var a = ' data-bui-richtext';
+                    if (s.toolbar !== FULL) a += ' data-bui-toolbar="' + TOOLBARS[s.toolbar] + '"';
+                    if (s.placeholder) a += ' placeholder="' + h.escape(s.placeholder) + '"';
+                    if (s.maxLength > 0) a += ' data-bui-max-length="' + s.maxLength + '"';
+                    if (!s.counter) a += ' data-bui-counter="false"';
+                    if (s.pastePlainText) a += ' data-bui-paste-plain-text="true"';
+                    if (s.readonly) a += ' readonly';
+                    if (s.disabled) a += ' disabled';
+                    var name = h.escape(s.label || 'Message');
+                    return { html: '<label class="bui-form-label" for="rt-play">' + name + '</label>\n<textarea id="rt-play" name="message"' + a + '></textarea>' };
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

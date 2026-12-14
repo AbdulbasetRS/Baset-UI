@@ -222,3 +222,7 @@ Baset-UI/
 - **تعديلات على ملفات موجودة:** `baset-ui.css` (Range، +5,031 بايت خام)، وملفات الأيقونات الستة (60 ملف SVG جديد لعشر أيقونات) و`icons.json` و`baset-ui-icons.css` و`documentation/assets/js/icons-data.js` (مولدان بـ `tools/build-icons.js`)، و`en|ar|fr.json` (مجموعة `imageEditor`)، و`nav.js`، و`input.html` (قسم Range وPlayground)، و`documentation/advanced/icons.html` (أرقام الحجم)، و`THIRD_PARTY.md`، و`tests/manual/forms.html` (كتلة Range). **لم يُعدَّل `baset-ui.js`.**
 - **ملف جديد خارج قائمة ملفات المهمة: `tests/manual/image-editor.html`.** السبب: [TESTING.md](TESTING.md) يطلب Checklist يدوياً لكل مكون، والمصفوفة (Fixtures: EXIF 6 و8 وPNG شفاف وصورة 8000x6000 وملف تالف وملف نصي وصورة من ملف أو رابط، ثم حوار وطابور حوارين وخطاف الرفع وكل طرق الـ API وتبديل الثيم والوضع والاتجاه واللغة) لا تتسع في صفحة التوثيق. **Fixtures معلنة** في رأس الملف، تُولَّد بالـ Canvas وقت التشغيل (لا ملف صورة مرفق) وEXIF يُركَّب بإدراج مقطع APP1 في JPEG مولّد. لا يُشحن كمكون ولا يحمّله شيء.
 - **Fixtures صفحة التوثيق:** صورة 1200x800 مرسومة بالـ Canvas وJPEG بـ EXIF 6 يولدهما سكربت الصفحة (يُعلن في نصها). لا ملفات بيانات جديدة.
+
+### Rich Text Editor (Task 28)
+- Extension في `assets/{js,css}/extensions/baset-ui-richtext.*`، وصفحة `documentation/components/rich-text-editor.html`. بلا تعديل على الـ Core ولا مجلدات جديدة.
+- ملف خارج قائمة المهمة: `tests/manual/richtext.html` لأن TESTING.md يطلب Checklist يدوياً (Fixtures نصية معلنة).

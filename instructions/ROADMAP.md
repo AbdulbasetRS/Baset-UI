@@ -101,3 +101,9 @@
 - اختبار بقارئ شاشة حقيقي وSafari وFirefox (خصوصاً البديل البكسلي بدل `filter` على Safari) ولمس فعلي.
 - تعبئة الجزء المنفذ من أخدود Range (قبل الإبهام) بـ JavaScript صغير أو `::-moz-range-progress`.
 - قرار للمالك: Placeholders لـ Video Player وQR & Barcode في قسم Media (من Task 01.1)، وهل يستمر حمل الأيقونات في كل صفحة توثيق بعد نموها إلى 36KB gzip.
+
+## اقتراحات خارج نطاق Task 28 (Rich Text Editor)
+- إدراج الصور عبر File Upload، والجداول، والإشارات، والتعاون الفوري.
+- إزاحة القوائم من الشريط، والسحب والإفلات الآمن، وMarkdown shortcuts.
+- Sanitizer مرجعي للخادم (مثال Laravel) بنفس قائمة السماح.
+- دعم Trusted Types، واختبار Safari/Firefox والهواتف وقارئات الشاشة.
