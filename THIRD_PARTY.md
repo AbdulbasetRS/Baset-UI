@@ -6,6 +6,7 @@
 - Source: https://github.com/phosphor-icons/core (npm package `@phosphor-icons/core`, version 2.1.1), https://phosphoricons.com
 - Subset: 67 icons in six weights (Phosphor "fill" is named `solid` here). The SVG files keep the original artwork; they were copied and renamed to `assets/icons/{weight}/{name}.svg`. The names, categories and tags in `assets/icons/icons.json` come from the Phosphor catalog metadata.
 - The Rich Text Editor toolbar embeds 18 regular-weight paths as CSS masks in `assets/css/extensions/baset-ui-richtext.css`.
+- The Video Player controls embed 10 paths (play and pause in the fill weight; speaker-high, speaker-slash, closed-captioning, picture-in-picture, corners-out, corners-in, repeat and dots-three-vertical in the regular weight) as CSS masks in `assets/css/extensions/baset-ui-video.css`.
 - Phosphor is only the source of the files. It is not a dependency of Baset-UI and nothing is loaded from it at run time.
 - License: MIT. The notice and the permission text below must be kept with any copy of these files.
 

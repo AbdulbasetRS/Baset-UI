@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Player - manual test (Task 29)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/css/baset-ui.css">
+<link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+<link rel="stylesheet" href="../../assets/css/extensions/baset-ui-video.css">
+<link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+<style>
+body { margin: 0; padding: 1rem; background: var(--bui-color-background); color: var(--bui-color-text); font-family: var(--bui-font-family); }
+.bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .5rem; }
+h1, h2 { margin-block: 1rem .5rem; } pre { white-space: pre-wrap; } .box { max-width: 44rem; margin-block-end: 1rem; }
+</style>
+</head>
+<body>
+<h1>Video Player - manual test</h1>
+<p><strong>Fixtures (declared):</strong> the project has no video. Choose a video file (kept in the browser) or an address below; every player uses it except the "broken" and "no source" ones. The captions are generated sample tracks (English and Arabic text, one cue per 5 seconds); the poster is drawn on a canvas; the "broken" video is the invalid address <code>data:video/webm;base64,AAAA</code>. Nothing is uploaded and there are no network requests besides your own video address.</p>
+<div class="bar">
+<label>File <input type="file" id="file" accept="video/*"></label>
+<label>Address <input type="url" id="url" placeholder="https://..." size="28"></label>
+<button class="bui-btn bui-btn--sm" id="use" type="button">Use</button>
+<span id="src-status" role="status">No video chosen</span>
+</div>
+<div class="bar">
+<button class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="m-theme" type="button">Theme: default</button>
+<button class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="m-mode" type="button">Mode: light</button>
+<button class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="m-dir" type="button">Direction: ltr</button>
+<button class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="m-lang" type="button">Language: en</button>
+</div>
+
+<h2>1. Default (native controls attribute kept as the fallback)</h2>
+<div class="box"><div id="p1" data-bui-video aria-label="Default"><video controls preload="metadata" data-src></video></div></div>
+
+<h2>2. Captions (two tracks) and a poster</h2>
+<div class="box"><div id="p2" data-bui-video aria-label="Captions"><video controls preload="metadata" data-src data-poster data-tracks></video></div></div>
+
+<h2>3. No audio, loop attribute, double tap to seek, short hide delay</h2>
+<div class="box"><div id="p3" data-bui-video data-bui-double-tap-seek="true" data-bui-hide-delay="1000" aria-label="Loop and tap"><video controls loop muted preload="metadata" data-src></video></div></div>
+
+<h2>4. Widths: 600, 430 and 320</h2>
+<div class="box" style="max-width:600px"><div data-bui-video aria-label="600"><video controls preload="metadata" data-src data-tracks></video></div></div>
+<div class="box" style="max-width:430px"><div data-bui-video aria-label="430"><video controls preload="metadata" data-src data-tracks></video></div></div>
+<div class="box" style="max-width:320px"><div data-bui-video aria-label="320"><video controls preload="metadata" data-src data-tracks></video></div></div>
+
+<h2>5. States</h2>
+<div class="box"><div data-bui-video aria-label="No source"><video controls preload="metadata"></video></div></div>
+<div class="box"><div data-bui-video aria-label="Broken"><video controls preload="metadata" src="data:video/webm;base64,AAAA"></video></div></div>
+
+<h2>6. Options off: no keyboard, no click to play, no speed, no loop button, no full screen</h2>
+<div class="box"><div data-bui-video data-bui-keyboard="false" data-bui-click-to-play="false" data-bui-speed="false" data-bui-loop-button="false" data-bui-fullscreen="false" data-bui-pip="false" aria-label="Options off"><video controls preload="metadata" data-src></video></div></div>
+
+<h2>7. Inside a Dialog (the menus must open above and work)</h2>
+<button class="bui-btn" type="button" data-bui-dialog-open="#dlg">Open Dialog</button>
+<dialog class="bui-dialog bui-dialog--lg" id="dlg" data-bui-dialog aria-labelledby="dlg-t">
+<div class="bui-dialog__panel"><div class="bui-dialog__header"><h2 class="bui-dialog__title" id="dlg-t">Player in a Dialog</h2><button class="bui-btn-close" type="button" data-bui-dismiss aria-label="Close"><i class="bui-icon-regular bui-icon-x" aria-hidden="true"></i></button></div>
+<div class="bui-dialog__body"><div id="p7" data-bui-video aria-label="In a dialog"><video controls preload="metadata" data-src data-tracks></video></div></div></div>
+</dialog>
+
+<h2>8. API and events</h2>
+<div class="box"><div id="p8" aria-label="API"><video controls preload="metadata" data-src></video></div></div>
+<div class="bar">
+<button class="bui-btn bui-btn--sm" id="a-play" type="button">play()</button><button class="bui-btn bui-btn--sm" id="a-pause" type="button">pause()</button>
+<button class="bui-btn bui-btn--sm" id="a-seek" type="button">seek(5)</button><button class="bui-btn bui-btn--sm" id="a-vol" type="button">setVolume(.3)</button>
+<button class="bui-btn bui-btn--sm" id="a-mute" type="button">mute()</button><button class="bui-btn bui-btn--sm" id="a-unmute" type="button">mute(false)</button>
+<button class="bui-btn bui-btn--sm" id="a-rate" type="button">setRate(1.5)</button><button class="bui-btn bui-btn--sm" id="a-fs" type="button">enterFullscreen()</button>
+<button class="bui-btn bui-btn--sm" id="a-upd" type="button">update({seekStep:15})</button>
+<button class="bui-btn bui-btn--sm" id="a-destroy" type="button">destroy()</button><button class="bui-btn bui-btn--sm" id="a-init" type="button">init again</button>
+</div>
+<pre id="log" role="log" aria-live="off">Events:</pre>
+
+<script src="../../assets/js/baset-ui.js"></script>
+<script src="../../assets/js/extensions/baset-ui-video.js"></script>
+<script>
+(function () {
+    var src = '', tracks = null, poster = null, status = document.getElementById('src-status');
+    function vtt(lang) {
+        var lines = ['WEBVTT', ''];
+        for (var i = 0; i < 120; i++) { var a = i * 5, m = Math.floor(a / 60), s = a % 60, e = a + 4, m2 = Math.floor(e / 60), s2 = e % 60;
+            function t(mm, ss) { return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0') + '.000'; }
+            lines.push(t(m, s) + ' --> ' + t(m2, s2)); lines.push(lang === 'ar' ? 'ترجمة تجريبية عند ' + a + ' ثانية' : 'Sample caption at <b>' + a + '</b> seconds'); lines.push(''); }
+        return URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/vtt' }));
+    }
+    function fill() {
+        document.querySelectorAll('video').forEach(function (v) {
+            if (v.hasAttribute('data-poster')) { if (!poster) { var c = document.createElement('canvas'); c.width = 640; c.height = 360; var g = c.getContext('2d'); g.fillStyle = '#1d4ed8'; g.fillRect(0, 0, 640, 360); g.fillStyle = '#fff'; g.font = '28px sans-serif'; g.fillText('Sample poster', 220, 190); poster = c.toDataURL(); } v.poster = poster; }
+            if (v.hasAttribute('data-tracks') && !v.querySelector('track')) { tracks = tracks || { en: vtt('en'), ar: vtt('ar') };
+                [['captions', 'en', 'English', tracks.en], ['subtitles', 'ar', 'العربية', tracks.ar]].forEach(function (d) { var el = document.createElement('track'); el.kind = d[0]; el.srclang = d[1]; el.label = d[2]; el.src = d[3]; v.appendChild(el); }); }
+            if (v.hasAttribute('data-src') && src) { v.src = src; v.load(); }
+        });
+    }
+    function set(s, label) { if (src.indexOf('blob:') === 0) URL.revokeObjectURL(src); src = s; fill(); status.textContent = 'Video: ' + label; }
+    document.getElementById('file').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) set(URL.createObjectURL(f), f.name); });
+    document.getElementById('use').addEventListener('click', function () { var v = document.getElementById('url').value.trim(); if (/^https?:\/\//i.test(v)) set(v, v); });
+    fill();
+
+    var root = document.documentElement;
+    function cycle(btn, attr, values, label) { btn.addEventListener('click', function () { var i = (values.indexOf(root.getAttribute(attr)) + 1) % values.length; root.setAttribute(attr, values[i]); btn.textContent = label + ': ' + values[i]; }); }
+    cycle(document.getElementById('m-theme'), 'data-bui-theme', ['default', 'ocean'], 'Theme');
+    cycle(document.getElementById('m-mode'), 'data-bui-mode', ['light', 'dark'], 'Mode');
+    cycle(document.getElementById('m-dir'), 'dir', ['ltr', 'rtl'], 'Direction');
+    var lang = document.getElementById('m-lang'), codes = ['en', 'ar', 'fr'], li = 0;
+    lang.addEventListener('click', function () { li = (li + 1) % 3; BUI.locale.use(codes[li], { url: '../../assets/i18n/' + codes[li] + '.json' }).then(function () { lang.textContent = 'Language: ' + codes[li]; }, function () { lang.textContent = 'Language: failed (needs http)'; }); });
+
+    var el = document.getElementById('p8'), log = document.getElementById('log'), api = null;
+    ['play', 'pause', 'seek', 'ratechange', 'volumechange', 'ended', 'error'].forEach(function (n) { el.addEventListener('bui:video:' + n, function (e) { log.textContent += '\n' + n + ' ' + JSON.stringify(e.detail); }); });
+    function start() { api = BUI.videoPlayer(el); }
+    start();
+    function on(id, fn) { document.getElementById(id).addEventListener('click', function () { if (api) fn(); }); }
+    on('a-play', function () { api.play(); }); on('a-pause', function () { api.pause(); }); on('a-seek', function () { api.seek(5); });
+    on('a-vol', function () { api.setVolume(0.3); }); on('a-mute', function () { api.mute(); }); on('a-unmute', function () { api.mute(false); });
+    on('a-rate', function () { api.setRate(1.5); }); on('a-fs', function () { api.enterFullscreen(); }); on('a-upd', function () { api.update({ seekStep: 15 }); });
+    on('a-destroy', function () { api.destroy(); api = null; log.textContent += '\ndestroyed'; });
+    document.getElementById('a-init').addEventListener('click', function () { if (!api) start(); });
+})();
+</script>
+</body>
+</html>

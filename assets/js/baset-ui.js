@@ -2700,8 +2700,11 @@
 
     function layerHost(trigger) {
         var host = trigger.closest ? trigger.closest('dialog') : null;
-        if (host && host.open && overlayStack.some(function (entry) { return entry.el === host; })) return host;
-        return document.body;
+        if (!(host && host.open && overlayStack.some(function (entry) { return entry.el === host; }))) host = null;
+        /* In full screen (Task 29), what is outside the full screen element is painted but cannot be clicked, so the layer stays inside it. */
+        var full = document.fullscreenElement || document.webkitFullscreenElement;
+        if (full && full !== trigger && full.contains(trigger) && !(host && full.contains(host))) return full;
+        return host || document.body;
     }
 
     function layerContains(layer, node) {

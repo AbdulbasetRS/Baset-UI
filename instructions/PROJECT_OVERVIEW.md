@@ -45,3 +45,6 @@
 
 ## Task 28
 أُضيف Rich Text Editor (Extension `baset-ui-richtext.js/css`) بتنفيذ خاص وSanitizer بقائمة سماح.
+
+## Task 29
+أُضيف Video Player Controls (Extension `baset-ui-video.js/css`: واجهة تحكم فوق `<video>` الأصلي بلا مكتبات، تتكامل مع Menu)، وإصلاح في الـ Core (الطبقات العائمة داخل ملء الشاشة). عنصر Video Player في قسم Media بالـ Sidebar.

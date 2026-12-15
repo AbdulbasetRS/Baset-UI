@@ -226,3 +226,8 @@ Baset-UI/
 ### Rich Text Editor (Task 28)
 - Extension في `assets/{js,css}/extensions/baset-ui-richtext.*`، وصفحة `documentation/components/rich-text-editor.html`. بلا تعديل على الـ Core ولا مجلدات جديدة.
 - ملف خارج قائمة المهمة: `tests/manual/richtext.html` لأن TESTING.md يطلب Checklist يدوياً (Fixtures نصية معلنة).
+
+### Video Player (Task 29)
+- Extension في `assets/{js,css}/extensions/baset-ui-video.*`، وصفحة `documentation/components/video-player.html` (قسم Media، مفعلة في `nav.js` بعد Image Editor). **تعديل واحد على الـ Core:** `layerHost` في `baset-ui.js` (سطور قليلة) ليبقى ما يفتحه Menu وPopover وSelect داخل عنصر ملء الشاشة، السبب في [CORE_ASSETS.md](CORE_ASSETS.md). لا مجلدات جديدة.
+- **ملف خارج قائمة المهمة:** `tests/manual/video.html` لأن [TESTING.md](TESTING.md) يطلب Checklist يدوياً (المصفوفة: العروض 600 و430 و320 وحالات No source والتالف وخيارات مطفأة وDialog وأزرار API وسجل أحداث). **Fixtures معلنة:** لا ملف فيديو في المشروع (نص المهمة)، فالفيديو يختاره المختبر أو يكتب عنوانه، والترجمات والملصق مولدة بالسكربت (Blob وCanvas)، والفيديو التالف هو العنوان `data:video/webm;base64,AAAA`. لا يُشحن كمكون ولا يحمّله شيء.
+- **Fixtures صفحة التوثيق:** الشريط الذي يختار الفيديو (docs فقط، لا رفع)، وترجمتان نموذجيتان بنص عينة (إنجليزي وعربي كل 5 ثوانٍ) وملصق مرسوم بالـ Canvas. لا ملفات بيانات جديدة.

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Video Player - Baset-UI Documentation</title>
+    <meta name="description" content="Video player controls: custom controls over the native video element with seek, buffered range, volume, speed, captions, loop, full screen and Picture-in-Picture, keyboard shortcuts and auto-hide.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-video.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Video Player</h1>
+                    <p class="bui-docs-lead">Custom controls over the native <code>&lt;video&gt;</code> element: play, seek with a buffered range and a time preview, volume, speed, captions, loop, full screen and Picture-in-Picture, with keyboard shortcuts and controls that hide while the video plays. It controls playback; the browser still plays the file.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>Video Player is an Extension, so load its two files after the Core files. It registers itself with <code>BUI.register</code>, and its speed, captions and More menus are the Core <code>BUI.menu</code>. No icon file is needed: the glyphs are CSS masks.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-video.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-video.js"&gt;&lt;/script&gt;</code></pre>
+<p>Load the script before <code>DOMContentLoaded</code> (the end of <code>&lt;body&gt;</code> is fine) or call <code>BUI.init()</code> after it. Sizes, unminified: about 47 KB for the script (11.3 KB gzip) and 14 KB for the CSS (3.8 KB gzip). Without <code>baset-ui.js</code> the script only warns in the console.</p>
+<p>The texts of the player (button names, announcements, messages) are English by default. With a language loaded by <code>BUI.locale</code> they come from the <code>video.*</code> keys of the language files (<code>en</code>, <code>ar</code> and <code>fr</code> include them).</p>
+<div class="bui-docs-callout bui-docs-callout--note" role="note"><p class="bui-docs-callout__title">Note</p><p>The project ships no video file. The live players on this page start empty: choose a video file from your computer or paste a video address in the box at the top of section 02, and every player on the page uses it. Captions use a small sample track generated in the page (sample text, declared here). A file you choose stays in your browser and is not uploaded.</p></div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview" id="docs-source-box">
+<div class="bui-form-group">
+<label class="bui-form-label" for="docs-source-file">Video file</label>
+<input class="bui-input" type="file" id="docs-source-file" accept="video/*">
+<p class="bui-form-text" id="docs-source-file-help">Docs only: the file is played in this page and never leaves your browser.</p>
+</div>
+<div class="bui-form-group">
+<label class="bui-form-label" for="docs-source-url">Or a video address</label>
+<div class="bui-input-group">
+<input class="bui-input" type="url" id="docs-source-url" placeholder="https://example.com/video.mp4" aria-describedby="docs-source-url-help">
+<button class="bui-btn bui-btn--outline bui-btn--secondary" type="button" id="docs-source-apply">Use address</button>
+</div>
+<p class="bui-form-text" id="docs-source-url-help">The server must allow the request. A cross-origin address plays without extra headers; captions from another origin need CORS.</p>
+</div>
+<p class="bui-form-text" role="status" id="docs-source-status">No video chosen: the players show "No video source."</p>
+</div>
+<pre class="bui-docs-code" data-lang="text"><code>Docs only. These controls are not part of the component.</code></pre>
+</div>
+
+<p>Change an option and the preview and the code below it follow. Every control matches an option or markup documented in section 04.</p>
+<div data-docs-playground="video"></div>
+<p>The preview is a container, not a viewport. The player reads its own width (not the window) to decide the layout, so narrowing the preview with the width buttons does show the compact layout. The code output has no <code>src</code>: add your own, as in section 03. The preview adds the video you chose above and, when the captions track is on, the generated sample track. Full screen and Picture-in-Picture need a browser that allows them, and a page that is not in an iframe without permission.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>Put one <code>&lt;video&gt;</code> as a direct child of an element with <code>data-bui-video</code>. Keep the native <code>controls</code> attribute: the player removes it when it starts and <code>destroy()</code> puts it back, so the video still has controls where the script does not run. Give the player a name with <code>aria-label</code>, or it is named "Video player".</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div data-bui-video aria-label="Default player" style="max-width: 40rem;"><video controls preload="metadata" data-docs-source></video></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-video aria-label="Lesson 1"&gt;
+  &lt;video controls preload="metadata" poster="poster.jpg"&gt;
+    &lt;source src="lesson-1.mp4" type="video/mp4"&gt;
+    &lt;source src="lesson-1.webm" type="video/webm"&gt;
+  &lt;/video&gt;
+&lt;/div&gt;</code></pre>
+</div>
+<p>The script adds the class <code>bui-video</code> and the controls. It does not choose a format or decode anything: a <code>&lt;source&gt;</code> the browser cannot play is skipped like in any <code>&lt;video&gt;</code>, and the poster, autoplay, muted, preload and loop attributes are the native ones.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3>Options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Video player options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>seekStep</code></td><td>number</td><td><code>5</code></td><td><code>data-bui-seek-step</code></td><td>Seconds for the arrow keys on the player and the seek bar (1 to 600).</td></tr>
+<tr><td><code>volumeStep</code></td><td>number</td><td><code>0.1</code></td><td><code>data-bui-volume-step</code></td><td>Volume change of the Up and Down keys, from 0.01 to 1.</td></tr>
+<tr><td><code>autoHide</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-auto-hide</code></td><td>Hide the controls after <code>hideDelay</code> of inactivity while the video plays. They never hide while paused, while a menu is open, while you drag, over the controls with a mouse, on an error, or while the keyboard focus is inside the player.</td></tr>
+<tr><td><code>hideDelay</code></td><td>number</td><td><code>2500</code></td><td><code>data-bui-hide-delay</code></td><td>Milliseconds before hiding (500 to 60000).</td></tr>
+<tr><td><code>clickToPlay</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-click-to-play</code></td><td>A click or tap on the picture plays or pauses.</td></tr>
+<tr><td><code>doubleClickFullscreen</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-double-click-fullscreen</code></td><td>A double click or double tap on the picture toggles full screen.</td></tr>
+<tr><td><code>doubleTapSeek</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-double-tap-seek</code></td><td>Touch only: a double tap on the left third goes back and on the right third goes forward by <code>doubleTapStep</code>; the middle keeps the full screen action. The sides do not swap in RTL (the timeline does not).</td></tr>
+<tr><td><code>doubleTapStep</code></td><td>number</td><td><code>10</code></td><td><code>data-bui-double-tap-step</code></td><td>Seconds for the double tap (1 to 600).</td></tr>
+<tr><td><code>keyboard</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-keyboard</code></td><td>The shortcuts of section 08. They only work while the focus is inside the player.</td></tr>
+<tr><td><code>loop</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-loop</code></td><td><code>true</code> sets <code>loop</code> on the video. <code>false</code> leaves the native attribute as it is, so a video with <code>loop</code> in the markup loops.</td></tr>
+<tr><td><code>rates</code></td><td>array or text</td><td>0.5, 0.75, 1, 1.25, 1.5, 2</td><td><code>data-bui-rates</code></td><td>The speeds of the menu, from 0.25 to 4, as an array or text like <code>"1,1.5,2"</code>.</td></tr>
+<tr><td><code>speed</code>, <code>loopButton</code>, <code>pip</code>, <code>fullscreen</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-speed</code>, <code>data-bui-loop-button</code>, <code>data-bui-pip</code>, <code>data-bui-fullscreen</code></td><td>Show the speed button, the loop button, Picture-in-Picture and full screen. The last two also stay hidden when the browser does not support them.</td></tr>
+<tr><td><code>captions</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-captions</code></td><td>Show the captions button. It only appears when the video has <code>&lt;track kind="captions"&gt;</code> or <code>kind="subtitles"</code>.</td></tr>
+<tr><td><code>label</code></td><td>text</td><td><code>""</code></td><td><code>data-bui-label</code></td><td>The name of the player. An <code>aria-label</code> on the element wins over the default name.</td></tr>
+</tbody></table>
+<p>Invalid values keep the default (or the previous value in <code>update()</code>) and write a warning.</p>
+
+<h3>What the player shows</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Video player controls</caption>
+<thead><tr><th scope="col">Control</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><td>Play or pause</td><td>Its name changes ("Play" and "Pause"); it has no <code>aria-pressed</code>, because changing the name already says the state.</td></tr>
+<tr><td>Seek bar</td><td><code>role="slider"</code>, the played range, the buffered ranges, a time preview on hover and while dragging. Disabled until the duration is known (and for streams without an end).</td></tr>
+<tr><td>Mute and volume</td><td>The mute button has <code>aria-pressed</code>. The volume slider is hidden where the browser ignores volume writes (iOS) and below 440 px.</td></tr>
+<tr><td>Time</td><td>Current and total, always drawn left to right.</td></tr>
+<tr><td>Speed, captions</td><td>Buttons that open a Menu of radio items. Captions lists "Off" and each track.</td></tr>
+<tr><td>Loop, Picture-in-Picture, full screen</td><td>Toggle buttons with <code>aria-pressed</code>. Picture-in-Picture and full screen are hidden when unsupported or not allowed.</td></tr>
+<tr><td>More</td><td>Below 576 px the speed, captions, loop and Picture-in-Picture controls move into one More menu (flat, because Submenus are not part of the Menu).</td></tr>
+</tbody></table>
+
+<h3>States and messages</h3>
+<p>While the video loads or stalls, a spinner and "Loading..." appear after a short delay (so a quick load shows nothing). With no source the player says "No video source." When the video fails, a message with <code>role="alert"</code> says why (network, decoding, or an unsupported format or address) and <code>bui:video:error</code> fires. Reduced motion slows the spinner instead of stopping it, because it shows that something is happening.</p>
+
+<h3>Captions</h3>
+<p>The player draws the cues itself, above the controls, so they are never covered. The track stays in the <code>hidden</code> mode and the player renders <code>cue.getCueAsHTML()</code> (the markup of WebVTT is kept: bold, italic and so on). Cue position and alignment settings (<code>line</code>, <code>position</code>, <code>align</code>) are not applied, and the styling of the operating system is not used. In Picture-in-Picture only the browser can draw, so the track is switched to <code>showing</code> there and back afterwards. A track with <code>default</code> is selected at start. A track from another origin needs <code>crossorigin</code> on the video and CORS on the file.</p>
+
+<h3>Tokens</h3>
+<p>The controls are a dark surface over the picture in every theme and mode, so they stay readable over any frame. Tokens (in the Extension CSS): <code>--bui-video-radius</code>, <code>--bui-video-accent</code> (the played range and the thumb, white by default), <code>--bui-video-button-size</code>, <code>--bui-video-duration</code>, <code>--bui-video-aspect</code> (the shape before the video loads, <code>16 / 9</code>). Menus follow the page theme.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<h3>Captions and a poster</h3>
+<p>Two sample tracks are generated in this page (English and Arabic, sample text every five seconds) and added to the video. The poster is a generated image.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div data-bui-video aria-label="Player with captions" style="max-width: 40rem;"><video controls preload="metadata" data-docs-source data-docs-poster data-docs-tracks></video></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-video aria-label="Lesson 1"&gt;
+  &lt;video controls preload="metadata" poster="poster.jpg"&gt;
+    &lt;source src="lesson-1.mp4" type="video/mp4"&gt;
+    &lt;track kind="captions" srclang="en" label="English" src="lesson-1.en.vtt" default&gt;
+    &lt;track kind="subtitles" srclang="ar" label="العربية" src="lesson-1.ar.vtt"&gt;
+  &lt;/video&gt;
+&lt;/div&gt;</code></pre>
+</div>
+
+<h3>Custom speeds, no loop button, and the events</h3>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div id="ex-api" aria-label="Player from JavaScript" style="max-width: 40rem;"><video controls preload="metadata" data-docs-source></video></div>
+<div class="bui-btn-group" role="group" aria-label="Control the player from code" style="margin-block-start: 0.75rem;">
+<button class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" type="button" id="ex-api-play">play()</button>
+<button class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" type="button" id="ex-api-seek">seek(10)</button>
+<button class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" type="button" id="ex-api-rate">setRate(2)</button>
+<button class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" type="button" id="ex-api-mute">mute()</button>
+</div>
+<p class="bui-form-text" id="ex-api-log" role="status">Event log: nothing yet</p>
+</div>
+<pre class="bui-docs-code" data-lang="javascript"><code>var player = BUI.videoPlayer('#lesson', {
+    rates: [0.75, 1, 1.25, 1.5],
+    loopButton: false,
+    seekStep: 10,
+    hideDelay: 4000
+});
+document.querySelector('#lesson').addEventListener('bui:video:ratechange', function (event) {
+    console.log(event.detail.rate);
+});
+player.setRate(1.25);
+player.seek(30);</code></pre>
+</div>
+
+<h3>A narrow column</h3>
+<p>The layout follows the width of the player. This one is 20rem wide, so the speed, captions, loop and Picture-in-Picture controls are in the More menu and the volume slider is hidden (the mute button stays).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div data-bui-video aria-label="Narrow player" style="max-width: 20rem;"><video controls preload="metadata" data-docs-source data-docs-tracks></video></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-video aria-label="Narrow player" style="max-width: 20rem;"&gt;
+  &lt;video controls preload="metadata" src="lesson-1.mp4"&gt;&lt;/video&gt;
+&lt;/div&gt;</code></pre>
+</div>
+
+<h3>Touch gestures</h3>
+<p>Turn on <code>doubleTapSeek</code> for a touch screen: a double tap on the left third goes back, on the right third forward, and in the middle toggles full screen.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-video data-bui-double-tap-seek="true" data-bui-double-tap-step="10"&gt;
+  &lt;video controls preload="metadata" src="lesson-1.mp4"&gt;&lt;/video&gt;
+&lt;/div&gt;</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<p>Initialization from HTML is automatic with <code>data-bui-video</code>. The component is registered as <code>video</code> (so the attribute and the events are <code>data-bui-video</code> and <code>bui:video:*</code>) and <code>BUI.videoPlayer</code> is the same function as <code>BUI.video</code>. The element must have a <code>&lt;video&gt;</code> as a direct child; otherwise an error is logged and the element is left as it is.</p>
+<pre class="bui-docs-code" data-lang="javascript"><code>var player = BUI.videoPlayer('#lesson', { seekStep: 10 });
+player.play().then(function (started) { /* false if the browser refused */ });
+player.setVolume(0.5);
+player.destroy();</code></pre>
+<h3>Methods</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Video player methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>play()</code></td><td>Promise&lt;boolean&gt;</td><td>Play (from the start if the video ended). Resolves <code>false</code> when the browser refuses (autoplay rules) instead of rejecting.</td></tr>
+<tr><td><code>pause()</code></td><td>boolean</td><td>Pause.</td></tr>
+<tr><td><code>toggle()</code></td><td>instance</td><td>Play or pause.</td></tr>
+<tr><td><code>seek(seconds)</code></td><td>boolean</td><td>Go to a time, kept between 0 and the duration. Before the metadata loads the time is kept and applied when it does. <code>false</code> for a non-number (with a warning).</td></tr>
+<tr><td><code>setVolume(value)</code></td><td>boolean</td><td>A number from 0 to 1. A value above 0 also unmutes. Browsers that ignore volume (iOS) keep their own.</td></tr>
+<tr><td><code>mute(on)</code></td><td>boolean</td><td>Mute (the default) or unmute with <code>mute(false)</code>. Unmuting at volume 0 sets 0.5.</td></tr>
+<tr><td><code>setRate(rate)</code></td><td>boolean</td><td>A number from 0.25 to 4 (it need not be in <code>rates</code>).</td></tr>
+<tr><td><code>enterFullscreen()</code>, <code>exitFullscreen()</code></td><td>Promise&lt;boolean&gt;, boolean</td><td>Full screen of the whole player (so the controls stay). On an iPhone, where only the video can go full screen, the native player opens.</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>Change options. Unknown names are ignored with a warning.</td></tr>
+<tr><td><code>destroy()</code></td><td>void</td><td>Remove the controls, the menus, the listeners and the timers, leave full screen, and restore the attributes and classes the script changed (including <code>controls</code> and <code>loop</code>). It does not pause the video.</td></tr>
+</tbody></table>
+<h3>Events</h3>
+<p>They mirror the media events, fire on the player element and bubble. <code>detail</code> is <code>currentTime</code>, <code>duration</code>, <code>volume</code>, <code>muted</code> and <code>rate</code>; <code>error</code> adds <code>code</code> (the <code>MediaError</code> code) and <code>message</code>. They cannot be cancelled.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Video player events</caption>
+<thead><tr><th scope="col">Event</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td><code>bui:video:play</code>, <code>bui:video:pause</code></td><td>The video starts or stops playing.</td></tr>
+<tr><td><code>bui:video:seek</code></td><td>A seek finished (the media event <code>seeked</code>). Dragging fires it many times; a loop restart fires it too.</td></tr>
+<tr><td><code>bui:video:ratechange</code>, <code>bui:video:volumechange</code></td><td>The speed, or the volume or mute state, changed (by the controls, the keyboard or the API).</td></tr>
+<tr><td><code>bui:video:error</code></td><td>The video or its sources failed and no format could be played. Fires once.</td></tr>
+<tr><td><code>bui:video:ended</code></td><td>Playback reached the end (not fired with <code>loop</code>).</td></tr>
+</tbody></table>
+<p>Not supported here: HLS and DASH streams (they need a library), playlists and audio-only players.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>The picture takes the width of its container with the height of the video (<code>--bui-video-aspect</code> before it loads). The layout follows the width of the <strong>player</strong>, measured with <code>ResizeObserver</code>, not the window, so a player in a narrow column or a small preview adapts. The classes <code>bui-video--compact</code> and <code>bui-video--narrow</code> are set by the script.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Video player responsive behavior</caption>
+<thead><tr><th scope="col">Player width</th><th scope="col">Layout</th></tr></thead>
+<tbody>
+<tr><td>576px and wider</td><td>All the buttons in the row.</td></tr>
+<tr><td>Below 576px</td><td>Speed, captions, loop and Picture-in-Picture move into the More menu; full screen and mute stay.</td></tr>
+<tr><td>Below 440px</td><td>Also the volume slider is hidden (the mute button and the Up and Down keys remain), the controls are tighter and the captions sit lower.</td></tr>
+<tr><td>Touch screens (<code>pointer: coarse</code>)</td><td>Buttons and sliders are 44px.</td></tr>
+</tbody></table>
+<p>The controls do not rely on hover: they appear on any pointer move, tap or key, and a tap on the picture plays or pauses. The player works at 320px.</p>
+<h3>Right to left</h3>
+<p><strong>Decision:</strong> in RTL the order of the buttons mirrors (play at the right, full screen at the left) and the menus, the volume slider and the text follow the direction, but the <strong>timeline stays left to right</strong> (<code>dir="ltr"</code> on the seek bar) and the time reads <code>0:08 / 0:30</code> in that order. The reasons: the video does not flip, so the timeline is a property of the media (the way the play glyph points) and not of the page language; the time is a number moving forward, and the keys that move it (the Left and Right arrows) should always match what the bar shows; and a bar that fills from the right would contradict the left-to-right time shown beside it. The Right arrow always seeks forward, and the double-tap zones do not swap. The volume slider is a quantity and not a time, so it follows the page direction (its fill starts at the start side, and the Left and Right keys follow it).</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<h3>Keyboard</h3>
+<p>The player is a focusable region (<code>role="region"</code>) so the shortcuts work, but only while the focus is inside it (a single-character shortcut that works everywhere would break WCAG 2.1.4), never in an input field, and not with Ctrl, Alt or Meta. They work on a non-Latin keyboard layout (an Arabic layout, for example) through the physical key.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Video player keyboard</caption>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Space, K</td><td>Play or pause (Space on a button activates the button).</td></tr>
+<tr><td>Left, Right</td><td>Seek back or forward by <code>seekStep</code> (Right is forward in every language).</td></tr>
+<tr><td>Up, Down</td><td>Volume by <code>volumeStep</code>.</td></tr>
+<tr><td>M, F, C</td><td>Mute, full screen, captions (on with the last track, or off).</td></tr>
+<tr><td>0 to 9</td><td>Jump to 0% to 90% of the video.</td></tr>
+<tr><td>Seek slider</td><td>Left, Right, Up and Down by <code>seekStep</code>; Page Up and Down by a tenth; Home and End.</td></tr>
+<tr><td>Volume slider</td><td>Up and Down; Left and Right follow the page direction; Page Up and Down by 20%; Home and End.</td></tr>
+<tr><td>Speed, captions and More buttons</td><td>Enter, Space or the Down arrow open the menu; the Menu keys of the <a href="menu.html">Menu</a> page apply, and Esc returns the focus to the button.</td></tr>
+</tbody></table>
+<p>A user who tabs into the player always sees the controls: they never hide while the keyboard focus is inside it, and they reappear on any key press.</p>
+<h3>ARIA and screen readers</h3>
+<ul>
+<li>Every button has an <code>aria-label</code> (and a matching <code>title</code>) from <code>video.*</code> in the active language. Mute, loop, Picture-in-Picture and full screen keep a fixed name with <code>aria-pressed</code>; play and pause change the name instead (never both); the speed button's name carries the value, and the captions button opens a menu whose radio items say which track is on.</li>
+<li>The seek bar and the volume slider are <code>role="slider"</code> with <code>aria-valuemin</code>, <code>aria-valuemax</code>, <code>aria-valuenow</code> and a readable <code>aria-valuetext</code> ("1:20 of 4:30", "Volume 60%"). While the seek bar has the focus, playback progress does not rewrite its value every second, so it is not interrupted; the value updates when you act or when the focus returns.</li>
+<li>A polite live region announces what a shortcut changed: the new position, the volume, mute, speed and captions. The loading message uses <code>role="status"</code> and an error uses <code>role="alert"</code>.</li>
+<li>Captions: any <code>&lt;track&gt;</code> works and the cues are <code>dir="auto"</code> with the language of the track.</li>
+<li>Contrast: the controls sit on a dark gradient over the picture (white text on at least a 78% black layer: about 12:1 over a white frame), and the focus ring is white. In Forced Colors the controls use system colors. Reduced motion removes the fade of the controls.</li>
+</ul>
+<div class="bui-docs-callout bui-docs-callout--warning" role="note"><p class="bui-docs-callout__title">Warning</p><p>Not tested with a screen reader (NVDA, VoiceOver, TalkBack): the announcements and the slider names are verified in the accessibility tree and the live region text only. A video without captions or a transcript is not accessible by itself: this component displays tracks and does not create them. Limits: the cue position settings are ignored; the controls inside a full screen player on iOS Safari are the browser's own; and the double tap and swipe gestures are shortcuts for touch users who also have the buttons.</p></div>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-video.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        /* Docs only: the video source of the live examples, and the generated sample captions and poster. */
+        (function () {
+            var state = { src: '', tracks: null, poster: null };
+            var status = document.getElementById('docs-source-status');
+            function cueTime(seconds) { var m = Math.floor(seconds / 60), s = seconds % 60; return '00:' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.000'; }
+            function makeTrack(lang) {
+                var lines = ['WEBVTT', ''];
+                for (var i = 0; i < 120; i++) {
+                    var at = i * 5;
+                    lines.push(cueTime(at).replace('00:00:', '00:') + ' --> ' + cueTime(at + 4).replace('00:00:', '00:'));
+                    lines.push(lang === 'ar' ? 'نص ترجمة تجريبي عند ' + at + ' ثانية' : 'Sample caption at <b>' + at + '</b> seconds');
+                    lines.push('');
+                }
+                return URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/vtt' }));
+            }
+            function tracks() { return state.tracks || (state.tracks = { en: makeTrack('en'), ar: makeTrack('ar') }); }
+            function poster() {
+                if (state.poster) return state.poster;
+                var c = document.createElement('canvas'); c.width = 640; c.height = 360;
+                var g = c.getContext('2d'); var grad = g.createLinearGradient(0, 0, 640, 360);
+                grad.addColorStop(0, '#1d4ed8'); grad.addColorStop(1, '#0f172a'); g.fillStyle = grad; g.fillRect(0, 0, 640, 360);
+                g.fillStyle = 'rgba(255,255,255,0.9)'; g.font = '600 28px sans-serif'; g.textAlign = 'center'; g.fillText('Sample poster (generated)', 320, 190);
+                return (state.poster = c.toDataURL('image/png'));
+            }
+            function addTracks(video) {
+                if (video.querySelector('track')) return;
+                var t = tracks();
+                [['captions', 'en', 'English', t.en], ['subtitles', 'ar', 'العربية', t.ar]].forEach(function (d) {
+                    var el = document.createElement('track');
+                    el.kind = d[0]; el.srclang = d[1]; el.label = d[2]; el.src = d[3];
+                    video.appendChild(el);
+                });
+            }
+            function applyTo(video) {
+                if (video.hasAttribute('data-docs-poster')) video.setAttribute('poster', poster());
+                if (video.hasAttribute('data-docs-tracks')) addTracks(video);
+                if (state.src && video.getAttribute('src') !== state.src) { video.setAttribute('src', state.src); video.load(); }
+            }
+            function applyAll() { Array.prototype.forEach.call(document.querySelectorAll('video[data-docs-source], [data-docs-playground] video'), applyTo); }
+            function setSource(src, label) {
+                if (state.src && state.src.indexOf('blob:') === 0) URL.revokeObjectURL(state.src);
+                state.src = src; applyAll();
+                status.textContent = 'Video: ' + label;
+            }
+            window.BUI_DOCS_VIDEO = { apply: applyTo, current: function () { return state.src; }, tracks: tracks };
+            document.getElementById('docs-source-file').addEventListener('change', function (e) {
+                var f = e.target.files[0]; if (f) setSource(URL.createObjectURL(f), f.name);
+            });
+            document.getElementById('docs-source-apply').addEventListener('click', function () {
+                var v = document.getElementById('docs-source-url').value.trim();
+                if (/^https?:\/\//i.test(v)) setSource(v, v); else status.textContent = 'Enter an address that starts with http:// or https://';
+            });
+            applyAll();
+        })();
+    </script>
+    <script>
+        (function () {
+            var RATES = { standard: null, few: '1,1.5,2', slow: '0.5,0.75,1' };
+            BUI_DOCS_PLAYGROUND.define('video', {
+                title: 'Video player playground',
+                controls: [
+                    { type: 'switch', name: 'tracks', label: 'Captions track (adds a track element)', default: false },
+                    { type: 'switch', name: 'loop', label: 'Loop', default: false },
+                    { type: 'switch', name: 'autoHide', label: 'Auto-hide controls', default: true },
+                    { type: 'range', name: 'hideDelay', label: 'Hide delay', default: 2500, min: 500, max: 10000, step: 500, unit: 'ms' },
+                    { type: 'range', name: 'seekStep', label: 'Seek step', default: 5, min: 1, max: 30, unit: 's' },
+                    { type: 'range', name: 'volumeStep', label: 'Volume step', default: 10, min: 5, max: 50, step: 5, unit: '%' },
+                    { type: 'select', name: 'rates', label: 'Speeds', default: 'standard', options: [{ value: 'standard', label: '0.5 to 2 (default)' }, { value: 'few', label: '1, 1.5, 2' }, { value: 'slow', label: '0.5, 0.75, 1' }] },
+                    { type: 'switch', name: 'speed', label: 'Speed button', default: true },
+                    { type: 'switch', name: 'captions', label: 'Captions button', default: true },
+                    { type: 'switch', name: 'loopButton', label: 'Loop button', default: true },
+                    { type: 'switch', name: 'pip', label: 'Picture-in-Picture', default: true },
+                    { type: 'switch', name: 'fullscreen', label: 'Full screen', default: true },
+                    { type: 'switch', name: 'clickToPlay', label: 'Click to play', default: true },
+                    { type: 'switch', name: 'doubleClickFullscreen', label: 'Double click for full screen', default: true },
+                    { type: 'switch', name: 'doubleTapSeek', label: 'Double tap to seek (touch)', default: false },
+                    { type: 'switch', name: 'keyboard', label: 'Keyboard shortcuts', default: true },
+                    { type: 'text', name: 'label', label: 'Player name', default: 'Playground player', maxLength: 40 }
+                ],
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) {
+                    /* Docs only: the chosen video and the sample captions go into the preview before the player starts. */
+                    var video = frame.querySelector('video');
+                    if (video) {
+                        var src = window.BUI_DOCS_VIDEO.current();
+                        if (src) { video.setAttribute('src', src); }
+                        var list = video.querySelectorAll('track'), t = window.BUI_DOCS_VIDEO.tracks();
+                        Array.prototype.forEach.call(list, function (el, i) { el.setAttribute('src', i === 0 ? t.en : t.ar); });
+                    }
+                    BUI.init(frame);
+                },
+                template: function (s, h) {
+                    var attrs = ['data-bui-video'];
+                    if (s.loop) attrs.push('data-bui-loop="true"');
+                    if (!s.autoHide) attrs.push('data-bui-auto-hide="false"');
+                    if (s.autoHide && s.hideDelay !== 2500) attrs.push('data-bui-hide-delay="' + s.hideDelay + '"');
+                    if (s.seekStep !== 5) attrs.push('data-bui-seek-step="' + s.seekStep + '"');
+                    if (s.volumeStep !== 10) attrs.push('data-bui-volume-step="' + (s.volumeStep / 100) + '"');
+                    if (RATES[s.rates]) attrs.push('data-bui-rates="' + RATES[s.rates] + '"');
+                    if (!s.speed) attrs.push('data-bui-speed="false"');
+                    if (!s.captions) attrs.push('data-bui-captions="false"');
+                    if (!s.loopButton) attrs.push('data-bui-loop-button="false"');
+                    if (!s.pip) attrs.push('data-bui-pip="false"');
+                    if (!s.fullscreen) attrs.push('data-bui-fullscreen="false"');
+                    if (!s.clickToPlay) attrs.push('data-bui-click-to-play="false"');
+                    if (!s.doubleClickFullscreen) attrs.push('data-bui-double-click-fullscreen="false"');
+                    if (s.doubleTapSeek) attrs.push('data-bui-double-tap-seek="true"');
+                    if (!s.keyboard) attrs.push('data-bui-keyboard="false"');
+                    var out = ['<div ' + attrs.join(' ') + ' aria-label="' + h.escape(s.label) + '">', '  <video controls preload="metadata">'];
+                    out.push('    <!-- add your own: <source src="video.mp4" type="video/mp4"> -->');
+                    if (s.tracks) {
+                        out.push('    <track kind="captions" srclang="en" label="English" src="captions-en.vtt">');
+                        out.push('    <track kind="subtitles" srclang="ar" label="العربية" src="captions-ar.vtt">');
+                    }
+                    out.push('  </video>', '</div>');
+                    return out.join('\n');
+                }
+            });
+        })();
+    </script>
+    <script>
+        (function () {
+            /* Docs only: the buttons and the log of the JavaScript example. */
+            var el = document.getElementById('ex-api');
+            var log = document.getElementById('ex-api-log');
+            var player = BUI.videoPlayer(el, { rates: [0.75, 1, 1.25, 1.5], loopButton: false, seekStep: 10, hideDelay: 4000 });
+            if (!el || !player) return;
+            ['play', 'pause', 'seek', 'ratechange', 'volumechange', 'ended', 'error'].forEach(function (name) {
+                el.addEventListener('bui:video:' + name, function (event) {
+                    var d = event.detail;
+                    log.textContent = 'Event log: ' + name + ' at ' + (Math.round(d.currentTime * 10) / 10) + 's, rate ' + d.rate + ', volume ' + Math.round(d.volume * 100) + '%' + (d.muted ? ' (muted)' : '');
+                });
+            });
+            document.getElementById('ex-api-play').addEventListener('click', function () { player.play(); });
+            document.getElementById('ex-api-seek').addEventListener('click', function () { player.seek(10); });
+            document.getElementById('ex-api-rate').addEventListener('click', function () { player.setRate(1.5); });
+            document.getElementById('ex-api-mute').addEventListener('click', function () { player.mute(!el.querySelector('video').muted); });
+        })();
+    </script>
+</body>
+</html>

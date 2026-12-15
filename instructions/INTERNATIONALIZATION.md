@@ -111,3 +111,6 @@ BUI.locale.apply(root);                              // يطبق HTML Binding ع
 
 ## مفاتيح Task 28
 مجموعة `richtext` (37 مفتاحاً) في `en` و`ar` و`fr`. الاختبار: `node tests/i18n-keys.js` (263 مفتاحاً، ناجح).
+
+## مفاتيح Task 29
+أُضيفت مجموعة `video` إلى `en.json` و`ar.json` و`fr.json` معاً (30 مفتاحاً): `label` (اسم المشغل الافتراضي) و`play` و`pause` و`seek` و`timeOf` (`{current}` و`{total}`: نص `aria-valuetext` وإعلان الموضع) و`volume` و`volumeValue` (`{percent}`) و`mute` و`muted` و`unmuted` و`speed` و`speedValue` (`{rate}`) و`speedSet` (`{rate}`) و`rate` (`{rate}`) و`captions` و`captionsOff` و`captionsOn` (`{label}`) و`captionsOffStatus` و`captionsTrack` (`{number}`: اسم مسار بلا `label`) و`loop` و`pip` و`fullscreen` و`more` و`options` و`loading` و`noSource` و`errorNetwork` و`errorDecode` و`errorSource` و`errorGeneric`. الأرقام والأزمنة بـ `Intl.NumberFormat` للغة النشطة. أسماء المسارات من سمة `label` في `<track>` (من الكاتب). النص الإنجليزي المكتوب في JS احتياط حتى تُفعَّل لغة (نفس درس Task 13) **ومطابق حرفياً لـ `en.json`** (تحقق بسكربت وقت الإضافة)، وعند `bui:locale:change` تُعاد كتابة كل الأسماء والقوائم والرسائل (مقاس: ar). الاختبار: `node tests/i18n-keys.js` (293 مفتاحاً، ناجح).

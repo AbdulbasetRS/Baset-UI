@@ -55,6 +55,7 @@ BUI.datatable(el, options?) -> { reload, search, sort, goToPage, setPageSize, ge
 BUI.imageEditor(el, options?) -> { load, crop, rotate, flip, zoom, setAdjustments, resize, undo, redo, reset, export, getState, update, destroy }   // Task 27 (Extension baset-ui-image-editor.js): data-bui-imageeditor; BUI.imageeditor is the same function
 BUI.imageEditor.edit(source, options?) -> Promise<File | false>   // Task 27: the editor in BUI.dialog; fits the File Upload transformFile hook
 BUI.imageEditor.supportedTypes() -> string[]   // Task 27: export types this browser can encode
+BUI.videoPlayer(el, options?) -> { play, pause, toggle, seek, setVolume, mute, setRate, enterFullscreen, exitFullscreen, update, destroy }   // Task 29 (Extension baset-ui-video.js): data-bui-video; BUI.video is the same function
 BUI.{camelCaseName}(target, options?)         // Factory يضيفه register()
 BUI.{camelCaseName}.{variant}(target, options?)
 ```
@@ -184,3 +185,9 @@ BUI.{camelCaseName}.{variant}(target, options?)
 ## إضافات Task 28 (Rich Text Editor، Extension)
 - `BUI.richText(el, options)` (`data-bui-richtext`، والاسم المسجل `richtext`) على `<textarea>`. الخيارات: `toolbar` و`placeholder` و`maxLength` و`counter` و`pastePlainText` و`label`. `readonly` و`disabled` و`required` و`maxlength` من سمات العنصر.
 - الطرق: `getHTML/setHTML/getText/clear/focus/disable/destroy`. الأحداث على العنصر: `bui:richtext:change` (`html` و`source`: `user|api|reset`) و`focus` و`blur`.
+
+## إضافات Task 29 (Video Player Controls، Extension)
+- **`BUI.videoPlayer(el, options)`** (`data-bui-video`، والاسم المسجل `video` ليعطي السمة والأحداث `bui:video:*`، و`BUI.video` هي الدالة نفسها) من `assets/js/extensions/baset-ui-video.js` (بعد `baset-ui.js`). العنصر يحتاج `<video>` ابناً مباشراً وإلا خطأ ويبقى العنصر كما هو. الخيارات (الأنواع من القيم الافتراضية): `seekStep` (5، من 1 إلى 600) و`volumeStep` (0.1، من 0.01 إلى 1) و`autoHide` (true) و`hideDelay` (2500، من 500 إلى 60000) و`clickToPlay` (true) و`doubleClickFullscreen` (true) و`doubleTapSeek` (false) و`doubleTapStep` (10) و`keyboard` (true) و`loop` (false: `true` يضبط `loop` على الفيديو و`false` يترك السمة الأصلية) و`rates` (`null` أو مصفوفة أو نص `"1,1.5,2"`، من 0.25 إلى 4، والافتراضي 0.5 و0.75 و1 و1.25 و1.5 و2) و`speed` و`captions` و`loopButton` و`pip` و`fullscreen` (كلها true) و`label` (''). المقابل `data-bui-seek-step` و`data-bui-auto-hide` و`data-bui-rates` إلخ. القيمة غير الصالحة: تحذير وتبقى الافتراضية (أو السابقة في `update()`).
+- **الطرق:** `play()` (Promise<boolean>؛ لا يرفض) و`pause()` و`toggle()` و`seek(seconds)` (boolean؛ قبل تحميل البيانات الوصفية تُحفظ وتُطبَّق بعد التحميل) و`setVolume(0..1)` و`mute(on = true)` و`setRate(0.25..4)` (boolean) و`enterFullscreen()` (Promise<boolean>؛ على iPhone يفتح مشغل المتصفح الأصلي) و`exitFullscreen()` (boolean) و`update(partial)` (مفتاح مجهول: تحذير) و`destroy()`.
+- **الأحداث** على عنصر المشغل وتصعد وغير قابلة للإلغاء: `bui:video:play` و`pause` و`seek` (حدث الوسائط `seeked`) و`ratechange` و`volumechange` و`error` و`ended`. `detail`: `currentTime` و`duration` و`volume` و`muted` و`rate`، و`error` يضيف `code` (من `MediaError`) و`message`. أسماء بلا شرطة.
+- **داخلي:** `BUI.floating` تضع الطبقة داخل عنصر ملء الشاشة الذي يحوي المرتكز (`layerHost`)، وتبقى داخل `<dialog>` مفتوح إن كان أحدث منه (تعديل Task 29، انظر CORE_ASSETS.md).
