@@ -357,5 +357,20 @@
         "errorDecode": "La vidéo est endommagée ou illisible.",
         "errorSource": "Ce format ou cette adresse vidéo n’est pas pris en charge.",
         "errorGeneric": "Impossible de charger la vidéo."
+    },
+    "qr": {
+        "label": "Code QR : {text}",
+        "errEmpty": "Saisissez le texte du code QR.",
+        "errTooLong": "Le texte est trop long pour un code QR de niveau {level}. La limite pour ce type de texte est {max}, et le vôtre en compte {length}."
+    },
+    "barcode": {
+        "label": "Code-barres {format} : {value}",
+        "errEmpty": "Saisissez une valeur pour le code-barres {format}.",
+        "errFormat": "Format de code-barres inconnu : \"{value}\".",
+        "errDigits": "{format} n'accepte que des chiffres.",
+        "errLength": "{format} demande {long} chiffres, ou {short} pour ajouter la clé de contrôle. La valeur en compte {given}.",
+        "errCheck": "La clé de contrôle de cette valeur {format} devrait être {expected}, et non {given}.",
+        "errChar": "{format} ne peut pas encoder le caractère \"{char}\".",
+        "errEven": "{format} demande un nombre pair de chiffres."
     }
 }

@@ -356,5 +356,20 @@
         "errorDecode": "The video is damaged or could not be decoded.",
         "errorSource": "This video format or address is not supported.",
         "errorGeneric": "The video could not be loaded."
+    },
+    "qr": {
+        "label": "QR code: {text}",
+        "errEmpty": "Enter the text for the QR code.",
+        "errTooLong": "The text is too long for a QR code at level {level}. The limit for this kind of text is {max}, and yours is {length}."
+    },
+    "barcode": {
+        "label": "{format} barcode: {value}",
+        "errEmpty": "Enter a value for the {format} barcode.",
+        "errFormat": "Unknown barcode format \"{value}\".",
+        "errDigits": "{format} accepts digits only.",
+        "errLength": "{format} needs {long} digits, or {short} to add the check digit. The value has {given}.",
+        "errCheck": "The check digit of this {format} value should be {expected}, not {given}.",
+        "errChar": "{format} cannot encode the character \"{char}\".",
+        "errEven": "{format} needs an even number of digits."
     }
 }

@@ -79,3 +79,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - The tile server is run by the OpenStreetMap Foundation and its use is governed by the Tile Usage Policy: https://operations.osmfoundation.org/policies/tiles/ . The policy requires visible attribution, a valid Referer, normal browser caching, and no bulk download or offline use, and it says that heavy use may be blocked and that there is no guarantee of service. The Extension does not prefetch, does not add parameters to tile URLs, and does not store tiles.
 - **It is not a production service for your product.** For a real product use your own tile server or a tile provider you chose and comply with its terms: the provider is a setting (`tiles` option or `BUI.map.config({ tiles })`). This library has no account, no API key and no paid service with any provider.
 
+## QR & Barcode (no third-party material)
+
+- The QR and barcode encoders (`assets/js/extensions/baset-ui-codes.js`) are written for Baset-UI from the public specifications: ISO/IEC 18004 (QR), ISO/IEC 15417 (Code 128), ISO/IEC 16388 (Code 39), ISO/IEC 15420 (EAN and UPC) and ISO/IEC 16390 (ITF). The tables in the file (error correction blocks, symbol patterns) are the data of those standards.
+- No library or file of another project is shipped or loaded at run time.
+- During development the output was compared with, and decoded by, other open-source tools (the Python packages `qrcode`, `segno` and `python-barcode`, and the readers `zxing-cpp`, OpenCV and `zbar`). They were used only on a test machine outside this repository and none of their code is in it.

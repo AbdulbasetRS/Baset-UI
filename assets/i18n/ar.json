@@ -380,5 +380,20 @@
         "errorDecode": "الفيديو تالف أو تعذر فك ترميزه.",
         "errorSource": "صيغة الفيديو أو عنوانه غير مدعوم.",
         "errorGeneric": "تعذر تحميل الفيديو."
+    },
+    "qr": {
+        "label": "رمز QR: {text}",
+        "errEmpty": "اكتب النص الذي سيحمله رمز QR.",
+        "errTooLong": "النص أطول مما يتسع له رمز QR بالمستوى {level}. الحد الأقصى لهذا النوع من النص {max} ونصك {length}."
+    },
+    "barcode": {
+        "label": "باركود {format}: {value}",
+        "errEmpty": "اكتب قيمة لباركود {format}.",
+        "errFormat": "صيغة الباركود \"{value}\" غير معروفة.",
+        "errDigits": "صيغة {format} تقبل الأرقام فقط.",
+        "errLength": "صيغة {format} تحتاج {long} رقماً، أو {short} لتُضاف خانة التحقق. القيمة فيها {given}.",
+        "errCheck": "خانة التحقق في قيمة {format} يجب أن تكون {expected} وليست {given}.",
+        "errChar": "صيغة {format} لا تستطيع ترميز الحرف \"{char}\".",
+        "errEven": "صيغة {format} تحتاج عدداً زوجياً من الأرقام."
     }
 }

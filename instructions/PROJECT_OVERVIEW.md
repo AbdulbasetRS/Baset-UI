@@ -48,3 +48,6 @@
 
 ## Task 29
 أُضيف Video Player Controls (Extension `baset-ui-video.js/css`: واجهة تحكم فوق `<video>` الأصلي بلا مكتبات، تتكامل مع Menu)، وإصلاح في الـ Core (الطبقات العائمة داخل ملء الشاشة). عنصر Video Player في قسم Media بالـ Sidebar.
+
+## Task 30
+أُضيف QR & Barcode (Extension `baset-ui-codes.js/css`: مولد QR (مستويات L-Q-H، UTF-8، شعار اختياري) ومولد باركود (Code 128 وCode 39 وEAN-13 وEAN-8 وUPC-A وITF) بمحركين خاصين بلا مكتبات يخرجان SVG وPNG، وأزرار تنزيل). عنصر QR & Barcode في قسم Media بالـ Sidebar. لا تعديل في الـ Core.

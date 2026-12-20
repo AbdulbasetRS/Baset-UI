@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR &amp; Barcode - Baset-UI Documentation</title>
+    <meta name="description" content="QR code and barcode generators with no library: QR levels L to H, UTF-8, optional logo; Code 128, Code 39, EAN-13, EAN-8, UPC-A and ITF; SVG and PNG output, download buttons, themes, RTL and print.">
+    <!-- Empty icon: avoids a /favicon.ico 404 until the project has a real icon. -->
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-codes.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/playground.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>QR &amp; Barcode</h1>
+                    <p class="bui-docs-lead">Generators for QR codes and for the common linear barcodes. They draw crisp SVG (and PNG on request) with no library, from the public specifications. They only generate codes: reading them with a camera is not part of the library.</p>
+                </header>
+
+                <div class="bui-docs-content">
+                    <section class="bui-docs-section" aria-labelledby="installation-include">
+                        <h2 id="installation-include">01. Installation &amp; Include</h2>
+
+<p>QR &amp; Barcode is an Extension: one script and one stylesheet, loaded after the Core files. It registers two components, <code>qr</code> and <code>barcode</code>, with <code>BUI.register</code> and changes nothing in the Core. It needs no icon file and no image.</p>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-codes.css"&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-codes.js"&gt;&lt;/script&gt;</code></pre>
+<p>Load the script before <code>DOMContentLoaded</code> (the end of <code>&lt;body&gt;</code> is fine) or call <code>BUI.init()</code> after it. Sizes, unminified: about 64 KB for the script (18.4 KB gzip) and 2.4 KB for the CSS (1.0 KB gzip). Without <code>baset-ui.js</code> the script only logs a warning.</p>
+<p>The few texts of the components (the accessible name of a code and the error messages) are English by default. With a language loaded by <code>BUI.locale</code> they come from the <code>qr.*</code> and <code>barcode.*</code> keys of the language files (<code>en</code>, <code>ar</code> and <code>fr</code> are included). The names of months, digits and the content of the code are never translated.</p>
+<div class="bui-docs-callout bui-docs-callout--note" role="note"><p class="bui-docs-callout__title">Note</p><p>The sample values on this page are declared fixtures: a repository address, short phrases, and valid sample numbers (such as the EAN-13 <code>5901234123457</code>) that are not registered products. Nothing on this page is sent anywhere: the codes are made in your browser.</p></div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="customize">
+                        <h2 id="customize">02. Customize</h2>
+
+<p>Change an option and the preview and the code below it follow. Every control matches an option documented in section 04. The preview is the real component, so the console warnings of the component appear while you try values.</p>
+
+<h3 id="customize-qr">QR code</h3>
+<div data-docs-playground="qr"></div>
+<p>Turning the logo on raises the error correction level to <code>H</code> by itself (and the component logs why), whatever the level control says: the code output keeps the level you chose. The logo of the preview is a generated sample image.</p>
+
+<h3 id="customize-barcode">Barcode</h3>
+<div data-docs-playground="barcode"></div>
+<p>Each format checks its own value. Pick a format that does not match the value (an 8-digit EAN-8 value in EAN-13, for example) and the preview shows the message the component prints in place of the code, in the language of the page. The margin <code>auto</code> uses the quiet zone that the standard asks for the format.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="default">
+                        <h2 id="default">03. Default</h2>
+
+<p>A QR code needs only the text, as the value of <code>data-bui-qr</code>. A barcode needs <code>data-bui-barcode</code> and a value (and a format other than Code 128). The default code is black on white, with a quiet zone, in every theme and mode.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div data-bui-qr="https://github.com/AbdulbasetRS/Baset-UI"></div>
+<div data-bui-barcode data-bui-value="Baset-UI-2026"></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-qr="https://github.com/AbdulbasetRS/Baset-UI"&gt;&lt;/div&gt;
+
+&lt;div data-bui-barcode data-bui-value="Baset-UI-2026"&gt;&lt;/div&gt;</code></pre>
+</div>
+<p>The element can be any container. The script adds the class <code>bui-qr</code> (or <code>bui-barcode</code>), puts one <code>&lt;svg&gt;</code> inside it, and gives that svg <code>role="img"</code> and an accessible name. What you wrote inside the element (a link with the same text, for example, as a fallback without JavaScript) is replaced while the component runs and comes back with <code>destroy()</code>.</p>
+<p>The text is a string. Write <code>data-bui-value="0123"</code> and the leading zero is kept; a number given from JavaScript is rejected (with a warning) because it would already have lost it.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="variants-options">
+                        <h2 id="variants-options">04. Variants &amp; Options</h2>
+
+<h3 id="qr-options">QR options</h3>
+<p>Defaults &lt; HTML attributes &lt; JavaScript options. <code>data-bui-qr="text"</code> is a short way to write <code>data-bui-text</code>. An invalid value logs a warning and the default is used.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">QR options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>text</code></td><td>string</td><td><code>''</code></td><td><code>data-bui-qr</code> or <code>data-bui-text</code></td><td>The content. Any Unicode text: it is written as UTF-8. Empty shows a message.</td></tr>
+<tr><td><code>level</code></td><td>string</td><td><code>'M'</code></td><td><code>data-bui-level</code></td><td>Error correction: <code>L</code>, <code>M</code>, <code>Q</code> or <code>H</code>.</td></tr>
+<tr><td><code>size</code></td><td>number</td><td><code>192</code></td><td><code>data-bui-size</code></td><td>Natural size in px, from 48 to 2048. The code shrinks to its container, never grows past this.</td></tr>
+<tr><td><code>margin</code></td><td>number</td><td><code>4</code></td><td><code>data-bui-margin</code></td><td>Quiet zone in modules, from 0 to 16 (an integer). Less than 4 logs a warning.</td></tr>
+<tr><td><code>foreground</code></td><td>string</td><td><code>''</code></td><td><code>data-bui-foreground</code></td><td>Color of the modules. Empty uses <code>--bui-qr-foreground</code> (black).</td></tr>
+<tr><td><code>background</code></td><td>string</td><td><code>''</code></td><td><code>data-bui-background</code></td><td>Color of the background and the quiet zone. Empty uses <code>--bui-qr-background</code> (white).</td></tr>
+<tr><td><code>logo</code></td><td>string | object</td><td><code>null</code></td><td><code>data-bui-logo</code></td><td>The image for the center, as an address or <code>{ src }</code>. See "Logo" below.</td></tr>
+<tr><td><code>logoSize</code></td><td>number</td><td><code>0.2</code></td><td><code>data-bui-logo-size</code></td><td>Width of the cleared center as a share of the code, from 0.1 to 0.28.</td></tr>
+<tr><td><code>version</code></td><td>number | null</td><td><code>null</code></td><td><code>data-bui-version</code></td><td>1 to 40, or empty/<code>auto</code> for the smallest version that fits. A fixed version that is too small shows the too-long message.</td></tr>
+<tr><td><code>mask</code></td><td>number | null</td><td><code>null</code></td><td><code>data-bui-mask</code></td><td>0 to 7, or empty/<code>auto</code> for the mask with the lowest penalty.</td></tr>
+<tr><td><code>eci</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-eci</code></td><td>Adds the ECI header that declares UTF-8 (used only when the text is written in byte mode).</td></tr>
+<tr><td><code>fluid</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-fluid</code></td><td>The code fills the width of its container instead of stopping at <code>size</code>.</td></tr>
+<tr><td><code>label</code></td><td>string</td><td><code>''</code></td><td><code>data-bui-label</code></td><td>The accessible name. Empty builds "QR code: " followed by the first 100 characters of the text.</td></tr>
+</tbody>
+</table>
+
+<h4 id="qr-levels">Error correction levels and capacity</h4>
+<p>A higher level survives more damage and holds less. The text is written in the narrowest mode that can hold all of it (numeric, then alphanumeric, then byte); one mode is used for the whole text. The largest code (version 40) holds:</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">QR capacity at version 40 by level</caption>
+<thead><tr><th scope="col">Level</th><th scope="col">Recovers about</th><th scope="col">Digits only</th><th scope="col">Alphanumeric (0-9 A-Z and space $ % * + - . / :)</th><th scope="col">Anything else (UTF-8 bytes)</th></tr></thead>
+<tbody>
+<tr><td><code>L</code></td><td>7%</td><td>7,089</td><td>4,296</td><td>2,953</td></tr>
+<tr><td><code>M</code></td><td>15%</td><td>5,596</td><td>3,391</td><td>2,331</td></tr>
+<tr><td><code>Q</code></td><td>25%</td><td>3,993</td><td>2,420</td><td>1,663</td></tr>
+<tr><td><code>H</code></td><td>30%</td><td>3,057</td><td>1,852</td><td>1,273</td></tr>
+</tbody>
+</table>
+<p>Arabic and other non-Latin letters take 2 to 4 bytes each in UTF-8, so they count against the last column. Past the limit the component shows the message with the limit and the length of your text.</p>
+
+<h4 id="qr-logo">Logo</h4>
+<p>A logo covers the center, so the modules under it are not drawn and the error correction has to rebuild them. The component therefore raises the level to <code>H</code> when you give a logo (and logs a warning if you asked for a lower one), clears a square of <code>logoSize</code> of the width, and draws the image inside it with one module of padding. The image source can be a relative path, an <code>http(s)</code> address or a <code>data:image</code> address. Other schemes are refused. For the PNG export the image is drawn on a canvas, so an address from another origin needs CORS headers: without them the image does not load (or the browser refuses to export the canvas) and <code>toPNG()</code> rejects. The SVG export keeps the address as it is. Scan the final code with the readers your users have: a large logo or a small, dense code can fail.</p>
+
+<h4 id="qr-colors">Colors and Dark mode</h4>
+<p>The default is black on white with a white quiet zone, <strong>in Dark mode too</strong>. The component never inverts a code by itself, because many readers cannot scan a light code on a dark ground. If you set the colors, keep the code darker than its background and the contrast high: the component logs a warning when the code is lighter than the background or when the contrast is below 3:1. The colors that you do not set come from the tokens, which a theme may change.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Color tokens</caption>
+<thead><tr><th scope="col">Token</th><th scope="col">Default</th><th scope="col">Used for</th></tr></thead>
+<tbody>
+<tr><td><code>--bui-qr-foreground</code></td><td><code>#000000</code></td><td>QR modules</td></tr>
+<tr><td><code>--bui-qr-background</code></td><td><code>#ffffff</code></td><td>QR background and quiet zone</td></tr>
+<tr><td><code>--bui-barcode-foreground</code></td><td><code>#000000</code></td><td>Bars and text</td></tr>
+<tr><td><code>--bui-barcode-background</code></td><td><code>#ffffff</code></td><td>Barcode background and quiet zone</td></tr>
+</tbody>
+</table>
+
+<h3 id="barcode-options">Barcode options</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Barcode options</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">HTML attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>value</code></td><td>string</td><td><code>''</code></td><td><code>data-bui-barcode</code> or <code>data-bui-value</code></td><td>The content. What it may contain depends on the format.</td></tr>
+<tr><td><code>format</code></td><td>string</td><td><code>'code128'</code></td><td><code>data-bui-format</code></td><td><code>code128</code>, <code>code39</code>, <code>ean13</code>, <code>ean8</code>, <code>upca</code> or <code>itf</code>.</td></tr>
+<tr><td><code>codeSet</code></td><td>string</td><td><code>'auto'</code></td><td><code>data-bui-code-set</code></td><td>Code 128 only: <code>auto</code> picks the fewest symbols across sets A, B and C; <code>A</code>, <code>B</code> or <code>C</code> forces one.</td></tr>
+<tr><td><code>checkDigit</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-check-digit</code></td><td>Code 39 (mod 43) and ITF (mod 10): adds a check character. The other formats always have theirs.</td></tr>
+<tr><td><code>barWidth</code></td><td>number</td><td><code>2</code></td><td><code>data-bui-bar-width</code></td><td>Width of the narrowest bar in px, an integer from 1 to 10.</td></tr>
+<tr><td><code>height</code></td><td>number</td><td><code>80</code></td><td><code>data-bui-height</code></td><td>Height of the bars in px, from 20 to 600 (the text is added below).</td></tr>
+<tr><td><code>margin</code></td><td>number | null</td><td><code>null</code></td><td><code>data-bui-margin</code></td><td>Quiet zone on each side, in modules (0 to 50). Empty/<code>auto</code> uses the minimum of the format; a smaller number logs a warning.</td></tr>
+<tr><td><code>showText</code></td><td>boolean</td><td><code>true</code></td><td><code>data-bui-show-text</code></td><td>Shows the value under the bars (EAN and UPC place each digit under its bars, with the guard bars longer).</td></tr>
+<tr><td><code>font</code></td><td>string</td><td><code>'monospace'</code></td><td><code>data-bui-font</code></td><td>A font-family list. Only letters, digits, spaces, commas, quotes and hyphens are accepted.</td></tr>
+<tr><td><code>fontSize</code></td><td>number</td><td><code>14</code></td><td><code>data-bui-font-size</code></td><td>Text size in px (an integer from 6 to 64). With a bar width of 1, use 9 or less so that the digits fit their cells.</td></tr>
+<tr><td><code>foreground</code></td><td>string</td><td><code>''</code></td><td><code>data-bui-foreground</code></td><td>Color of the bars and the text. Empty uses <code>--bui-barcode-foreground</code>.</td></tr>
+<tr><td><code>background</code></td><td>string</td><td><code>''</code></td><td><code>data-bui-background</code></td><td>Color of the background and the quiet zones. Empty uses <code>--bui-barcode-background</code>.</td></tr>
+<tr><td><code>fluid</code></td><td>boolean</td><td><code>false</code></td><td><code>data-bui-fluid</code></td><td>The barcode fills the width of its container.</td></tr>
+<tr><td><code>label</code></td><td>string</td><td><code>''</code></td><td><code>data-bui-label</code></td><td>The accessible name. Empty builds "{format} barcode: {value}".</td></tr>
+</tbody>
+</table>
+
+<h4 id="barcode-formats">Formats</h4>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Barcode formats</caption>
+<thead><tr><th scope="col">Format</th><th scope="col">Accepts</th><th scope="col">Check digit</th><th scope="col">Quiet zone</th></tr></thead>
+<tbody>
+<tr><td><code>code128</code></td><td>ASCII 0 to 127. Digits are packed in pairs (set C) when that is shorter; lowercase uses B; control characters use A.</td><td>Always (mod 103, not shown)</td><td>10 modules</td></tr>
+<tr><td><code>code39</code></td><td>0-9, uppercase A-Z, space and <code>- . $ / + %</code>. Lowercase is refused.</td><td>Optional mod 43 (<code>checkDigit</code>), shown after the value</td><td>10 modules</td></tr>
+<tr><td><code>ean13</code></td><td>12 digits (the check digit is added) or 13 (it is verified).</td><td>Always (mod 10)</td><td>11 modules</td></tr>
+<tr><td><code>ean8</code></td><td>7 digits (added) or 8 (verified).</td><td>Always (mod 10)</td><td>7 modules</td></tr>
+<tr><td><code>upca</code></td><td>11 digits (added) or 12 (verified).</td><td>Always (mod 10)</td><td>9 modules</td></tr>
+<tr><td><code>itf</code></td><td>An even number of digits. With <code>checkDigit</code> any count: a leading 0 is added when needed to make the total even.</td><td>Optional mod 10 (<code>checkDigit</code>)</td><td>10 modules</td></tr>
+</tbody>
+</table>
+<p>Wide bars are three times the narrow ones in Code 39 and ITF. The "UPC-A" symbol is the same as an EAN-13 that starts with 0, and many readers report it that way.</p>
+
+<h4 id="codes-states">Errors</h4>
+<p>A value that the format cannot encode never throws. The component shows a message in place of the code (<code>role="status"</code>, class <code>is-error</code> on the element) and fires <code>bui:qr:error</code> or <code>bui:barcode:error</code> with <code>{ code, message }</code>. The message follows the language of the page.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Error codes</caption>
+<thead><tr><th scope="col">Code</th><th scope="col">Component</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td><code>empty</code></td><td>both</td><td>There is no text or value.</td></tr>
+<tr><td><code>tooLong</code></td><td>QR</td><td>The text does not fit the level (or the fixed version). The message gives the limit and the length.</td></tr>
+<tr><td><code>format</code></td><td>barcode</td><td>The format is not one of the six.</td></tr>
+<tr><td><code>digits</code></td><td>barcode</td><td>The format takes digits only and the value has another character.</td></tr>
+<tr><td><code>length</code></td><td>barcode</td><td>An EAN or UPC value has the wrong number of digits.</td></tr>
+<tr><td><code>check</code></td><td>barcode</td><td>The check digit that you wrote is wrong. The message gives the right one.</td></tr>
+<tr><td><code>char</code></td><td>barcode</td><td>A character that the format cannot encode (the message names it).</td></tr>
+<tr><td><code>even</code></td><td>barcode</td><td>ITF (or Code 128 set C) needs an even number of digits.</td></tr>
+</tbody>
+</table>
+
+<h4 id="codes-limits">Not included</h4>
+<p>Reading codes with a camera, Micro QR, Structured Append and Kanji mode, mixed-mode QR text (the whole text uses one mode), GS1-128 and FNC characters, Code 39 Extended, ITF-14 bearer bars, EAN add-ons, and the 2D formats Data Matrix, PDF417 and Aztec. Dynamic QR codes and tracking are not part of the library either.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="examples">
+                        <h2 id="examples">05. Examples</h2>
+
+<h3 id="examples-qr">QR codes</h3>
+<p>A URL, a short text in Arabic (UTF-8), and a wider quiet zone (6 modules) with custom colors (dark blue on a warm white has a contrast of 14.9:1).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview" style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start;">
+<div data-bui-qr="https://abdulbasetrs.github.io/Baset-UI/" data-bui-size="160"></div>
+<div data-bui-qr="مرحباً بالعالم" data-bui-size="160" data-bui-level="Q"></div>
+<div data-bui-qr="Custom colors" data-bui-size="160" data-bui-foreground="#0a2540" data-bui-background="#fffbe6" data-bui-margin="6"></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-qr="https://abdulbasetrs.github.io/Baset-UI/" data-bui-size="160"&gt;&lt;/div&gt;
+
+&lt;div data-bui-qr="مرحباً بالعالم" data-bui-size="160" data-bui-level="Q"&gt;&lt;/div&gt;
+
+&lt;div data-bui-qr="Custom colors" data-bui-size="160"
+     data-bui-foreground="#0a2540" data-bui-background="#fffbe6" data-bui-margin="6"&gt;&lt;/div&gt;</code></pre>
+</div>
+
+<p>A logo in the center. The logo of this example is a generated sample image (a square with a letter, made by the script of this page); the level is <code>H</code>, which a logo needs (the component raises it by itself if you forget).</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div data-bui-qr="https://github.com/AbdulbasetRS/Baset-UI" data-bui-size="200" data-bui-level="H" data-bui-logo="logo.svg" id="docs-logo-example"></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-qr="https://github.com/AbdulbasetRS/Baset-UI" data-bui-size="200"
+     data-bui-level="H" data-bui-logo="logo.svg"&gt;&lt;/div&gt;</code></pre>
+</div>
+
+<h3 id="examples-barcode">Barcodes</h3>
+<p>One of each format, with sample values. The Code 39 value uses the check digit; the ITF value is 10 digits.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview" style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start;">
+<div data-bui-barcode data-bui-value="5901234123457" data-bui-format="ean13"></div>
+<div data-bui-barcode data-bui-value="96385074" data-bui-format="ean8"></div>
+<div data-bui-barcode data-bui-value="036000291452" data-bui-format="upca"></div>
+<div data-bui-barcode data-bui-value="BUI-2026" data-bui-format="code39" data-bui-check-digit></div>
+<div data-bui-barcode data-bui-value="1234567890" data-bui-format="itf"></div>
+<div data-bui-barcode data-bui-value="Order 0042-ab" data-bui-height="60"></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-barcode data-bui-value="5901234123457" data-bui-format="ean13"&gt;&lt;/div&gt;
+&lt;div data-bui-barcode data-bui-value="96385074" data-bui-format="ean8"&gt;&lt;/div&gt;
+&lt;div data-bui-barcode data-bui-value="036000291452" data-bui-format="upca"&gt;&lt;/div&gt;
+&lt;div data-bui-barcode data-bui-value="BUI-2026" data-bui-format="code39" data-bui-check-digit&gt;&lt;/div&gt;
+&lt;div data-bui-barcode data-bui-value="1234567890" data-bui-format="itf"&gt;&lt;/div&gt;
+&lt;div data-bui-barcode data-bui-value="Order 0042-ab" data-bui-height="60"&gt;&lt;/div&gt;</code></pre>
+</div>
+<p>Without text, with thicker bars, and the message for a value that the format cannot encode (an EAN-13 with a wrong check digit):</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview" style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start;">
+<div data-bui-barcode data-bui-value="ABC-123" data-bui-format="code39" data-bui-show-text="false" data-bui-bar-width="3" data-bui-height="50"></div>
+<div data-bui-barcode data-bui-value="5901234123458" data-bui-format="ean13"></div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div data-bui-barcode data-bui-value="ABC-123" data-bui-format="code39"
+     data-bui-show-text="false" data-bui-bar-width="3" data-bui-height="50"&gt;&lt;/div&gt;
+
+&lt;!-- shows: The check digit of this EAN-13 value should be 7, not 8. --&gt;
+&lt;div data-bui-barcode data-bui-value="5901234123458" data-bui-format="ean13"&gt;&lt;/div&gt;</code></pre>
+</div>
+
+<h3 id="examples-download">Download buttons</h3>
+<p>A button with <code>data-bui-qr-download</code> (or <code>data-bui-barcode-download</code>) saves the code it points at. <code>data-bui-format</code> is <code>svg</code> (the default) or <code>png</code>, and <code>data-bui-filename</code> sets the name (the extension is added). The buttons are the Button of the library.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview" style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;">
+<div id="docs-download-qr" data-bui-qr="https://github.com/AbdulbasetRS/Baset-UI" data-bui-size="140"></div>
+<div style="display: flex; gap: .5rem; flex-wrap: wrap;">
+<button type="button" class="bui-btn bui-btn--outline" data-bui-qr-download="#docs-download-qr" data-bui-filename="baset-ui-repository">Download SVG</button>
+<button type="button" class="bui-btn bui-btn--outline" data-bui-qr-download="#docs-download-qr" data-bui-format="png" data-bui-filename="baset-ui-repository">Download PNG</button>
+</div>
+</div>
+<pre class="bui-docs-code" data-lang="html"><code>&lt;div id="repo-code" data-bui-qr="https://github.com/AbdulbasetRS/Baset-UI"&gt;&lt;/div&gt;
+
+&lt;button type="button" class="bui-btn bui-btn--outline"
+        data-bui-qr-download="#repo-code" data-bui-filename="baset-ui-repository"&gt;Download SVG&lt;/button&gt;
+&lt;button type="button" class="bui-btn bui-btn--outline"
+        data-bui-qr-download="#repo-code" data-bui-format="png"&gt;Download PNG&lt;/button&gt;</code></pre>
+</div>
+
+<h3 id="examples-javascript">From JavaScript</h3>
+<pre class="bui-docs-code" data-lang="javascript"><code>// A QR code, then a change of level, then the files
+var code = BUI.qr('#invite', { text: 'https://example.com/join/42', level: 'Q', size: 220 });
+code.update({ level: 'H' });
+var svg = code.toSVG({ declaration: true });   // a complete .svg document, as a string
+code.toPNG({ scale: 8 }).then(function (blob) { /* upload or show the Blob */ });
+
+// A barcode and the data of the code that was made
+var bars = BUI.barcode('#sku', { value: '5901234123457', format: 'ean13', height: 70 });
+console.log(bars.getInfo());   // { format: 'ean13', name: 'EAN-13', value: '5901234123457', modules: 95, width: 234, height: 102 }
+
+// The encoders alone, with no element (for tests, or to draw the code yourself)
+var result = BUI.qr.encode('HELLO WORLD', { level: 'Q' });
+if (result.ok) console.log(result.version, result.mode, result.mask, result.size);</code></pre>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="javascript-api">
+                        <h2 id="javascript-api">06. JavaScript API</h2>
+
+<p><code>BUI.qr(target, options)</code> and <code>BUI.barcode(target, options)</code> create a code on an element (a selector or an element) and return the instance; a second call on the same element returns the same instance and ignores the options. The options are in section 04. Both are also started by <code>BUI.init()</code> from <code>data-bui-qr</code> and <code>data-bui-barcode</code>.</p>
+
+<h3 id="api-methods">Methods (both components)</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Methods</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>toSVG({ declaration })</code></td><td>string</td><td>A standalone SVG with its <code>xmlns</code>, <code>role="img"</code>, name and <code>&lt;title&gt;</code>. <code>declaration: true</code> adds the XML line, for a file. Returns <code>''</code> (and logs a warning) while the options are invalid.</td></tr>
+<tr><td><code>toPNG({ scale, size, dataURL })</code></td><td>Promise&lt;Blob | string&gt;</td><td>Draws on a canvas. <code>scale</code> is whole pixels per module (QR) or per unit (barcode, default 2). For a QR <code>size</code> is the target width in px, rounded to whole pixels per module (default: the option <code>size</code>). <code>dataURL: true</code> resolves a data address instead of a Blob. The canvas is limited to 8192 px a side. Rejects when the options are invalid, or when a logo from another origin blocks the canvas.</td></tr>
+<tr><td><code>download({ format, filename, scale, size })</code></td><td>Promise&lt;boolean&gt;</td><td>Saves <code>svg</code> or <code>png</code>. Resolves <code>false</code> when there is no valid code. The file names default to <code>qr-code</code> and <code>barcode-{format}</code>.</td></tr>
+<tr><td><code>getInfo()</code></td><td>object | null</td><td>QR: <code>version</code>, <code>level</code> (the level that was used), <code>mask</code>, <code>mode</code>, <code>modules</code>, <code>quietZone</code>, <code>eci</code>, <code>logo</code>. Barcode: <code>format</code>, <code>name</code>, <code>value</code> (with the check digit), <code>modules</code>, <code>width</code>, <code>height</code>. <code>null</code> while the options are invalid.</td></tr>
+<tr><td><code>getMatrix()</code> (QR)</td><td>number[][] | null</td><td>Rows of 0 and 1 (1 is dark), without the quiet zone.</td></tr>
+<tr><td><code>update(options)</code></td><td>instance</td><td>Applies options and draws again. An unknown name or an invalid value logs a warning and is ignored.</td></tr>
+<tr><td><code>refresh()</code></td><td>instance</td><td>Draws again with the current options (it is done by itself on a theme or language change).</td></tr>
+<tr><td><code>destroy()</code></td><td>-</td><td>Removes the listeners, puts the original content and class back, and forgets the instance.</td></tr>
+</tbody>
+</table>
+
+<h3 id="api-events">Events</h3>
+<p>Fired on the element and they bubble. They cannot be canceled.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Events</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Detail</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td><code>bui:qr:render</code></td><td>the object of <code>getInfo()</code></td><td>After a code is drawn on creation or by <code>update()</code>.</td></tr>
+<tr><td><code>bui:qr:error</code></td><td><code>{ code, message }</code></td><td>When the text cannot be encoded.</td></tr>
+<tr><td><code>bui:barcode:render</code></td><td>the object of <code>getInfo()</code></td><td>After a barcode is drawn on creation or by <code>update()</code>.</td></tr>
+<tr><td><code>bui:barcode:error</code></td><td><code>{ code, message }</code></td><td>When the value cannot be encoded.</td></tr>
+</tbody>
+</table>
+
+<h3 id="api-static">Pure functions</h3>
+<p>These work without an element. They do not touch the page.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Static functions</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Returns</th></tr></thead>
+<tbody>
+<tr><td><code>BUI.qr.encode(text, { level, version, mask, eci })</code></td><td><code>{ ok: true, version, level, mask, mode, size, modules, eci }</code> where <code>modules</code> is a row-major <code>Uint8Array</code> of <code>size * size</code> (1 is dark), or <code>{ ok: false, code, params, message }</code>.</td></tr>
+<tr><td><code>BUI.barcode.encode(value, { format, codeSet, checkDigit })</code></td><td><code>{ ok: true, format, name, value, bits, guards, labels, minMargin }</code> where <code>bits</code> has one entry per module (1 is a bar), or <code>{ ok: false, code, params, message }</code>.</td></tr>
+<tr><td><code>BUI.barcode.formats</code></td><td>An array of <code>{ id, name, margin }</code> for the six formats.</td></tr>
+</tbody>
+</table>
+
+<h3 id="api-download">Download attributes</h3>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Download attributes</caption>
+<thead><tr><th scope="col">Attribute</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>data-bui-qr-download="#id"</code> / <code>data-bui-barcode-download="#id"</code></td><td>On any element that can be clicked. The value is a selector for the code. The code is started if it was not. A missing target logs a warning.</td></tr>
+<tr><td><code>data-bui-format</code></td><td><code>svg</code> (default) or <code>png</code>.</td></tr>
+<tr><td><code>data-bui-filename</code></td><td>The file name, with or without the extension.</td></tr>
+</tbody>
+</table>
+<p>The encoders are pure: the same options always give the same code. The files are made by the page; nothing is uploaded.</p>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="responsive-behavior">
+                        <h2 id="responsive-behavior">07. Responsive Behavior</h2>
+
+<p>The code is an SVG with a <code>viewBox</code>, so it scales without distortion, and it is drawn with <code>shape-rendering: crispEdges</code> so that the edges of modules stay sharp. The element never grows past its container: a QR code of <code>size: 600</code> in a 280 px column is 280 px wide, and a wide barcode shrinks the same way (the bars get thinner, the quiet zone shrinks with them). <code>fluid</code> makes a code fill the container instead of stopping at its natural size.</p>
+<p>Smaller is not always readable: readers need a few device pixels per module. As a rule keep at least 3 px per module (a QR code of 37 modules with its quiet zone needs about 110 px) and at least 2 px for the narrow bar of a barcode, and use a bigger <code>size</code> or <code>barWidth</code> when the code will be scanned from a distance. Keep the quiet zone: it is part of what readers need.</p>
+<p>The code does not mirror in a right-to-left page (it keeps <code>direction: ltr</code>) and its colors do not change in Dark mode. When you print the page the code prints black on white even without background graphics, because the white is part of the drawing, and it is kept in one piece (<code>break-inside: avoid</code>). The PNG export is whole pixels per module and has no smoothing.</p>
+<div class="bui-docs-callout bui-docs-callout--note" role="note"><p class="bui-docs-callout__title">Note</p><p>The preview of section 02 is a container, not a viewport. The codes there do shrink to the width of the preview, so the width buttons show that behavior.</p></div>
+                    </section>
+
+                    <section class="bui-docs-section" aria-labelledby="accessibility">
+                        <h2 id="accessibility">08. Accessibility</h2>
+
+<p><strong>Name.</strong> The svg has <code>role="img"</code> and an <code>aria-label</code>: "QR code: " with the first 100 characters of the text, or "{format} barcode: {value}", in the language of the page. Set <code>label</code> to give a better one (for a QR code of an address, something like "Link to the repository"). The standalone SVG also carries a <code>&lt;title&gt;</code>.</p>
+<p><strong>The content must exist as text too.</strong> A QR code or a barcode is not readable by a person using a screen reader. Always show the same information (the link, the number) as text next to the code, or offer another way to get it (WCAG 1.1.1). The name of the code says what it is; it is not a substitute.</p>
+<p><strong>Keyboard.</strong> The codes are not interactive, so they are not in the Tab order. The download buttons are the Button of the library (Tab, Enter and Space).</p>
+<p><strong>Errors.</strong> The message that replaces a code that cannot be made is a <code>role="status"</code> element: it is announced politely and it says what is wrong and how to fix it, in text. The dashed border is only a visual extra.</p>
+<p><strong>Colors.</strong> Black on white is 21:1. The code does not rely on color to carry meaning; the component warns when colors that you set have a contrast below 3:1 or are inverted. <code>forced-color-adjust: none</code> keeps the code black and white in forced-colors modes, because a code in system colors may not scan.</p>
+<p><strong>Motion.</strong> There is no animation.</p>
+<div class="bui-docs-callout bui-docs-callout--warning" role="note"><p class="bui-docs-callout__title">Warning</p><p>Not tested with a screen reader. Only the accessibility tree of Chromium was read (the role and the name of the svg, and the status message). What a given screen reader says for <code>role="img"</code> on an svg may differ.</p></div>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../assets/js/extensions/baset-ui-codes.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script src="../../documentation/assets/js/playground.js"></script>
+    <script>
+        /* Docs only: a sample logo made here (a rounded square with a letter), used by the examples and by the playground preview. */
+        var DOCS_LOGO = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0d6efd"/><path d="M32 24h22a14 14 0 0 1 5 27 16 16 0 0 1-6 29H32z" fill="#fff"/></svg>');
+        (function () {
+            /* The example logo is set before the components start (this script runs before DOMContentLoaded). */
+            var example = document.getElementById('docs-logo-example');
+            if (example) example.setAttribute('data-bui-logo', DOCS_LOGO);
+        })();
+    </script>
+    <script>
+        /* The two playgrounds. The preview is the real component. */
+        (function () {
+            function setPreviewLogo(frame) {
+                frame.querySelectorAll('[data-bui-logo]').forEach(function (el) { el.setAttribute('data-bui-logo', DOCS_LOGO); });
+            }
+            var colors = { qr: ['#000000', '#ffffff'], barcode: ['#000000', '#ffffff'] };
+
+            BUI_DOCS_PLAYGROUND.define('qr', {
+                title: 'QR code playground',
+                controls: [
+                    { type: 'text', name: 'text', label: 'Text', default: 'https://github.com/AbdulbasetRS/Baset-UI', maxLength: 300 },
+                    { type: 'radio-group', name: 'level', label: 'Level', default: 'M', options: ['L', 'M', 'Q', 'H'] },
+                    { type: 'range', name: 'size', label: 'Size', default: 192, min: 96, max: 320, step: 8, unit: 'px' },
+                    { type: 'range', name: 'margin', label: 'Quiet zone', default: 4, min: 0, max: 10, step: 1, unit: ' modules' },
+                    { type: 'color', name: 'foreground', label: 'Foreground', default: colors.qr[0] },
+                    { type: 'color', name: 'background', label: 'Background', default: colors.qr[1] },
+                    { type: 'switch', name: 'logo', label: 'Logo', default: false },
+                    { type: 'range', name: 'logoSize', label: 'Logo size', default: 0.2, min: 0.1, max: 0.28, step: 0.02 },
+                    { type: 'select', name: 'mask', label: 'Mask', default: 'auto', options: ['auto', '0', '1', '2', '3', '4', '5', '6', '7'] },
+                    { type: 'switch', name: 'eci', label: 'ECI header (UTF-8)', default: false },
+                    { type: 'switch', name: 'fluid', label: 'Fluid width', default: false }
+                ],
+                template: function (s, h) {
+                    var a = ['data-bui-qr="' + h.escape(s.text) + '"'];
+                    if (s.level !== 'M') a.push('data-bui-level="' + s.level + '"');
+                    if (s.size !== 192) a.push('data-bui-size="' + s.size + '"');
+                    if (s.margin !== 4) a.push('data-bui-margin="' + s.margin + '"');
+                    if (s.foreground !== colors.qr[0]) a.push('data-bui-foreground="' + s.foreground + '"');
+                    if (s.background !== colors.qr[1]) a.push('data-bui-background="' + s.background + '"');
+                    if (s.logo) {
+                        a.push('data-bui-logo="logo.svg"');
+                        if (s.logoSize !== 0.2) a.push('data-bui-logo-size="' + s.logoSize + '"');
+                    }
+                    if (s.mask !== 'auto') a.push('data-bui-mask="' + s.mask + '"');
+                    if (s.eci) a.push('data-bui-eci');
+                    if (s.fluid) a.push('data-bui-fluid');
+                    return '<div ' + a.join('\n     ') + '></div>';
+                },
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { setPreviewLogo(frame); BUI.init(frame); }
+            });
+
+            BUI_DOCS_PLAYGROUND.define('barcode', {
+                title: 'Barcode playground',
+                controls: [
+                    { type: 'select', name: 'format', label: 'Format', default: 'ean13', options: [
+                        { value: 'code128', label: 'Code 128' }, { value: 'code39', label: 'Code 39' }, { value: 'ean13', label: 'EAN-13' },
+                        { value: 'ean8', label: 'EAN-8' }, { value: 'upca', label: 'UPC-A' }, { value: 'itf', label: 'ITF' }] },
+                    { type: 'text', name: 'value', label: 'Value', default: '5901234123457', maxLength: 40 },
+                    { type: 'select', name: 'codeSet', label: 'Code 128 set', default: 'auto', options: ['auto', 'A', 'B', 'C'] },
+                    { type: 'switch', name: 'checkDigit', label: 'Check digit (Code 39, ITF)', default: false },
+                    { type: 'range', name: 'barWidth', label: 'Bar width', default: 2, min: 1, max: 6, step: 1, unit: 'px' },
+                    { type: 'range', name: 'height', label: 'Height', default: 80, min: 40, max: 160, step: 10, unit: 'px' },
+                    { type: 'select', name: 'margin', label: 'Quiet zone', default: 'auto', options: ['auto', '0', '5', '10', '15', '20'] },
+                    { type: 'switch', name: 'showText', label: 'Show the text', default: true },
+                    { type: 'range', name: 'fontSize', label: 'Text size', default: 14, min: 8, max: 24, step: 1, unit: 'px' },
+                    { type: 'color', name: 'foreground', label: 'Foreground', default: colors.barcode[0] },
+                    { type: 'color', name: 'background', label: 'Background', default: colors.barcode[1] },
+                    { type: 'switch', name: 'fluid', label: 'Fluid width', default: false }
+                ],
+                template: function (s, h) {
+                    var a = ['data-bui-barcode', 'data-bui-value="' + h.escape(s.value) + '"'];
+                    if (s.format !== 'code128') a.push('data-bui-format="' + s.format + '"');
+                    if (s.codeSet !== 'auto') a.push('data-bui-code-set="' + s.codeSet + '"');
+                    if (s.checkDigit) a.push('data-bui-check-digit');
+                    if (s.barWidth !== 2) a.push('data-bui-bar-width="' + s.barWidth + '"');
+                    if (s.height !== 80) a.push('data-bui-height="' + s.height + '"');
+                    if (s.margin !== 'auto') a.push('data-bui-margin="' + s.margin + '"');
+                    if (!s.showText) a.push('data-bui-show-text="false"');
+                    if (s.fontSize !== 14) a.push('data-bui-font-size="' + s.fontSize + '"');
+                    if (s.foreground !== colors.barcode[0]) a.push('data-bui-foreground="' + s.foreground + '"');
+                    if (s.background !== colors.barcode[1]) a.push('data-bui-background="' + s.background + '"');
+                    if (s.fluid) a.push('data-bui-fluid');
+                    return '<div ' + a.join('\n     ') + '></div>';
+                },
+                beforeRender: function (frame) { BUI.destroy(frame); },
+                afterRender: function (frame) { BUI.init(frame); }
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/*!
+ * Baset-UI - Extension: QR & Barcode
+ * Version: 0.0.0-foundation
+ *
+ * Task 30. Load after baset-ui.css with assets/js/extensions/baset-ui-codes.js.
+ * A code is black on white by default in every theme and mode: the SVG paints its own background, quiet zone included, and the
+ * colors are not inverted in Dark mode because many readers cannot scan a light code on a dark ground. A theme may still change
+ * --bui-qr-foreground, --bui-qr-background, --bui-barcode-foreground and --bui-barcode-background; keep the contrast high.
+ */
+
+/* Raw values of the code colors (Layer 2) */
+:root {
+    --bui-qr-foreground: #000000;
+    --bui-qr-background: #ffffff;
+    --bui-barcode-foreground: #000000;
+    --bui-barcode-background: #ffffff;
+}
+
+/* Component tokens (Layer 3: var() only) */
+:root,
+[data-bui-mode],
+[data-bui-theme] {
+    --bui-qr-error-padding: var(--bui-space-3);
+    --bui-qr-error-width: 22rem;
+    --bui-barcode-error-padding: var(--bui-space-3);
+    --bui-barcode-error-width: 22rem;
+}
+
+/* The host keeps the size of the code it holds and never grows past its container. */
+.bui-qr,
+.bui-barcode {
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: top;
+    line-height: 0;
+}
+.bui-qr__svg,
+.bui-barcode__svg {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    /* A code reads the same in a right-to-left page: its bars and modules are never mirrored. */
+    direction: ltr;
+    forced-color-adjust: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+.bui-qr--fluid,
+.bui-barcode--fluid { display: block; inline-size: 100%; }
+.bui-qr--fluid .bui-qr__svg,
+.bui-barcode--fluid .bui-barcode__svg { inline-size: 100%; block-size: auto; }
+
+/* The message shown instead of a code that cannot be made */
+.bui-qr__error,
+.bui-barcode__error {
+    max-inline-size: 100%;
+    padding: var(--bui-qr-error-padding);
+    border: var(--bui-border-width) dashed var(--bui-color-danger);
+    border-radius: var(--bui-radius-sm);
+    background: var(--bui-color-surface);
+    color: var(--bui-color-text);
+    font-size: var(--bui-font-size-sm);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.bui-qr__error { inline-size: var(--bui-qr-error-width); }
+.bui-barcode__error { inline-size: var(--bui-barcode-error-width); padding: var(--bui-barcode-error-padding); }
+
+@media print {
+    .bui-qr,
+    .bui-barcode { break-inside: avoid; }
+}
