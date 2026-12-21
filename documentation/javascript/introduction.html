@@ -39,7 +39,7 @@
 
 <section class="bui-docs-section" aria-labelledby="overview">
 <h2 id="overview">Overview</h2>
-<p>The core script <code>assets/js/baset-ui.js</code> creates one global, <code>window.BUI</code>. It gives components a shared base: a registry, automatic and manual initialization, instance tracking, an options parser, DOM events, small helpers and a logger. It needs no build step and has no dependencies.</p><p>The core contains no component and no Theme, Locale, Icon, Toast or Dialog system. Those arrive in later tasks and build on this page set.</p><div class="bui-docs-callout bui-docs-callout--note" role="note">
+<p>The core script <code>assets/js/baset-ui.js</code> creates one global, <code>window.BUI</code>. It gives components a shared base: a registry, automatic and manual initialization, instance tracking, an options parser, DOM events, small helpers and a logger. It needs no build step and has no dependencies.</p><p>Besides that base, the core script contains the Theme Manager (<code>BUI.theme</code>), the Locale Manager (<code>BUI.locale</code>), the Overlay Manager (<code>BUI.overlay</code>), the Toast Manager (<code>BUI.toast</code>) and the Positioning Engine (<code>BUI.position</code>), and it registers the components that need little code, such as Dialog, Drawer, Alert, Popover, Menu, Select, Pagination, Accordion, Tabs and Tooltip. Larger components (Carousel, Charts, DataTable, Maps and others) are Extensions loaded after the core; see <a href="../extensions/overview.html">Extensions Overview</a>. The icon system is a CSS-only Extension.</p><div class="bui-docs-callout bui-docs-callout--note" role="note">
 <p class="bui-docs-callout__title">Note</p>
 <p>The script targets evergreen browsers. It uses <code>WeakMap</code>, <code>WeakRef</code>, <code>MutationObserver</code> and <code>CustomEvent</code>. It has been tested in Chromium only.</p>
 </div>
@@ -85,6 +85,10 @@ const settings = BUI.config();            // { autoInit, observe, logLevel, toas
 <tr><td>DOM helpers</td><td><code>BUI.dom</code></td><td><a href="api-reference.html#dom">API Reference</a></td></tr>
 <tr><td>Utilities</td><td><code>BUI.utils</code></td><td><a href="api-reference.html#utils">API Reference</a></td></tr>
 <tr><td>Logger</td><td><code>BUI.log</code></td><td><a href="api-reference.html#logger">API Reference</a></td></tr>
+<tr><td>Theme</td><td><code>BUI.theme</code></td><td><a href="api-reference.html#systems">API Reference</a>, <a href="../customization/themes.html">Themes</a></td></tr>
+<tr><td>Locale</td><td><code>BUI.locale</code></td><td><a href="api-reference.html#systems">API Reference</a>, <a href="../advanced/internationalization.html">Internationalization</a></td></tr>
+<tr><td>Overlays, toasts, positioning</td><td><code>BUI.overlay</code>, <code>BUI.toast</code>, <code>BUI.position</code>, <code>BUI.floating</code></td><td><a href="api-reference.html#systems">API Reference</a></td></tr>
+<tr><td>Components</td><td><code>BUI.dialog</code>, <code>BUI.select</code>, <code>BUI.tabs</code> and the rest</td><td><a href="api-reference.html#components">API Reference</a></td></tr>
 </tbody>
 </table>
 
@@ -94,7 +98,7 @@ const settings = BUI.config();            // { autoInit, observe, logLevel, toas
 <h2 id="examples">Examples</h2>
 <div class="bui-docs-callout bui-docs-callout--note" role="note">
 <p class="bui-docs-callout__title">Note</p>
-<p>The core ships no component. The examples use <code>my-widget</code> as a placeholder name for a component that you register yourself. The snippets are not live demos. A runnable check of every behavior described here is <code>tests/manual/core.html</code> in the repository.</p>
+<p>The examples use <code>my-widget</code> as a placeholder name for a component that you register yourself; it is not a library component. The real components are documented on their own pages under <a href="../components/button.html">Components</a>. The snippets are not live demos. A runnable check of every behavior described here is <code>tests/manual/core.html</code> in the repository.</p>
 </div>
 <p>The smallest complete flow: register a component, mark an element in HTML, and let the core initialize it.</p><pre class="bui-docs-code" data-lang="html"><code>&lt;div id="demo" data-bui-my-widget data-bui-size="4"&gt;&lt;/div&gt;
 

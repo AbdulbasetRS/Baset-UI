@@ -39,7 +39,7 @@
 
 <section class="bui-docs-section" aria-labelledby="overview">
 <h2 id="overview">Overview</h2>
-<p>Every member of <code>window.BUI</code> as implemented. Anything not listed here does not exist. Members whose name starts with an underscore are not provided.</p>
+<p>Every member of <code>window.BUI</code> as implemented, with the Core script and all Extensions loaded. Anything not listed here does not exist. Members whose name starts with an underscore are not provided.</p>
 </section>
 
 <section class="bui-docs-section" aria-labelledby="namespace">
@@ -63,6 +63,13 @@
 <tr><td><code>BUI.dom</code></td><td>object</td><td>DOM helpers.</td></tr>
 <tr><td><code>BUI.utils</code></td><td>object</td><td>Utilities.</td></tr>
 <tr><td><code>BUI.log</code></td><td>object</td><td>Logger.</td></tr>
+<tr><td><code>BUI.theme</code></td><td>object</td><td>Theme and mode manager. See <a href="#systems">Systems</a>.</td></tr>
+<tr><td><code>BUI.locale</code></td><td>object</td><td>Locale manager. See <a href="#systems">Systems</a>.</td></tr>
+<tr><td><code>BUI.overlay</code></td><td>object</td><td>Overlay manager shared by Dialog and Drawer. See <a href="#systems">Systems</a>.</td></tr>
+<tr><td><code>BUI.toast</code></td><td>object</td><td>Toast manager. See <a href="../components/toast.html#javascript-api">Toast</a>.</td></tr>
+<tr><td><code>BUI.position</code>, <code>BUI.floating</code></td><td>function</td><td>Internal engines used by floating components; they may change before 1.0. See <a href="#systems">Systems</a>.</td></tr>
+<tr><td>Pure helpers</td><td>function or object</td><td><code>BUI.paginate</code>, <code>BUI.date</code>, <code>BUI.qr.encode</code> and <code>BUI.barcode.encode</code>. See <a href="#components">Components</a>.</td></tr>
+<tr><td>Component factories</td><td>function</td><td><code>BUI.dialog</code>, <code>BUI.select</code>, <code>BUI.tabs</code> and the others in <a href="#components">Components</a>.</td></tr>
 <tr><td><code>BUI.{camelCaseName}</code></td><td>function</td><td>A factory added by <code>BUI.register()</code>, with one function per variant.</td></tr>
 </tbody>
 </table>
@@ -139,6 +146,54 @@
 </tbody>
 </table>
 <p>The core reports problems with a warning, for example a missing target or an invalid option, and with an error when a component fails to initialize or destroy.</p>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="systems">
+<h2 id="systems">Systems</h2>
+<p>These members are part of the Core script. Details are on the page named in the last column.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Systems in the Core script</caption>
+<thead><tr><th scope="col">Member</th><th scope="col">Functions</th><th scope="col">Documented in</th></tr></thead>
+<tbody>
+<tr><td><code>BUI.theme</code></td><td><code>set</code>, <code>setMode</code>, <code>toggleMode</code>, <code>get</code>, <code>getMode</code>, <code>load</code></td><td><a href="../customization/themes.html">Themes</a>, <a href="../customization/dark-mode.html">Dark Mode</a></td></tr>
+<tr><td><code>BUI.locale</code></td><td><code>use</code>, <code>t</code>, <code>get</code>, <code>getDirection</code>, <code>register</code>, <code>apply</code></td><td><a href="../advanced/internationalization.html">Internationalization</a>, <a href="../advanced/rtl-ltr.html">RTL &amp; LTR</a></td></tr>
+<tr><td><code>BUI.overlay</code></td><td><code>getStack</code>, <code>getTop</code>, <code>closeAll</code></td><td><a href="../components/dialog.html#javascript-api">Dialog</a>, <a href="../components/drawer.html#javascript-api">Drawer</a></td></tr>
+<tr><td><code>BUI.toast</code></td><td><code>show</code>, <code>success</code>, <code>error</code>, <code>warning</code>, <code>info</code>, <code>clear</code></td><td><a href="../components/toast.html#javascript-api">Toast</a></td></tr>
+<tr><td><code>BUI.position(anchor, floating, options?)</code></td><td>Positioning engine. Returns an object with <code>update</code>, <code>getPlacement</code> and <code>destroy</code></td><td><a href="../components/popover.html#javascript-api">Popover</a></td></tr>
+<tr><td><code>BUI.floating(config)</code></td><td>The shared floating layer used by Popover, Menu, Select, Tooltip, Tags Input and the pickers. An internal contract that may change before 1.0</td><td><a href="../extensions/overview.html">Extensions Overview</a></td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="bui-docs-section" aria-labelledby="components">
+<h2 id="components">Components</h2>
+<p>A factory is <code>BUI.{name}(target, options?)</code> and the HTML attribute is <code>data-bui-{name}</code>. Core components are in <code>baset-ui.js</code>. Extension components exist only after their file is loaded.</p>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Component factories</caption>
+<thead><tr><th scope="col">Factory</th><th scope="col">Where</th><th scope="col">Page</th></tr></thead>
+<tbody>
+<tr><td><code>BUI.avatar</code>, <code>BUI.progress</code></td><td>Core</td><td><a href="../components/avatar.html">Avatar</a>, <a href="../components/progress.html">Progress</a></td></tr>
+<tr><td><code>BUI.passwordToggle</code></td><td>Core</td><td><a href="../components/input.html">Input</a></td></tr>
+<tr><td><code>BUI.dialog</code> (alias <code>BUI.modal</code>), <code>BUI.drawer</code></td><td>Core</td><td><a href="../components/dialog.html">Dialog</a>, <a href="../components/drawer.html">Drawer</a></td></tr>
+<tr><td><code>BUI.alert</code></td><td>Core</td><td><a href="../components/alert.html">Alert</a></td></tr>
+<tr><td><code>BUI.popover</code>, <code>BUI.menu</code>, <code>BUI.tooltip</code></td><td>Core</td><td><a href="../components/popover.html">Popover</a>, <a href="../components/menu.html">Menu</a>, <a href="../components/tooltip.html">Tooltip</a></td></tr>
+<tr><td><code>BUI.select</code> (with <code>BUI.select.remote</code>)</td><td>Core</td><td><a href="../components/select.html">Select</a>, <a href="../components/advanced-select.html">Advanced Select</a></td></tr>
+<tr><td><code>BUI.pagination</code>, <code>BUI.paginate</code> (pure function)</td><td>Core</td><td><a href="../components/pagination.html">Pagination</a></td></tr>
+<tr><td><code>BUI.accordion</code>, <code>BUI.tabs</code></td><td>Core</td><td><a href="../components/accordion.html">Accordion</a>, <a href="../components/tabs.html">Tabs</a></td></tr>
+<tr><td><code>BUI.carousel</code></td><td>Extension</td><td><a href="../components/carousel.html">Carousel</a></td></tr>
+<tr><td><code>BUI.chart</code></td><td>Extension</td><td><a href="../components/charts.html">Charts</a></td></tr>
+<tr><td><code>BUI.datatable</code> (alias <code>BUI.dataTable</code>)</td><td>Extension</td><td><a href="../components/datatable.html">DataTable</a></td></tr>
+<tr><td><code>BUI.date</code> (helpers), <code>BUI.calendar</code>, <code>BUI.datePicker</code>, <code>BUI.timePicker</code></td><td>Extension</td><td><a href="../components/calendar.html">Calendar</a>, <a href="../components/date-picker.html">Date Picker</a>, <a href="../components/time-picker.html">Time Picker</a></td></tr>
+<tr><td><code>BUI.imageeditor</code> (alias <code>BUI.imageEditor</code>, with <code>edit</code> and <code>supportedTypes</code>)</td><td>Extension</td><td><a href="../components/image-editor.html">Image Editor</a></td></tr>
+<tr><td><code>BUI.map</code> (with <code>BUI.map.config</code>)</td><td>Extension</td><td><a href="../components/maps.html">Maps</a></td></tr>
+<tr><td><code>BUI.richtext</code> (alias <code>BUI.richText</code>)</td><td>Extension</td><td><a href="../components/rich-text-editor.html">Rich Text Editor</a></td></tr>
+<tr><td><code>BUI.tags</code></td><td>Extension</td><td><a href="../components/tags-input.html">Tags Input</a></td></tr>
+<tr><td><code>BUI.upload</code></td><td>Extension</td><td><a href="../components/file-upload.html">File Upload</a></td></tr>
+<tr><td><code>BUI.video</code> (alias <code>BUI.videoPlayer</code>)</td><td>Extension</td><td><a href="../components/video-player.html">Video Player</a></td></tr>
+<tr><td><code>BUI.qr</code>, <code>BUI.barcode</code> (each with <code>encode</code>; <code>BUI.barcode.formats</code>)</td><td>Extension</td><td><a href="../components/qr-barcode.html">QR &amp; Barcode</a></td></tr>
+</tbody>
+</table>
+<p>Components that are only CSS (Button, Card, Badge, Checkbox and the rest) have no member on <code>BUI</code>.</p>
 </section>
 
 <section class="bui-docs-section" aria-labelledby="examples">

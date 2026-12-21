@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Keyboard Navigation - Baset-UI Documentation</title>
+    <meta name="description" content="Keyboard behavior of every interactive Baset-UI component, collected from the component pages.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Keyboard Navigation</h1>
+                    <p class="bui-docs-lead">One table of the keys each component responds to, collected from its own Accessibility section.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="overview">
+<h2 id="overview">Overview</h2>
+<p>This page collects the keyboard behavior of every interactive component, taken from the Accessibility section of each component page. Where a component does nothing special, the native browser keys apply. Nothing here describes a feature that is not implemented. Keyboard behavior was tested in Chromium with scripted key presses; it was not tested with screen readers (see <a href="guidelines.html#tested">Guidelines</a>).</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="general">
+<h2 id="general">Rules that apply everywhere</h2>
+<ul>
+<li>Every interactive element can be reached with <code>Tab</code> and <code>Shift+Tab</code> and shows a visible focus ring (<code>:focus-visible</code>).</li>
+<li>Composite widgets (Tabs, Menu, Calendar, toolbars, Carousel controls, Tags) are <strong>one Tab stop</strong>; arrow keys move inside them.</li>
+<li><code>Esc</code> closes only the top-most floating layer or overlay and returns focus to what opened it. A Dialog behind a Tooltip, Popover, Select or Menu stays open until a second <code>Esc</code>.</li>
+<li><strong>Right-to-left:</strong> horizontal arrow keys follow the reading direction. Vertical arrows never change. The exceptions that do not mirror are marked in the tables (the Image Editor image area and the Video Player timeline).</li>
+<li>Disabled controls are skipped by <code>Tab</code>. Items that use <code>aria-disabled</code> instead (menu items, carousel end buttons) stay reachable but do nothing.</li>
+</ul>
+</section>
+<section class="bui-docs-section" aria-labelledby="overlays">
+<h2 id="overlays">Overlays and floating layers</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Keyboard behavior of overlays and floating layers</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Keys</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Dialog, Drawer</td><td><code>Tab</code> / <code>Shift+Tab</code></td><td>Cycles inside the panel and wraps; the page behind cannot be reached.</td></tr>
+<tr><td>Dialog, Drawer</td><td><code>Esc</code></td><td>Closes the top overlay only. Disabled with <code>keyboard: false</code>.</td></tr>
+<tr><td>Dialog, Drawer</td><td><code>Enter</code> / <code>Space</code></td><td>Activates the focused button, including the close button.</td></tr>
+<tr><td>Popover</td><td><code>Enter</code> / <code>Space</code></td><td>On a click-trigger: opens and moves focus into the panel.</td></tr>
+<tr><td>Popover</td><td><code>Esc</code></td><td>Closes the top-most popover or menu and returns focus to the trigger.</td></tr>
+<tr><td>Popover</td><td><code>Tab</code> / <code>Shift+Tab</code></td><td>Tab from the last control closes the panel and continues after the trigger. Shift+Tab from the first control closes it and stays on the trigger.</td></tr>
+<tr><td>Menu</td><td><code>Enter</code> / <code>Space</code> / <code>Down</code></td><td>On the trigger: opens and focuses the first item. <code>Up</code> focuses the last.</td></tr>
+<tr><td>Menu</td><td><code>Down</code> / <code>Up</code></td><td>Next or previous item, wrapping. In a horizontal menu <code>Right</code> and <code>Left</code> do this and swap in RTL.</td></tr>
+<tr><td>Menu</td><td><code>Home</code> / <code>End</code></td><td>First or last item.</td></tr>
+<tr><td>Menu</td><td><code>A character</code></td><td>Type-ahead to the next item that starts with it (the buffer resets after 600 ms).</td></tr>
+<tr><td>Menu</td><td><code>Enter</code> / <code>Space</code></td><td>Chooses the item.</td></tr>
+<tr><td>Menu</td><td><code>Esc</code> / <code>Tab</code></td><td>Esc closes and returns focus to the trigger. Tab closes and moves on from the trigger.</td></tr>
+<tr><td>Tooltip</td><td><code>Tab to the trigger</code></td><td>Shows at once, only for keyboard focus (<code>:focus-visible</code>), not for a click.</td></tr>
+<tr><td>Tooltip</td><td><code>Esc</code></td><td>Dismisses without moving focus. A Dialog or Popover behind it stays open.</td></tr>
+<tr><td>Toast</td><td><code>Tab</code></td><td>Toasts are at the end of the document (or of the open Dialog), so Tab reaches their buttons last. Focus is never moved to a toast automatically.</td></tr>
+<tr><td>Toast</td><td><code>Enter</code> / <code>Space</code> / <code>Esc</code></td><td>Activate the focused action or close button. Esc closes the focused toast only (off when <code>closable</code> is false).</td></tr>
+<tr><td>Alert</td><td><code>Tab</code> / <code>Enter</code> / <code>Space</code></td><td>Tab moves through the alert's actions, links and dismiss button. The alert itself is not focusable.</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="navigation">
+<h2 id="navigation">Navigation and disclosure</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Keyboard behavior of navigation components</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Keys</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Tabs</td><td><code>Tab</code></td><td>Enters the list on the selected tab (the other tabs are not in the Tab order) and leaves it to the panel.</td></tr>
+<tr><td>Tabs</td><td><code>Left</code> / <code>Right</code></td><td>Horizontal list: previous or next tab, wrapping. Swap in RTL.</td></tr>
+<tr><td>Tabs</td><td><code>Up</code> / <code>Down</code></td><td>Vertical list. They do not swap in RTL.</td></tr>
+<tr><td>Tabs</td><td><code>Home</code> / <code>End</code> / <code>Enter</code> / <code>Space</code></td><td>First or last enabled tab. Enter or Space selects (needed with <code>activation: "manual"</code>).</td></tr>
+<tr><td>Accordion</td><td><code>Enter</code> / <code>Space</code></td><td>Opens or closes the focused item.</td></tr>
+<tr><td>Accordion</td><td><code>Down</code> / <code>Up</code> / <code>Home</code> / <code>End</code></td><td>Move between enabled headers, wrapping (when <code>keyboard</code> is true). Vertical arrows do not change in RTL.</td></tr>
+<tr><td>Pagination</td><td><code>Tab</code> / <code>Enter</code> / <code>Space</code></td><td>Moves between arrows and page links (a disabled arrow is skipped) and goes to the focused page. Focus stays on the same control after the change, or moves to the current page if that control became disabled.</td></tr>
+<tr><td>Carousel</td><td><code>Tab</code></td><td>Start/stop, previous, the current indicator (the other indicators are skipped), next, then the content of the visible slides. Hidden slides are unreachable.</td></tr>
+<tr><td>Carousel</td><td><code>Right</code> / <code>Left</code> / <code>Home</code> / <code>End</code></td><td>On a carousel control: next or previous slide (swapped in RTL), first or last. Not handled while focus is inside a slide, so a field keeps its own arrows.</td></tr>
+<tr><td>Button, Close Button</td><td><code>Enter</code> / <code>Space</code></td><td>Activate. A link-styled button (<code>a href</code>) responds to Enter only. A disabled button is not focusable.</td></tr>
+<tr><td>Button Group</td><td><code>Tab</code></td><td>Every button is a separate Tab stop. Arrow keys do nothing (it is not a toolbar).</td></tr>
+<tr><td>Card, List Group</td><td><code>Tab</code> / <code>Enter</code> / <code>Space</code></td><td>Plain items are not focusable. A stretched link is one stop (Enter follows it); link and button items use their native keys.</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="forms">
+<h2 id="forms">Forms</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Keyboard behavior of form components</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Keys</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Input, Textarea, Form Controls</td><td><code>Tab</code></td><td>Native behavior; tab order is source order. The password toggle is a button after the field (<code>Enter</code> or <code>Space</code>).</td></tr>
+<tr><td>Checkbox, Switch</td><td><code>Space</code></td><td>Toggles. Clicking the label toggles it too.</td></tr>
+<tr><td>Radio</td><td><code>Tab</code> / <code>Arrow keys</code></td><td>Tab enters the group at the checked radio; arrows move and check, following the page direction (in RTL, Left moves to the next radio).</td></tr>
+<tr><td>Range slider</td><td><code>Arrow keys</code> / <code>Home</code> / <code>End</code> / <code>Page Up</code> / <code>Page Down</code></td><td>Native. In RTL the minimum is at the right and <code>Left</code> raises the value.</td></tr>
+<tr><td>Select</td><td><code>Tab</code></td><td>One stop. Nothing is chosen by Tab: the list closes.</td></tr>
+<tr><td>Select</td><td><code>Down</code> / <code>Up</code></td><td>Opens the list; when open, moves to the next or previous enabled option (stops at the ends). In Remote mode the end loads the next page.</td></tr>
+<tr><td>Select</td><td><code>Home</code> / <code>End</code> / <code>Page Down</code> / <code>Page Up</code></td><td>First or last option, ten options at a time (Home and End move the caret in the search box).</td></tr>
+<tr><td>Select</td><td><code>Enter</code> / <code>Space</code> / <code>Esc</code></td><td>Enter opens, or chooses the active option. Space opens or chooses (not in a searchable select). Esc closes and keeps the chosen value; a Dialog behind stays open.</td></tr>
+<tr><td>Select</td><td><code>Letters</code> / <code>Backspace</code> / <code>Delete</code></td><td>Type-ahead without search; filter with search. Multiple: Backspace removes the last tag; single and clearable: clears the choice (with an empty search box).</td></tr>
+<tr><td>Advanced Select</td><td><code>Ctrl+A</code> / <code>Ctrl+Shift+A</code></td><td>List open, multiple, actions on, empty search: select all or clear all.</td></tr>
+<tr><td>Advanced Select</td><td><code>Left</code> / <code>Right, Home</code> / <code>End, Delete</code> / <code>Backspace</code></td><td>Sortable select: from the empty field Left (Right in RTL) focuses the last tag; on a tag move, remove (Delete, Backspace) or return to the select.</td></tr>
+<tr><td>Advanced Select</td><td><code>Alt+Left</code> / <code>Alt+Right</code></td><td>On a focused tag: moves it one place and announces the position.</td></tr>
+<tr><td>Tags Input</td><td><code>Enter</code> / <code>separator</code></td><td>Adds the typed text (or the highlighted suggestion) when <code>addOn</code> allows it.</td></tr>
+<tr><td>Tags Input</td><td><code>Backspace</code> / <code>Delete</code></td><td>Empty field: removes the last tag. On a tag: removes it and moves focus to a neighbor.</td></tr>
+<tr><td>Tags Input</td><td><code>Left</code> / <code>Right, Home</code> / <code>End</code></td><td>From the start of the field to the tags and between them (reversed in RTL). Down opens suggestions; Esc closes them; Tab closes and moves on.</td></tr>
+<tr><td>Date Picker</td><td><code>Type</code> / <code>Enter</code> / <code>Arrow Down</code></td><td>Typed dates are checked on blur or Enter (the first Enter commits, the second submits). Arrow Down opens the calendar.</td></tr>
+<tr><td>Date Picker</td><td><code>Esc</code> / <code>Tab</code></td><td>Esc closes and returns focus to the field or button. Tab past the last control closes the popup.</td></tr>
+<tr><td>Time Picker</td><td><code>Type</code> / <code>Enter</code> / <code>Arrow Down</code></td><td>Typed times are checked on blur or Enter. Arrow Down opens the lists.</td></tr>
+<tr><td>Time Picker</td><td><code>Up</code> / <code>Down</code> / <code>Home</code> / <code>End</code> / <code>Page Up</code> / <code>Page Down</code></td><td>In a list: move and select at once; five options for the Page keys. Digits jump (1 then 7 chooses 17).</td></tr>
+<tr><td>Time Picker</td><td><code>Left</code> / <code>Right</code> / <code>Enter</code> / <code>Esc</code></td><td>Move to the next list (reversed in RTL); Enter closes; Esc closes and returns focus.</td></tr>
+<tr><td>File Upload</td><td><code>Tab</code> / <code>Enter</code> / <code>Space</code></td><td>Reach the drop zone and each file action. Dragging is never required. After removing a file focus moves to a neighbor or the drop zone.</td></tr>
+<tr><td>Rich Text Editor</td><td><code>Tab</code> / <code>Alt+F10</code> / <code>Esc</code></td><td>Tab moves to the toolbar (one stop) or the editing area. Alt+F10 goes from the text to the toolbar and Esc returns.</td></tr>
+<tr><td>Rich Text Editor</td><td><code>Arrow keys</code> / <code>Home</code> / <code>End</code></td><td>Move between toolbar buttons (mirrored in RTL). Enter on an empty list item or quote leaves it; on an empty last code line it leaves the code block.</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="data">
+<h2 id="data">Data display</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Keyboard behavior of data components</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Keys</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Calendar</td><td><code>Arrow Left</code> / <code>Right</code></td><td>Month view: previous or next day (reversed in RTL). Year and decade views: previous or next month or year.</td></tr>
+<tr><td>Calendar</td><td><code>Arrow Up</code> / <code>Down</code></td><td>Previous or next week; in year and decade views three cells up or down.</td></tr>
+<tr><td>Calendar</td><td><code>Home</code> / <code>End</code></td><td>First or last day of the week (first or last cell of the row in year and decade views).</td></tr>
+<tr><td>Calendar</td><td><code>Page Up</code> / <code>Page Down</code></td><td>Month view: month; with Shift: year. Year view: year; decade view: decade.</td></tr>
+<tr><td>Calendar</td><td><code>Enter</code> / <code>Space</code> / <code>Tab</code></td><td>Selects the day (or opens that month or year). The grid is one Tab stop; Tab also reaches the title and the previous and next buttons. Disabled days can be focused but not selected.</td></tr>
+<tr><td>DataTable</td><td><code>Tab</code> / <code>Enter</code> / <code>Space</code></td><td>Reaches the search box, Columns button, page size, the table region (scrolls with arrows), sort buttons, checkboxes and the pager. Enter or Space on a sort button cycles ascending, descending, off.</td></tr>
+<tr><td>DataTable</td><td><code>Enter</code> / <code>Esc</code></td><td>Enter in the search box searches at once. Esc closes the Columns popover and the page size list.</td></tr>
+<tr><td>Charts</td><td><code>Tab</code></td><td>Legend buttons, then the table button, then the chart (one stop).</td></tr>
+<tr><td>Charts</td><td><code>Right</code> / <code>Left</code> / <code>Up</code> / <code>Down</code></td><td>Next or previous category and series (the roles swap in a horizontal bar chart; in a mirrored chart the arrows follow what you see). Pie and donut: Down or Right is the next slice.</td></tr>
+<tr><td>Charts</td><td><code>Home</code> / <code>End</code> / <code>Esc</code></td><td>First or last category or slice; Esc hides the tooltip and keeps focus. Enter or Space toggle a legend item.</td></tr>
+<tr><td>Maps</td><td><code>Tab</code></td><td>The map, then the markers, then the zoom buttons.</td></tr>
+<tr><td>Maps</td><td><code>Arrow keys</code> / <code>+</code> / <code>-</code></td><td>Move the map; zoom in and out (Shift is faster).</td></tr>
+<tr><td>Maps</td><td><code>Enter</code> / <code>Space</code> / <code>Esc</code></td><td>Opens a marker popup and moves focus into it. Esc closes the open popup first; inside a Dialog a second Esc closes the Dialog.</td></tr>
+<tr><td>Avatar, Badge, Progress</td><td>-</td><td>Not interactive and not focusable. Put an avatar in a <code>button</code> or <code>a</code> if it is clickable.</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="media">
+<h2 id="media">Media</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Keyboard behavior of media components</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Keys</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Image Editor</td><td><code>Tab</code></td><td>The image area, the crop box, the eight handles, then the toolbar and the panel.</td></tr>
+<tr><td>Image Editor</td><td><code>Arrow keys</code></td><td>On the crop box: move 1 screen pixel (Shift: 10). Alt+arrows resize about the centre. On a handle: move that handle. On the image area: pan when zoomed. <strong>These do not mirror in RTL</strong> because the image does not mirror.</td></tr>
+<tr><td>Image Editor</td><td><code>+</code> / <code>-</code> / <code>0</code></td><td>On the image area: zoom in, zoom out, fit.</td></tr>
+<tr><td>Image Editor</td><td><code>Ctrl or Command+Z</code> / <code>Ctrl+Shift+Z</code> / <code>Ctrl+Y</code></td><td>Undo and redo (not while typing in a field).</td></tr>
+<tr><td>Image Editor</td><td><code>Arrow keys</code> / <code>Home</code> / <code>End</code></td><td>Move between toolbar buttons (follow the reading direction in RTL).</td></tr>
+<tr><td>Video Player</td><td><code>Space</code> / <code>K</code></td><td>Play or pause (Space on a button activates the button). Shortcuts work only while focus is inside the player, never in an input field and not with Ctrl, Alt or Meta.</td></tr>
+<tr><td>Video Player</td><td><code>Left</code> / <code>Right</code></td><td>Seek back or forward by <code>seekStep</code>. <strong>Right is forward in every language</strong> (the timeline does not mirror).</td></tr>
+<tr><td>Video Player</td><td><code>Up</code> / <code>Down</code> / <code>M</code> / <code>F</code> / <code>C</code></td><td>Volume, mute, full screen, captions.</td></tr>
+<tr><td>Video Player</td><td><code>0 to 9</code></td><td>Jump to 0% to 90% of the video.</td></tr>
+<tr><td>Video Player</td><td><code>Slider and menu keys</code></td><td>Seek and volume sliders use arrows, Page Up and Down, Home and End. Speed, captions and More open a menu with Enter, Space or Down (see Menu).</td></tr>
+<tr><td>QR and Barcode</td><td>-</td><td>Not interactive. The two download buttons are normal Buttons.</td></tr>
+</tbody>
+</table>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>

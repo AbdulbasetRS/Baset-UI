@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Download - Baset-UI Documentation</title>
+    <meta name="description" content="Where to get Baset-UI and what to take from it.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Download</h1>
+                    <p class="bui-docs-lead">Get the source from GitHub and take only the files you need.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="get">
+<h2 id="get">Get the code</h2>
+<p>The source is the GitHub repository. You can use any of these.</p>
+<ul>
+<li><strong>ZIP of the main branch:</strong> <a href="https://github.com/AbdulbasetRS/Baset-UI/archive/refs/heads/main.zip">Baset-UI-main.zip</a></li>
+<li><strong>Git:</strong></li>
+</ul><pre class="bui-docs-code" data-lang="bash"><code>git clone https://github.com/AbdulbasetRS/Baset-UI.git</code></pre><ul>
+<li><strong>Repository:</strong> <a href="https://github.com/AbdulbasetRS/Baset-UI">github.com/AbdulbasetRS/Baset-UI</a></li>
+<li><strong>Releases:</strong> <a href="https://github.com/AbdulbasetRS/Baset-UI/releases">github.com/AbdulbasetRS/Baset-UI/releases</a></li>
+</ul><div class="bui-docs-callout bui-docs-callout--warning" role="note">
+<p class="bui-docs-callout__title">Warning</p>
+<p>No release has been published yet, so the Releases page has nothing to download. The ZIP above is the current state of the <code>main</code> branch and can change at any time; pin a commit if you need a stable copy.</p>
+</div>
+</section>
+<section class="bui-docs-section" aria-labelledby="copy">
+<h2 id="copy">What to copy from the download</h2>
+<p>From the unpacked folder take only what <a href="installation.html">Installation</a> lists: <code>assets/css</code>, <code>assets/js</code> and, if needed, <code>assets/i18n</code>. The rest of the repository is the documentation site and the project rules.</p><table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Folders of the repository</caption>
+<thead><tr><th scope="col">Folder or file</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><td><code>assets/</code></td><td>The library: CSS, JavaScript, Extensions, themes, icons and language files</td></tr>
+<tr><td><code>documentation/</code></td><td>The documentation site (these pages) and its own scripts</td></tr>
+<tr><td><code>instructions/</code></td><td>The development rules, written in Arabic</td></tr>
+<tr><td><code>tests/</code>, <code>tools/</code></td><td>Manual test pages, the i18n key check and the icon build script</td></tr>
+<tr><td><code>examples/</code></td><td>Reserved for example pages; empty today</td></tr>
+<tr><td><code>LICENSE</code>, <code>THIRD_PARTY.md</code></td><td>The MIT license and the credits and licenses of third-party files</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="license">
+<h2 id="license">License and third-party files</h2>
+<p>Baset-UI is under the MIT license (<code>LICENSE</code>); the choice is provisional until the owner confirms it. Two third-party sets are copied into the repository and documented in <code>THIRD_PARTY.md</code>: the Phosphor Icons artwork (MIT), used only as source for the icon files, and Leaflet 1.9.4 (BSD-2-Clause), used only by the <a href="../components/maps.html">Maps</a> Extension. Nothing is loaded from either of them over the network by the library, except the map tiles that Maps requests from the tile provider you configure.</p>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>

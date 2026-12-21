@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contributing - Baset-UI Documentation</title>
+    <meta name="description" content="How to contribute to Baset-UI.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Contributing</h1>
+                    <p class="bui-docs-lead">The short rules for contributing code, documentation and fixes.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="steps">
+<h2 id="steps">How to contribute</h2>
+<p>This page reflects <a href="https://github.com/AbdulbasetRS/Baset-UI/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. The detailed rules are in the <code>instructions/</code> folder of the repository, written in Arabic; code and technical comments are written in English.</p>
+<ol>
+<li>Read <a href="https://github.com/AbdulbasetRS/Baset-UI/blob/main/instructions/README.md">instructions/README.md</a> and <a href="https://github.com/AbdulbasetRS/Baset-UI/blob/main/instructions/AI_RULES.md">AI_RULES.md</a>.</li>
+<li>Follow <a href="https://github.com/AbdulbasetRS/Baset-UI/blob/main/instructions/TASK_WORKFLOW.md">TASK_WORKFLOW.md</a>: one task, one scope.</li>
+<li>Follow <a href="https://github.com/AbdulbasetRS/Baset-UI/blob/main/instructions/NAMING_CONVENTIONS.md">NAMING_CONVENTIONS.md</a>: the <code>bui-</code> prefix and the <code>BUI</code> namespace only.</li>
+<li>No emojis, no new dependencies without approval, and no placeholder content.</li>
+<li>Test right-to-left and left-to-right, light and dark, responsive widths and the keyboard, and record honestly what you tested and what you could not.</li>
+<li>Update the documentation, <code>COMPONENTS_REGISTRY.md</code> and <code>CHANGELOG.md</code>.</li>
+<li>Write short imperative commit messages, for example <code>Add button component</code>.</li>
+</ol>
+</section>
+<section class="bui-docs-section" aria-labelledby="links">
+<h2 id="links">Links</h2>
+<ul>
+<li>Repository: <a href="https://github.com/AbdulbasetRS/Baset-UI">github.com/AbdulbasetRS/Baset-UI</a></li>
+<li>License: MIT (provisional until the owner confirms it), see <a href="https://github.com/AbdulbasetRS/Baset-UI/blob/main/LICENSE">LICENSE</a>.</li>
+<li>Third-party credits: <a href="https://github.com/AbdulbasetRS/Baset-UI/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>.</li>
+</ul>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>

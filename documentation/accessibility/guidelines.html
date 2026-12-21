@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accessibility Guidelines - Baset-UI Documentation</title>
+    <meta name="description" content="The accessibility rules of Baset-UI, the patterns used, what you must still do and what has been tested.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Accessibility Guidelines</h1>
+                    <p class="bui-docs-lead">The rules every component follows, what is still your job, and an honest account of what was tested.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="goal">
+<h2 id="goal">Goal and scope</h2>
+<p>The target for every component is <strong>WCAG 2.2 level AA</strong>. Accessibility is part of the definition of a finished component, not a later pass: each component page has an Accessibility section that records the keyboard behavior, the ARIA used and the known limits. This page summarizes the rules and the status; it does not replace the component pages.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="rules">
+<h2 id="rules">What every component follows</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Accessibility rules applied by the library</caption>
+<thead><tr><th scope="col">Rule</th><th scope="col">How it is applied</th></tr></thead>
+<tbody>
+<tr><td>Native HTML first</td><td>Buttons are <code>button</code>, navigation is <code>nav</code> with <code>ul</code>, dialogs are the native <code>&lt;dialog&gt;</code>; ARIA is added only where HTML has no equivalent.</td></tr>
+<tr><td>Keyboard</td><td>Every interactive element is reachable and operable with the keyboard. Composite widgets use one Tab stop and arrow keys. See <a href="keyboard-navigation.html">Keyboard Navigation</a>.</td></tr>
+<tr><td>Visible focus</td><td>A focus ring appears on <code>:focus-visible</code>, drawn with the focus tokens, in light, dark and every theme.</td></tr>
+<tr><td>Contrast</td><td>Text 4.5:1 and large text and interface parts 3:1. Contrast was measured from computed colors for each component, in the default and ocean themes, light and dark, left-to-right and right-to-left; the measured minimums are in the component pages.</td></tr>
+<tr><td>Not color alone</td><td>State and meaning also use shape, text, a border or an icon (for example Alert type, invalid fields, chart markers on lines).</td></tr>
+<tr><td>Touch targets</td><td>At least 24 by 24 px; controls rise to 44 px when the pointer is coarse (<code>pointer: coarse</code>).</td></tr>
+<tr><td>Reduced motion</td><td>Animation is removed or shortened under <code>prefers-reduced-motion</code>. Autoplay (Carousel) does not start and has a mandatory stop button.</td></tr>
+<tr><td>Forced colors</td><td>Components that draw with CSS (checkboxes, switches, icons, pagination arrows) redraw with system colors under <code>forced-colors</code>. Tested only by simulation in Chromium.</td></tr>
+<tr><td>Names and text</td><td>Internal labels (close, next, loading, status messages) come from the language files, so they follow the page language. Decorative icons are <code>aria-hidden</code>.</td></tr>
+<tr><td>Direction</td><td><code>lang</code> and <code>dir</code> on <code>&lt;html&gt;</code> drive the layout; horizontal arrow keys mirror in RTL.</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="patterns">
+<h2 id="patterns">Patterns used</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">ARIA patterns by component</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Pattern</th></tr></thead>
+<tbody>
+<tr><td>Dialog, Drawer</td><td>Native modal <code>&lt;dialog&gt;</code> (<code>showModal</code>): inert page, focus wrap, Esc, focus returns to the opener</td></tr>
+<tr><td>Popover</td><td>Non-modal dialog on a trigger with <code>aria-expanded</code> and <code>aria-controls</code></td></tr>
+<tr><td>Menu</td><td>ARIA menu button: <code>menu</code>, <code>menuitem</code>, <code>menuitemcheckbox</code>, <code>menuitemradio</code></td></tr>
+<tr><td>Select, Tags suggestions</td><td>Combobox with a listbox and <code>aria-activedescendant</code></td></tr>
+<tr><td>Tabs</td><td>ARIA tabs with roving tabindex</td></tr>
+<tr><td>Accordion</td><td>Disclosure: header buttons with <code>aria-expanded</code> and panels</td></tr>
+<tr><td>Carousel</td><td>Carousel pattern: region, slide groups "x of y", live region, stop button</td></tr>
+<tr><td>Calendar</td><td>Date grid (<code>grid</code>) with roving tabindex</td></tr>
+<tr><td>Date Picker, Time Picker</td><td>Text field plus non-modal dialog; Time Picker lists are <code>listbox</code></td></tr>
+<tr><td>Alert, Toast</td><td><code>role="alert"</code> for danger and warning, <code>role="status"</code> otherwise; one polite live region for toasts, focus never stolen</td></tr>
+<tr><td>Tooltip</td><td><code>role="tooltip"</code> with <code>aria-describedby</code>; dismissible, hoverable and persistent (WCAG 1.4.13)</td></tr>
+<tr><td>Pagination</td><td><code>nav</code> with a list and <code>aria-current="page"</code></td></tr>
+<tr><td>Charts</td><td>Named image with a description, a real data table alternative, and keyboard announcements</td></tr>
+<tr><td>Maps</td><td>Region with an <code>aria-roledescription</code> of "map" and a text list of places as the alternative</td></tr>
+<tr><td>Video Player</td><td>Region with button, slider and menu controls; shortcuts only while focused</td></tr>
+<tr><td>Image Editor, Rich Text Editor</td><td>Toolbar with roving focus; Rich Text is a multiline <code>textbox</code></td></tr>
+<tr><td>QR and Barcode</td><td>Image with an accessible name; the content itself must also be given as text</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="author">
+<h2 id="author">What you still have to do</h2>
+<p>A library cannot make a page accessible on its own. The following are your responsibility:</p>
+<ul>
+<li>Give every field a <code>label</code> and every icon-only button an accessible name; icons never name themselves.</li>
+<li>Write text alternatives: image <code>alt</code>, a description or the data table for a chart, a text list of places for a map, captions for video, and the text behind a QR code or barcode (a scanner image cannot be read by a screen reader).</li>
+<li>Keep headings in order and set the correct <code>lang</code> and <code>dir</code> on the page.</li>
+<li>Do not put essential information only in a Tooltip, a Toast (they disappear) or a color.</li>
+<li>Test your own page with a keyboard and a screen reader. Combinations of components are not covered by this documentation.</li>
+</ul>
+</section>
+<section class="bui-docs-section" aria-labelledby="tested">
+<h2 id="tested">What was tested and what was not</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Accessibility testing status</caption>
+<thead><tr><th scope="col">Check</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>Keyboard operation (scripted key presses)</td><td>Tested in Chromium for every interactive component</td></tr>
+<tr><td>Contrast</td><td>Measured from computed colors, per component, in default and ocean, light and dark, LTR and RTL</td></tr>
+<tr><td>Accessibility tree (names and roles)</td><td>Read in Chromium for a few components (Tags Input, QR and Barcode)</td></tr>
+<tr><td>Screen readers (NVDA, JAWS, VoiceOver, TalkBack)</td><td><strong>Not tested.</strong> Every component page says so. Announcement behavior of live regions is the largest open risk</td></tr>
+<tr><td>Automated audit tool (such as axe)</td><td><strong>Not run.</strong> No such tool has been approved as a dependency</td></tr>
+<tr><td>Real touch devices</td><td><strong>Not tested.</strong> Simulated in Chromium</td></tr>
+<tr><td>Windows high contrast</td><td><strong>Not tested.</strong> Simulated in Chromium</td></tr>
+<tr><td>Firefox and Safari</td><td><strong>Not tested</strong></td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="limits">
+<h2 id="limits">Known limits</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Known accessibility limits by component</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Limit</th></tr></thead>
+<tbody>
+<tr><td><a href="../components/accordion.html#accessibility">Accordion</a></td><td>Panels are <code>role="region"</code>; with many panels the ARIA guidance prefers <code>role="group"</code>, which the author can write.</td></tr>
+<tr><td><a href="../components/pagination.html#accessibility">Pagination</a></td><td>Focus is not moved to the content that changed; that is the page's job.</td></tr>
+<tr><td><a href="../components/toast.html#accessibility">Toast</a></td><td>No shortcut to reach toasts; they come last in Tab order. Several positions can overlap on a narrow screen.</td></tr>
+<tr><td><a href="../components/carousel.html#accessibility">Carousel</a></td><td>Each carousel is a landmark; the viewport clips a focus ring at a slide edge.</td></tr>
+<tr><td><a href="../components/charts.html#accessibility">Charts</a></td><td>Bars and slices differ only by color inside the drawing (names are in the legend, tooltip, announcements and table); keyboard moves point by point.</td></tr>
+<tr><td><a href="../components/maps.html#accessibility">Maps</a></td><td>The map is a visual medium; the text list is the equivalent. Contrast against every possible map tile cannot be guaranteed. One-finger drag captures page scroll on touch.</td></tr>
+<tr><td><a href="../components/image-editor.html#accessibility">Image Editor</a></td><td>Cannot describe the image; ten Tab stops in the image area (the numeric fields are the precise alternative).</td></tr>
+<tr><td><a href="../components/rich-text-editor.html#accessibility">Rich Text Editor</a></td><td>Support for editable regions differs between screen readers; no list indent by keyboard.</td></tr>
+<tr><td><a href="../components/video-player.html#accessibility">Video Player</a></td><td>Does not create captions; it shows the tracks you provide.</td></tr>
+<tr><td><a href="../components/qr-barcode.html#accessibility">QR and Barcode</a></td><td>Not readable by a screen reader; always show the content as text beside the code.</td></tr>
+</tbody>
+</table>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quick Start - Baset-UI Documentation</title>
+    <meta name="description" content="A complete Baset-UI page that works from an empty folder.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Quick Start</h1>
+                    <p class="bui-docs-lead">One complete page, from an empty folder to a working interface in a few minutes.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="steps">
+<h2 id="steps">Steps</h2>
+<ol>
+<li>Create a folder for your project. Inside it make <code>assets/css/</code>, <code>assets/css/extensions/</code> and <code>assets/js/</code>.</li>
+<li>Copy these three files from the repository into the matching folders: <code>baset-ui.css</code>, <code>extensions/baset-ui-icons.css</code> and <code>baset-ui.js</code> (see <a href="installation.html">Installation</a> and <a href="download.html">Download</a>).</li>
+<li>Create <code>index.html</code> next to <code>assets</code> with the code below.</li>
+<li>Open <code>index.html</code> in a browser. You can double-click it; no server is required.</li>
+</ol>
+</section>
+<section class="bui-docs-section" aria-labelledby="page">
+<h2 id="page">The complete page</h2>
+<p>This page uses a container, utility classes, an Alert, a Card with a form group, Buttons, a Dialog opened from HTML, a Toast and the theme switcher. Nothing else is loaded.</p><pre class="bui-docs-code" data-lang="html"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light"&gt;
+&lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;My first Baset-UI page&lt;/title&gt;
+    &lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+    &lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-icons.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;main class="bui-container bui-my-4"&gt;
+        &lt;div class="bui-d-flex bui-justify-between bui-items-center bui-mb-3"&gt;
+            &lt;h1&gt;Hello, Baset-UI&lt;/h1&gt;
+            &lt;button type="button" class="bui-btn bui-btn--outline bui-btn--secondary" id="mode-toggle"&gt;Toggle dark mode&lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;div class="bui-alert bui-alert--success bui-mb-3" role="status"&gt;
+            &lt;i class="bui-icon-regular bui-icon-check-circle bui-alert__icon" aria-hidden="true"&gt;&lt;/i&gt;
+            &lt;div class="bui-alert__content"&gt;
+                &lt;p class="bui-alert__title"&gt;It works&lt;/p&gt;
+                &lt;div class="bui-alert__description"&gt;The stylesheet and the script are loaded.&lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;article class="bui-card"&gt;
+            &lt;div class="bui-card__body"&gt;
+                &lt;h2 class="bui-card__title"&gt;Subscribe&lt;/h2&gt;
+                &lt;div class="bui-form-group bui-mb-3"&gt;
+                    &lt;label class="bui-form-label" for="email"&gt;Email&lt;/label&gt;
+                    &lt;input class="bui-input" id="email" type="email" autocomplete="email" aria-describedby="email-help"&gt;
+                    &lt;div class="bui-form-text" id="email-help"&gt;We will not share it.&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;button type="button" class="bui-btn" id="save"&gt;Save&lt;/button&gt;
+                &lt;button type="button" class="bui-btn bui-btn--outline" data-bui-dialog-open="#about"&gt;About&lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/article&gt;
+
+        &lt;dialog class="bui-dialog" id="about" aria-labelledby="about-title" data-bui-dialog&gt;
+            &lt;div class="bui-dialog__panel"&gt;
+                &lt;div class="bui-dialog__header"&gt;
+                    &lt;h2 class="bui-dialog__title" id="about-title"&gt;About this page&lt;/h2&gt;
+                    &lt;button type="button" class="bui-btn-close" data-bui-dismiss aria-label="Close"&gt;&lt;i class="bui-icon-regular bui-icon-x" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                &lt;/div&gt;
+                &lt;div class="bui-dialog__body"&gt;&lt;p&gt;Esc, the close button or a click outside closes this dialog.&lt;/p&gt;&lt;/div&gt;
+                &lt;div class="bui-dialog__footer"&gt;&lt;button type="button" class="bui-btn" data-bui-dismiss&gt;Close&lt;/button&gt;&lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/dialog&gt;
+    &lt;/main&gt;
+
+    &lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+    &lt;script&gt;
+        document.getElementById('mode-toggle').addEventListener('click', function () { BUI.theme.toggleMode(); });
+        document.getElementById('save').addEventListener('click', function () { BUI.toast.success('Saved.'); });
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+</section>
+<section class="bui-docs-section" aria-labelledby="result">
+<h2 id="result">What it does</h2>
+<p>The block below is the same content running live, using the library files of this site.</p>
+<div class="bui-docs-example">
+<div class="bui-docs-example__preview">
+<div class="bui-alert bui-alert--success bui-mb-3" role="status">
+<i class="bui-icon-regular bui-icon-check-circle bui-alert__icon" aria-hidden="true"></i>
+<div class="bui-alert__content">
+<p class="bui-alert__title">It works</p>
+<div class="bui-alert__description">The stylesheet and the script are loaded.</div>
+</div>
+</div>
+<article class="bui-card">
+<div class="bui-card__body">
+<h3 class="bui-card__title">Subscribe</h3>
+<div class="bui-form-group bui-mb-3">
+<label class="bui-form-label" for="qs-email">Email</label>
+<input class="bui-input" id="qs-email" type="email" autocomplete="email" aria-describedby="qs-email-help">
+<div class="bui-form-text" id="qs-email-help">We will not share it.</div>
+</div>
+<button type="button" class="bui-btn" id="qs-save">Save</button>
+<button type="button" class="bui-btn bui-btn--outline" data-bui-dialog-open="#qs-about">About</button>
+</div>
+</article>
+<dialog class="bui-dialog" id="qs-about" aria-labelledby="qs-about-title" data-bui-dialog>
+<div class="bui-dialog__panel">
+<div class="bui-dialog__header">
+<h2 class="bui-dialog__title" id="qs-about-title">About this page</h2>
+<button type="button" class="bui-btn-close" data-bui-dismiss aria-label="Close"><i class="bui-icon-regular bui-icon-x" aria-hidden="true"></i></button>
+</div>
+<div class="bui-dialog__body"><p>Esc, the close button or a click outside closes this dialog.</p></div>
+<div class="bui-dialog__footer"><button type="button" class="bui-btn" data-bui-dismiss>Close</button></div>
+</div>
+</dialog>
+</div>
+<pre class="bui-docs-code" data-lang="text"><code>The live block above is the page body only. The documentation shell around it uses its own scripts.</code></pre>
+</div>
+<ul>
+<li><code>data-bui-dialog-open="#about"</code> opens the dialog; <code>data-bui-dismiss</code> closes it. Nothing is written in JavaScript for the dialog.</li>
+<li><code>BUI.toast.success('Saved.')</code> shows a notification; see <a href="../components/toast.html">Toast</a>.</li>
+<li><code>BUI.theme.toggleMode()</code> switches light and dark and remembers the choice; see <a href="../customization/dark-mode.html">Dark Mode</a>.</li>
+</ul>
+</section>
+<section class="bui-docs-section" aria-labelledby="next">
+<h2 id="next">Where to go next</h2>
+<ul>
+<li>Change the look of any component in its <em>Customize</em> section, for example <a href="../components/button.html#customize">Button</a>.</li>
+<li>Right-to-left: set <code>dir="rtl"</code> and <code>lang="ar"</code> on <code>&lt;html&gt;</code>; see <a href="../advanced/rtl-ltr.html">RTL &amp; LTR</a>.</li>
+<li>Bigger components such as tables, charts and date pickers: <a href="../extensions/overview.html">Extensions Overview</a>.</li>
+</ul>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+    <script>
+        /* Wires the live example of this page (same calls as the page code above). */
+        document.getElementById('qs-save').addEventListener('click', function () { BUI.toast.success('Saved.'); });
+    </script>
+</body>
+</html>

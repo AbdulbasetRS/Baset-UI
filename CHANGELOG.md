@@ -4,6 +4,31 @@
 
 ## [Unreleased]
 
+### Added (Task 31: Get Started والصفحات الشاملة)
+- **صفحات توثيق جديدة (11) بلا مكونات ولا ميزات جديدة:** `documentation/getting-started/` (Introduction وInstallation وQuick Start وDownload وBrowser Support)، `documentation/accessibility/` (Guidelines وKeyboard Navigation)، `documentation/extensions/overview.html`، `documentation/development/` (Changelog وContributing). كلها مفعلة في `nav.js` (لم يبق في الـ Sidebar أي عنصر بلا صفحة: 70 عنصراً) وبقالب الصفحة (`data-root="../../"`). صفحات غير Components فلا تتبع الأقسام الثمانية (الاستثناء الموثق في COMPONENT_DOCUMENTATION.md).
+- **Quick Start:** صفحة كاملة (مبنية على Container وAlert وCard وForm Group وButton وDialog المفتوح من HTML وToast وتبديل الوضع)، والكود المعروض هو الملف المختبر نفسه حرفياً (مستخرج من الصفحة وشُغّل من مجلد نظيف فيه ثلاثة ملفات مكتبة فقط).
+- **Browser Support:** مصفوفة 26 ميزة مبنية على بحث في الكود (CSS وJS) مع أول إصدار داعم من حزمة MDN browser-compat-data 8.1.14، وتصنيف كل ميزة (مطلوبة، لها بديل، تتدهور بلطف) والحد الأدنى المستنتج حسابياً (Chrome 88 وFirefox 98 وSafari 15.4، وللاتجاه RTL الصحيح Chrome 120 وSafari 16.4). **حسابية لا اختبارية.**
+- **Keyboard Navigation:** جدول موحد مستخرج من قسم Accessibility في صفحات المكونات (لا اختراع). **Guidelines:** القواعد والأنماط وحدود كل مكون وحالة الاختبار (لا قارئ شاشة ولا أداة تدقيق آلية).
+- **Extensions Overview:** كل الـ Extensions الفعلية (11 ملف JS+CSS والأيقونات CSS فقط وملفا Leaflet) بالأحجام (raw وgzip مستوى 9، مقاسة من الملفات)، وما يسجله كل منها، واعتماداتها على الـ Core (مستخرجة من الكود)، وترتيب التحميل، وعقد `BUI.register`.
+- **Changelog:** صفحة ثابتة بملخص حسب المهمة (القرار: لا جلب وقت التشغيل، لأن الملف كبير وبالعربية ويحتاج محلل Markdown ولا يعمل `fetch` من `file://`) مع رابط CHANGELOG.md. **Contributing:** ترجمة أمينة لـ CONTRIBUTING.md.
+- **الصفحة الرئيسية `index.html`:** تعريف مختصر، ابدأ من هنا، ما بالداخل، وحالة الإصدار مع التحذيرات (لا إصدار، Chromium فقط). لا أرقام غير مقاسة (38 صفحة مكون).
+
+### Changed (Task 31: مراجعة JavaScript وAdvanced)
+- `documentation/javascript/api-reference.html`: كانت تقول إن ما لم يُذكر فيها غير موجود، بينما ينقصها كثير من أعضاء `BUI` الحقيقي (Theme وLocale وOverlay وToast وكل المكونات). أُضيف قسما Systems وComponents وصفوف الجدول؛ تحقق آلي: كل مفتاح من `Object.keys(BUI)` (55، بعد تحميل الـ Core وكل الـ Extensions) مذكور فيها.
+- `introduction.html` و`events.html` و`initialization.html`: حُذف قول "لا يحتوي الـ Core مكوناً ولا نظام Theme أو Locale أو Toast أو Dialog" (غير صحيح منذ Task 06)، وأُضيف وصف ما في الـ Core فعلاً.
+- `advanced/icons.html` و`internationalization.html` و`rtl-ltr.html`: صُححت ثلاث جمل ("لا Button ولا Select ولا Input بعد" وجملة أيقونة RTL غير المنفذة وجملة المكونات التي تنعكس أسهمها). لم يُغيَّر Markup أي مثال.
+- ملفات `instructions/` المعدلة: README (الجذر) وCOMPONENTS_REGISTRY وARCHITECTURE وPROJECT_OVERVIEW وJAVASCRIPT_API (ترويسة قديمة: "لا يوجد أي Component منفذ") وTESTING وROADMAP.
+
+### Removed (Task 31)
+- `.gitkeep` من `documentation/getting-started/` و`accessibility/` و`extensions/` و`development/` (لم تعد فارغة).
+
+### Tested (Task 31: Chromium 159 عبر Playwright، خارج المستودع)
+- 18 صفحة (الجديدة والمراجعة والرئيسية) x 8 عروض (320 إلى 1920) x ltr/rtl x light/dark x default/ocean: 1,152 فحصاً بلا Overflow أفقي ولا أخطاء Console ولا 404. زحف كل الموقع (71 صفحة) عند 320 و1280: بلا أخطاء ولا Overflow.
+- 1,001 رابطاً داخلياً (وAnchors) في كل صفحات التوثيق والاختبار اليدوي: لا رابط مكسور في الصفحات الجديدة أو المعدلة (الباقي أمثلة `?page=` في Pagination وسلاسل JavaScript وAnchors مولدة في صفحات الاختبار اليدوي، قديمة). روابط GitHub الخارجية (الملفات وReleases) ردت 200، وZIP الفرع الرئيسي 302.
+- Quick Start: يعمل من http ومن `file://` (الوضع والـ Toast والـ Dialog وEsc، الأيقونات)، ومثاله الحي داخل صفحة التوثيق.
+- تحميل كل Extension بلا الـ Core: تحذير `[BUI]` بلا استثناء. `tests/i18n-keys.js`: 304 مفتاحاً، ناجح (لا مفاتيح جديدة).
+- **غير مختبر:** قارئ شاشة، Firefox/Safari، لمس فعلي. رابط موقع Pages (https://abdulbasetrs.github.io/Baset-UI/) لم يُتحقق منه: النطاق غير متاح لبيئة الاختبار (مكتوب كما أعطاه المالك). لا رابط CDN موثق.
+
 ### Added (Task 30: QR & Barcode)
 - **QR & Barcode (Extension)**: `assets/js/extensions/baset-ui-codes.js` (63,856 بايت خام (18,358 gzip)) و`assets/css/extensions/baset-ui-codes.css` (2,418 (962 gzip)). مولدا QR وباركود بلا مكتبات، المحركان مكتوبان من المواصفات ويخرجان SVG (وPNG عبر canvas عند الطلب). **QR:** أوضاع Numeric وAlphanumeric وByte (UTF-8)، المستويات L/M/Q/H، أصغر إصدار تلقائياً (1 إلى 40) أو إصدار ثابت، Reed-Solomon، الأقنعة الثمانية مع اختيار الأقل عقوبة (أو قناع ثابت)، معلومات Format وVersion، رأس ECI اختياري، شعار في المنتصف (يرفع المستوى إلى H مع تحذير)، ألوان، وهامش 4 افتراضياً. **الباركود:** Code 128 (المجموعات A/B/C باختيار تلقائي بأقل عدد رموز أو إجبار مجموعة)، Code 39 (mod 43 اختياري)، EAN-13 وEAN-8 وUPC-A (رقم التحقق يُحسب أو يُتحقق منه)، وITF (رقم تحقق اختياري)، مع النص تحت الأشرطة وأشرطة حماية أطول لـ EAN/UPC. `BUI.qr` و`BUI.barcode` (الاسمان المسجلان `qr` و`barcode`)، `data-bui-qr="النص"` و`data-bui-barcode`، والطرق `toSVG/toPNG/download/getInfo/update/refresh/destroy` (و`getMatrix` لـ QR)، وأحداث `bui:qr:*` و`bui:barcode:*`، ودالتان نقيتان `BUI.qr.encode` و`BUI.barcode.encode` وقائمة `BUI.barcode.formats`، وأزرار تنزيل بالسمات `data-bui-qr-download` و`data-bui-barcode-download`.
 - صفحة `documentation/components/qr-barcode.html` (قسم **Media** بعد Video Player) بالأقسام الثمانية وPlaygroundين (QR وBarcode)، وصفحة `tests/manual/codes.html`، ومفاتيح `qr.*` (3) و`barcode.*` (8) في en وar وfr (304 مفتاحاً).

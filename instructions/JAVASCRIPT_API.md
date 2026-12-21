@@ -1,6 +1,6 @@
 # قواعد JavaScript API
 
-> الحالة (Task 06): **نواة JavaScript منفذة** في `assets/js/baset-ui.js`: Namespace وRegistry وInit وInstances وEvents وOptions Parser وDOM Helpers وUtilities وLogger وObserver اختياري، و`BUI.theme` (Theme Manager) و`BUI.locale` (Locale Manager) منذ Task 06. **لا يوجد أي Component منفذ**. كل ما وُسم "مستقبلي" أدناه غير موجود ولا يجوز الادعاء بوجوده. التوثيق الموجه للمستخدمين: `documentation/javascript/`.
+> الحالة (Task 06): **نواة JavaScript منفذة** في `assets/js/baset-ui.js`: Namespace وRegistry وInit وInstances وEvents وOptions Parser وDOM Helpers وUtilities وLogger وObserver اختياري، و`BUI.theme` (Theme Manager) و`BUI.locale` (Locale Manager) منذ Task 06. المكونات والأنظمة والـ Extensions اللاحقة مسجلة فوق هذه النواة (القائمة الكاملة أدناه وفي `documentation/javascript/api-reference.html`، وتغطي كل مفتاح من `BUI` بعد تحميل الـ Core وكل الـ Extensions). كل ما وُسم "مستقبلي" أدناه غير موجود ولا يجوز الادعاء بوجوده. التوثيق الموجه للمستخدمين: `documentation/javascript/`.
 
 ## Namespace
 `window.BUI` فقط. ممنوع `BasetUI` أو أي Global آخر. لا تلوث الـ Global Scope. تحميل الملف مرتين يطبع تحذيراً ولا يستبدل `BUI`.

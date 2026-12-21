@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Browser Support - Baset-UI Documentation</title>
+    <meta name="description" content="Browser features used by Baset-UI, minimum versions implied by them, and what was tested.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Browser Support</h1>
+                    <p class="bui-docs-lead">What the code relies on, the versions that implies, and what has actually been tested.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="tested">
+<h2 id="tested">What was tested</h2>
+<p>All automated and manual checks described in this documentation were run in <strong>Chromium</strong> (versions 153 to 159 over the course of development), driven by Playwright in a headless session. A full link, load and console check of every page was done again for this page in Chromium 159.</p><table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Test coverage by browser</caption>
+<thead><tr><th scope="col">Browser or device</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>Chromium (desktop, headless)</td><td>Tested</td></tr>
+<tr><td>Firefox</td><td><strong>Not tested</strong></td></tr>
+<tr><td>Safari (macOS and iOS)</td><td><strong>Not tested</strong></td></tr>
+<tr><td>Real touch devices</td><td><strong>Not tested.</strong> Touch was simulated in Chromium only</td></tr>
+<tr><td>Windows high contrast (Forced Colors)</td><td><strong>Not tested.</strong> Simulated in Chromium only</td></tr>
+<tr><td>Internet Explorer and legacy Edge</td><td>Not supported. Every token is a CSS custom property</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="matrix">
+<h2 id="matrix">Features the code uses</h2>
+<p>The matrix is built from the features that appear in <code>baset-ui.css</code>, <code>baset-ui.js</code> and the Extension files (a search of the code, not a guess). The version columns are the first stable version that supports the feature without a prefix, taken from the MDN browser-compat-data package (version 8.1.14); a dash or <em>false</em> means no stable support. These numbers describe browsers, not tests of this library: only Chromium was tested.</p><table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Browser features used by Baset-UI</caption>
+<thead><tr><th scope="col">Feature</th><th scope="col">Used by</th><th scope="col">Role</th><th scope="col">Chrome</th><th scope="col">Firefox</th><th scope="col">Safari</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><td>CSS custom properties</td><td>Core</td><td>Required</td><td>49</td><td>31</td><td>9.1</td><td>Every token and component size.</td></tr>
+<tr><td>Logical properties (<code>inset-inline-*</code>, <code>margin-inline-*</code>)</td><td>Core</td><td>Required</td><td>87</td><td>63</td><td>14.1</td><td>Layout that works in both directions.</td></tr>
+<tr><td><code>:focus-visible</code></td><td>Core</td><td>Required</td><td>86</td><td>85</td><td>15.4</td><td>Focus rings; Tooltip also asks the browser whether focus came from the keyboard.</td></tr>
+<tr><td><code>:where()</code></td><td>Core</td><td>Required</td><td>88</td><td>78</td><td>14</td><td>Zero-specificity selectors (Card stretched link, utilities).</td></tr>
+<tr><td><code>&lt;dialog&gt;</code> and <code>showModal()</code></td><td>Core</td><td>Required</td><td>37</td><td>98</td><td>15.4</td><td>Dialog and Drawer are built on the native element.</td></tr>
+<tr><td><code>:dir()</code></td><td>Core</td><td>Required for correct RTL</td><td>120</td><td>49</td><td>16.4</td><td>Mirrors icons and slide direction. In LTR pages these rules are never needed.</td></tr>
+<tr><td>CSS mask (<code>mask-image</code>)</td><td>Core</td><td>Has a fallback</td><td>120</td><td>53</td><td>15.4</td><td>Icons and indicators. All 22 mask declarations are written with a <code>-webkit-mask</code> twin (checked by scanning), so the unprefixed version shown is not the limit.</td></tr>
+<tr><td><code>:has()</code></td><td>Core</td><td>Has a fallback</td><td>105</td><td>121</td><td>15.4</td><td>Card stretched link has an <code>@supports not selector(:has(*))</code> fallback; Select and Menu use it for small visual details.</td></tr>
+<tr><td><code>@property</code></td><td>Core</td><td>Degrades gracefully</td><td>85</td><td>128</td><td>16.4</td><td>Animating registered custom properties (for example the Progress fill); without it the value changes without animation.</td></tr>
+<tr><td>Popover API (<code>showPopover()</code>)</td><td>Core</td><td>Has a fallback</td><td>114</td><td>125</td><td>17</td><td>Floating layers use the top layer when the API exists, otherwise <code>position: fixed</code> with a z-index token.</td></tr>
+<tr><td><code>scrollbar-gutter</code></td><td>Core</td><td>Has a fallback</td><td>94</td><td>97</td><td>18.2</td><td>Scroll lock without page shift; the code checks support and falls back to padding.</td></tr>
+<tr><td><code>color-mix()</code></td><td>Tags</td><td>Degrades gracefully</td><td>111</td><td>113</td><td>16.2</td><td>One hover color; the plain color is used without it.</td></tr>
+<tr><td><code>inert</code></td><td>Core</td><td>Has a fallback</td><td>102</td><td>112</td><td>15.5</td><td>Carousel hides off-screen slides; <code>aria-hidden</code> is set too.</td></tr>
+<tr><td><code>ResizeObserver</code></td><td>Core</td><td>Required</td><td>64</td><td>69</td><td>13.1</td><td>Responsive layout inside components.</td></tr>
+<tr><td><code>IntersectionObserver</code></td><td>Maps</td><td>Required</td><td>51</td><td>55</td><td>12.1</td><td>Lazy start of maps and similar work.</td></tr>
+<tr><td><code>WeakRef</code></td><td>Core</td><td>Has a fallback</td><td>84</td><td>79</td><td>14.1</td><td>Detected before use; the Core runs without it.</td></tr>
+<tr><td>Web Animations (<code>element.animate()</code>)</td><td>Core</td><td>Required</td><td>36</td><td>48</td><td>13.1</td><td>Accordion height animation.</td></tr>
+<tr><td><code>AbortController</code> and <code>fetch</code></td><td>Core</td><td>Required</td><td>66</td><td>57</td><td>12.1</td><td>Remote Select, DataTable, Tags suggestions and locale files.</td></tr>
+<tr><td><code>Intl.PluralRules</code></td><td>Core</td><td>Required</td><td>63</td><td>58</td><td>13</td><td>Plural forms in messages.</td></tr>
+<tr><td><code>Intl.Locale</code> week info</td><td>Date/Time</td><td>Has a fallback</td><td>130</td><td>153</td><td>17</td><td>First day of the week; a built-in table is used where it is missing (written, not tested outside Chromium).</td></tr>
+<tr><td><code>createImageBitmap</code> with <code>imageOrientation</code></td><td>Image Editor</td><td>Has a fallback</td><td>50</td><td>42</td><td>15</td><td>Photo orientation in the Image Editor; an <code>&lt;img&gt;</code> path is the fallback.</td></tr>
+<tr><td>Fullscreen and Picture-in-Picture</td><td>Video</td><td>Has a fallback</td><td>69</td><td>153</td><td>13.1</td><td>Video Player hides the button when the browser does not support it. The version shown is Picture-in-Picture.</td></tr>
+<tr><td><code>prefers-reduced-motion</code></td><td>Core</td><td>Degrades gracefully</td><td>74</td><td>63</td><td>10.1</td><td>Motion is removed or reduced.</td></tr>
+<tr><td><code>prefers-color-scheme</code></td><td>Core</td><td>Degrades gracefully</td><td>76</td><td>67</td><td>12.1</td><td>Initial mode; the Theme Manager also reads it.</td></tr>
+<tr><td><code>forced-colors</code></td><td>Core</td><td>Degrades gracefully</td><td>89</td><td>89</td><td>16</td><td>System colors in Windows high contrast (simulated in Chromium only).</td></tr>
+<tr><td><code>pointer: coarse</code></td><td>Core</td><td>Degrades gracefully</td><td>41</td><td>64</td><td>9</td><td>Larger touch targets.</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="minimum">
+<h2 id="minimum">Minimum versions implied by the data</h2>
+<p>Taking the highest first-version among the rows marked <em>Required</em>, the library needs at least the following. This is a calculation from the matrix, not a tested claim.</p><table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Derived minimum versions</caption>
+<thead><tr><th scope="col"></th><th scope="col">Chrome</th><th scope="col">Firefox</th><th scope="col">Safari</th></tr></thead>
+<tbody>
+<tr><td>To run (all <em>Required</em> rows)</td><td>88</td><td>98</td><td>15.4</td></tr>
+<tr><td>For correct right-to-left layout (adds <code>:dir()</code>)</td><td>120</td><td>98</td><td>16.4</td></tr>
+</tbody>
+</table><p>Rows marked <em>Has a fallback</em> or <em>Degrades gracefully</em> do not raise the minimum, but the fallback paths were written and not run outside Chromium. Some Extensions have narrower needs, for example Maps needs a working network path to its tiles; see each component page.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="code">
+<h2 id="code">JavaScript level</h2>
+<p>The Core script and every Extension are written in ES5-style syntax: no arrow functions, <code>const</code> or <code>let</code>, classes, template literals, <code>async</code> functions or optional chaining (checked by scanning the files). They need the runtime APIs listed above but no transpiler and no polyfills. The library does not include polyfills.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="report">
+<h2 id="report">Reporting a difference</h2>
+<p>If a component behaves differently in a browser that is not listed as tested, that is expected until it is tested. Open an issue in the <a href="https://github.com/AbdulbasetRS/Baset-UI">repository</a> with the browser, its version and the page where it happens.</p>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>

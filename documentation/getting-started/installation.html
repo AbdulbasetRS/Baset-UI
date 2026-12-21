@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Installation - Baset-UI Documentation</title>
+    <meta name="description" content="Which Baset-UI files to copy, their sizes and how to include them.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Installation</h1>
+                    <p class="bui-docs-lead">Copy a few files, include two of them, and you are done.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="files">
+<h2 id="files">Files</h2>
+<p>Sizes are bytes: raw / gzip (level 9). The files are not minified.</p><table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Files of the library</caption>
+<thead><tr><th scope="col">File</th><th scope="col">Needed for</th><th scope="col">Raw / gzip</th></tr></thead>
+<tbody>
+<tr><td><code>assets/css/baset-ui.css</code></td><td>Always. Tokens, layout, utilities and all Core components</td><td>325,211 / 46,783</td></tr>
+<tr><td><code>assets/js/baset-ui.js</code></td><td>Always for anything interactive (it is the only file that defines <code>BUI</code>). Not needed for CSS-only components such as Button, Card or Badge</td><td>308,595 / 66,651</td></tr>
+<tr><td><code>assets/css/extensions/baset-ui-icons.css</code></td><td>Any page that uses <code>bui-icon-*</code> classes, and the Close Button</td><td>196,147 / 35,943</td></tr>
+<tr><td><code>assets/css/themes/ocean.css</code></td><td>Only if you use the <code>ocean</code> theme</td><td>5,405 / 1,802</td></tr>
+<tr><td><code>assets/i18n/en.json</code>, <code>ar.json</code>, <code>fr.json</code></td><td>Only if you switch languages with <code>BUI.locale.use()</code></td><td>ar 18,403, en 13,659, fr 15,346 bytes (raw)</td></tr>
+<tr><td><code>assets/{js,css}/extensions/baset-ui-*</code></td><td>One pair per Extension you use</td><td>see <a href="../extensions/overview.html">Extensions Overview</a></td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="include">
+<h2 id="include">Include the files</h2>
+<p>Put <code>baset-ui.css</code> and the optional files in <code>&lt;head&gt;</code>, in this order, and the script at the end of <code>&lt;body&gt;</code>. Paths are relative to your page.</p><pre class="bui-docs-code" data-lang="html"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light"&gt;
+&lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+    &lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-icons.css"&gt; &lt;!-- optional --&gt;
+    &lt;link rel="stylesheet" href="assets/css/themes/ocean.css"&gt;              &lt;!-- optional --&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    ...
+    &lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+    &lt;!-- Extension scripts go here, after baset-ui.js --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><p>The script starts every <code>data-bui-*</code> element when the document is ready, so no initialization call is needed. Extension files and their order are in <a href="../extensions/overview.html">Extensions Overview</a>.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="folder">
+<h2 id="folder">What to copy</h2>
+<p>Copy the whole <code>assets/css</code> and <code>assets/js</code> folders, or only the files you use. You do not need <code>assets/icons</code> at run time: the icon stylesheet already contains every icon. Copy <code>assets/i18n</code> only for language switching. The <code>documentation</code>, <code>tests</code>, <code>tools</code> and <code>instructions</code> folders are for working on the library and its site.</p>
+<p>Keep the Maps vendor folders next to the Maps files if you use Maps; see <a href="../extensions/overview.html#maps-leaflet">Extensions Overview</a>.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="notes">
+<h2 id="notes">Notes</h2>
+<ul>
+<li><strong>Local files.</strong> The stylesheet and the script work from <code>file://</code> (checked in Chromium with the <a href="quick-start.html">Quick Start</a> page). Loading a language file with <code>BUI.locale.use()</code> uses <code>fetch</code>, which needs <code>http</code> or <code>https</code>; <code>BUI.locale.register()</code> is the alternative without a request.</li>
+<li><strong>Documentation site.</strong> The documentation is published at <a href="https://abdulbasetrs.github.io/Baset-UI/">https://abdulbasetrs.github.io/Baset-UI/</a> (GitHub Pages, project path <code>/Baset-UI/</code>). It is a documentation site, not a CDN: hosting your own copy of the files is the supported way.</li>
+<li><strong>No CDN links are documented.</strong> A link to a CDN is not written here until it has been checked against a real published release; none exists yet.</li>
+<li><strong>Theme flash.</strong> To avoid a flash of the wrong theme or mode, add the small script from <a href="../customization/dark-mode.html">Dark Mode</a> to <code>&lt;head&gt;</code>.</li>
+<li><strong>Prefix and global.</strong> Do not rename <code>bui-</code> or <code>BUI</code>; every example and attribute assumes them.</li>
+</ul>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>

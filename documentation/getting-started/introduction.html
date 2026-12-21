@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Introduction - Baset-UI Documentation</title>
+    <meta name="description" content="What Baset-UI is, what it includes and its current status.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Introduction</h1>
+                    <p class="bui-docs-lead">A CSS and JavaScript UI library that runs straight in the browser, with no build step and no dependencies.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="overview">
+<h2 id="overview">Overview</h2>
+<p>Baset-UI is a library of CSS and JavaScript for building web interfaces. You include two files, <code>baset-ui.css</code> and <code>baset-ui.js</code>, and write plain HTML. It has no build step, no framework and no run-time dependencies.</p>
+<ul>
+<li>Every public class starts with <code>bui-</code> and the only global the scripts create is <code>window.BUI</code>.</li>
+<li>Right-to-left and left-to-right layouts both work, because the styles use logical properties (<code>margin-inline-start</code>, <code>inset-inline-end</code>) instead of left and right.</li>
+<li>Colors, fonts, spacing and component sizes are CSS custom properties (tokens), so a theme is a small CSS file that redefines them. Light and dark modes are built in.</li>
+<li>Each component can be started from HTML attributes (<code>data-bui-*</code>) or from JavaScript (<code>BUI.select('#el', { ... })</code>), with the same result.</li>
+</ul>
+</section>
+<section class="bui-docs-section" aria-labelledby="included">
+<h2 id="included">What is included</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">What the library contains</caption>
+<thead><tr><th scope="col">Area</th><th scope="col">What you get</th><th scope="col">Where to read</th></tr></thead>
+<tbody>
+<tr><td>Foundation</td><td>Design tokens, container, grid, flexbox, spacing and utility classes</td><td><a href="../layout/breakpoints.html">Layout</a>, <a href="../customization/colors.html">Customization</a>, <a href="../utilities/display.html">Utilities</a></td></tr>
+<tr><td>Components</td><td>38 documented component pages: buttons, forms, overlays, navigation, data display and media</td><td><a href="../components/button.html">Components</a></td></tr>
+<tr><td>Extensions</td><td>Larger components in their own files, loaded only when a page needs them</td><td><a href="../extensions/overview.html">Extensions Overview</a></td></tr>
+<tr><td>JavaScript core</td><td>Registry, automatic initialization, events, theme and locale managers, overlay and toast managers</td><td><a href="../javascript/introduction.html">JavaScript</a></td></tr>
+<tr><td>Themes</td><td>The <code>default</code> and <code>ocean</code> themes, each in light and dark</td><td><a href="../customization/themes.html">Themes</a></td></tr>
+<tr><td>Languages</td><td>English, Arabic and French message files (304 keys each) and a locale manager</td><td><a href="../advanced/internationalization.html">Internationalization</a></td></tr>
+<tr><td>Icons</td><td>67 icons in six weights, drawn with CSS masks</td><td><a href="../advanced/icons.html">Icons</a></td></tr>
+<tr><td>Accessibility</td><td>The target is WCAG 2.2 AA; each component page documents its keyboard and ARIA behavior</td><td><a href="../accessibility/guidelines.html">Accessibility</a></td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="status">
+<h2 id="status">Status and limits</h2>
+<p>Be aware of the following before you use the library in a product.</p>
+<ul>
+<li><strong>No stable release yet.</strong> The version string in the files is <code>0.0.0-foundation</code> and no release has been published. Until <code>1.0.0</code>, names and options may change; changes are recorded in the <a href="../development/changelog.html">Changelog</a>.</li>
+<li><strong>Tested in Chromium only.</strong> Every check described in this documentation was run with an automated Chromium. Firefox, Safari, real touch devices and screen readers have not been tested. See <a href="browser-support.html">Browser Support</a> and <a href="../accessibility/guidelines.html">Accessibility Guidelines</a>.</li>
+<li><strong>Files are not minified</strong> and there is no CDN build. You copy the files from the repository; see <a href="installation.html">Installation</a>.</li>
+<li>The license in the repository is MIT; that choice is provisional until the owner confirms it.</li>
+</ul>
+</section>
+<section class="bui-docs-section" aria-labelledby="next">
+<h2 id="next">Next steps</h2>
+<ol>
+<li><a href="installation.html">Installation</a>: which files to copy and how to include them.</li>
+<li><a href="quick-start.html">Quick Start</a>: a complete page that works from an empty folder.</li>
+<li><a href="../components/button.html">Components</a>: each page has a live Customize playground, variants, examples, the JavaScript API, responsive behavior and accessibility.</li>
+</ol>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>

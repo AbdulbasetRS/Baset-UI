@@ -51,3 +51,6 @@
 
 ## Task 30
 أُضيف QR & Barcode (Extension `baset-ui-codes.js/css`: مولد QR (مستويات L-Q-H، UTF-8، شعار اختياري) ومولد باركود (Code 128 وCode 39 وEAN-13 وEAN-8 وUPC-A وITF) بمحركين خاصين بلا مكتبات يخرجان SVG وPNG، وأزرار تنزيل). عنصر QR & Barcode في قسم Media بالـ Sidebar. لا تعديل في الـ Core.
+
+## Task 31
+أُضيفت الصفحات الشاملة لموقع التوثيق: Get Started (Introduction وInstallation وQuick Start وDownload وBrowser Support)، Accessibility (Guidelines وKeyboard Navigation)، Extensions Overview، Development (Changelog وContributing)، ومحتوى الصفحة الرئيسية. صُححت صفحات JavaScript وAdvanced لتطابق الكود (api-reference يغطي كل مفتاح من `BUI`). لا مكونات جديدة. الإصدار ما زال `0.0.0-foundation` ولا يوجد Release.

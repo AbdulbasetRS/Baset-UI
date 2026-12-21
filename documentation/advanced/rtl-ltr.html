@@ -86,7 +86,7 @@
 BUI.dom.isRTL();                 // true: reads the computed direction
 BUI.locale.getDirection();       // direction of the active locale</code></pre>
 </div>
-<p>The buttons are <code>bui-docs-btn</code>, a docs-only class: the library has no Button component yet. Unlike the Navbar button, these buttons do not save the choice.</p>
+<p>The buttons are <code>bui-docs-btn</code>, a docs-only class kept by this page. The library <a href="../components/button.html">Button</a> exists now, but this example has not been moved to it. Unlike the Navbar button, these buttons do not save the choice.</p>
 </section>
 
 <section class="bui-docs-section" aria-labelledby="logical">
@@ -111,8 +111,8 @@ BUI.locale.getDirection();       // direction of the active locale</code></pre>
 <ul>
 <li>Write <code>margin-inline-start</code>, <code>padding-inline</code>, <code>inset-inline-start</code>, <code>text-align: start</code>, <code>float: inline-start</code>. A physical <code>left</code>/<code>right</code> needs a documented reason (for example a drawn shape that must not mirror).</li>
 <li>Read the direction from <code>document.documentElement.dir</code> or <code>BUI.dom.isRTL(element)</code> and react when it changes.</li>
-<li>Directional icons (arrows, previous and next) must mirror in RTL. The icon system is not implemented yet.</li>
-<li>Horizontal arrow keys are reversed in RTL for composite widgets. No such component is implemented yet.</li>
+<li>Directional icons (arrows, previous and next) must mirror in RTL. Add <code>bui-icon-flip-rtl</code> to a directional icon; see <a href="icons.html">Icons</a>.</li>
+<li>Horizontal arrow keys are reversed in RTL for composite widgets. Menu (horizontal), Tabs (horizontal), Carousel, Calendar, Time Picker, Tags Input and the Image Editor toolbar do this; see <a href="../accessibility/keyboard-navigation.html">Keyboard Navigation</a>.</li>
 <li>Test every component in both directions.</li>
 </ul>
 </section>

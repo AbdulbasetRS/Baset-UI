@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Changelog - Baset-UI Documentation</title>
+    <meta name="description" content="A summary of the Baset-UI changelog by development task.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Changelog</h1>
+                    <p class="bui-docs-lead">What has been added so far, task by task. The full log is in the repository.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="about">
+<h2 id="about">About this page</h2>
+<p>This page is a short, static summary of the project changelog, grouped by development task, newest first. The complete log is <a href="https://github.com/AbdulbasetRS/Baset-UI/blob/main/CHANGELOG.md">CHANGELOG.md</a> in the repository: it is written in Arabic and records, for every task, the files that changed, the decisions and what was and was not tested.</p>
+<p>All changes so far are listed under <em>Unreleased</em>. No version has been released, and the version string in the files is <code>0.0.0-foundation</code>. Until a release exists, any name or option can change.</p>
+</section>
+<div class="bui-docs-callout bui-docs-callout--note" role="note">
+<p class="bui-docs-callout__title">Note</p>
+<p>Why this page is static: the changelog file is large and in Arabic Markdown, fetching it at run time does not work from <code>file://</code>, and rendering it would need a Markdown parser that the project does not have. If the summary and the file ever differ, the file is correct.</p>
+</div><section class="bui-docs-section" aria-labelledby="log">
+<h2 id="log">Changes by task</h2>
+<table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Summary of changes by development task</caption>
+<thead><tr><th scope="col">Task</th><th scope="col">Area</th><th scope="col">What was added</th></tr></thead>
+<tbody>
+<tr><td>30</td><td>QR &amp; Barcode</td><td>Extension <code>baset-ui-codes</code>: QR generator (levels L, M, Q, H, UTF-8, optional logo) and barcode generator (Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF) with their own engines, SVG and PNG output and download helpers.</td></tr>
+<tr><td>29</td><td>Video Player Controls</td><td>Extension <code>baset-ui-video</code>: custom controls over the native <code>&lt;video&gt;</code>. Core fix: floating layers now work inside a fullscreen element.</td></tr>
+<tr><td>28</td><td>Rich Text Editor</td><td>Extension <code>baset-ui-richtext</code>: own implementation with an allow-list sanitizer for pasted input and output.</td></tr>
+<tr><td>27</td><td>Image Editor and Range</td><td>Extension <code>baset-ui-image-editor</code> (crop, rotate, flip, zoom, adjustments, export, in a Dialog or inline); Range slider styling in the Core; ten icons; a Media section in the Sidebar.</td></tr>
+<tr><td>26</td><td>File Upload</td><td>Extension <code>baset-ui-upload</code>: drop zone, validation, queue with progress, retry and cancel; six file-type icons.</td></tr>
+<tr><td>25</td><td>Tags Input and Advanced Select</td><td>Extension <code>baset-ui-tags</code>; optional Advanced Select features inside <code>BUI.select</code> (create option, limit, select all, templates, count, sortable).</td></tr>
+<tr><td>24</td><td>Tabs and Tooltip</td><td><code>BUI.tabs</code> and <code>BUI.tooltip</code> in the Core.</td></tr>
+<tr><td>23</td><td>Maps</td><td>Extension <code>baset-ui-maps</code> on a local Leaflet 1.9.4 with configurable tiles (OpenStreetMap by default); first third-party files in <code>assets/</code>.</td></tr>
+<tr><td>22</td><td>Charts</td><td>Extension <code>baset-ui-charts</code>: line, area, bar (grouped, stacked, horizontal), pie and donut in an own SVG engine, with a data table alternative.</td></tr>
+<tr><td>21</td><td>DataTable</td><td>Extension <code>baset-ui-datatable</code>: search, sort, pagination, page size, selection, column toggle, remote mode.</td></tr>
+<tr><td>20</td><td>Calendar, Date Picker, Time Picker</td><td>Extension <code>baset-ui-datetime</code> with the <code>BUI.date</code> engine; <code>BUI.floating</code> exported from the Core for it.</td></tr>
+<tr><td>19</td><td>Carousel</td><td>Extension <code>baset-ui-carousel</code>: slide and fade, autoplay with a mandatory stop button, swipe, keyboard, RTL.</td></tr>
+<tr><td>18</td><td>Accordion and Pagination</td><td>In the Core, with the pure function <code>BUI.paginate</code>.</td></tr>
+<tr><td>17</td><td>Select</td><td><code>BUI.select</code> in the Core: single, multiple, searchable and remote, over the native <code>&lt;select&gt;</code>.</td></tr>
+<tr><td>16</td><td>Positioning Engine, Popover, Menu</td><td><code>BUI.position</code>, <code>BUI.popover</code> and <code>BUI.menu</code> in the Core.</td></tr>
+<tr><td>15</td><td>Alert and Toast</td><td><code>bui-alert</code> and the Toast manager <code>BUI.toast</code>; a Toast entry added to the Sidebar.</td></tr>
+<tr><td>14</td><td>Documentation shell</td><td>The icon catalog on <code>BUI.dialog</code>; Navbar and Sidebar symbols replaced by library icons.</td></tr>
+<tr><td>13</td><td>Overlay Manager, Dialog, Drawer</td><td>Built on the native <code>&lt;dialog&gt;</code>; shared scroll lock and overlay stack.</td></tr>
+<tr><td>12</td><td>Form Controls, Input, Checkbox, Radio, Switch</td><td>Mostly CSS over native elements; optional password toggle.</td></tr>
+<tr><td>11</td><td>Card and List Group</td><td>CSS only, including the stretched link.</td></tr>
+<tr><td>10</td><td>Badge, Avatar, Progress</td><td>CSS with small optional scripts for Avatar fallback and Progress values.</td></tr>
+<tr><td>9</td><td>Button, Button Group, Close Button</td><td>The first components and the reference pattern for the others.</td></tr>
+<tr><td>8</td><td>Playground framework</td><td>The Customize section used on every component page (documentation only).</td></tr>
+<tr><td>7</td><td>Icons system</td><td>Phosphor icons drawn with CSS masks, six weights, catalog page.</td></tr>
+<tr><td>6</td><td>Theme and Locale managers</td><td><code>BUI.theme</code> with the <code>ocean</code> theme, <code>BUI.locale</code> with English, Arabic and French.</td></tr>
+<tr><td>5</td><td>Core JavaScript</td><td>The <code>BUI</code> namespace: registry, initialization, events, helpers, logger.</td></tr>
+<tr><td>4</td><td>Utilities</td><td>Display, position, overflow, visibility and borders.</td></tr>
+<tr><td>3</td><td>Design tokens and layout</td><td>Colors, typography, spacing, container, grid, flexbox.</td></tr>
+<tr><td>2</td><td>Documentation page template</td><td>The page template and its widgets.</td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="policy">
+<h2 id="policy">Versioning rules</h2>
+<p>The project follows semantic versioning (<code>MAJOR.MINOR.PATCH</code>). A major version is needed to remove or rename a published class, option, token or message key. Changes are recorded in the <code>Unreleased</code> section of the changelog until a version is released.</p>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>

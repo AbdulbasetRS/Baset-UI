@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bui-theme="default" data-bui-mode="light" data-root="../../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Extensions Overview - Baset-UI Documentation</title>
+    <meta name="description" content="The Baset-UI Extensions: files, sizes, load order, registration and dependencies.">
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../../assets/css/themes/ocean.css">
+    <link rel="stylesheet" href="../../documentation/assets/css/docs.css">
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-docs-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            /* Documentation shell only: the saved direction of the RTL/LTR switcher. */
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <main class="bui-docs-main" id="bui-docs-main" tabindex="-1">
+        <div class="bui-docs-page">
+            <div class="bui-docs-page__body">
+
+                <header class="bui-docs-page-header">
+                    <nav class="bui-docs-breadcrumb" aria-label="Breadcrumb" data-docs-breadcrumb hidden></nav>
+                    <h1>Extensions Overview</h1>
+                    <p class="bui-docs-lead">Larger components that live in their own files and load only where a page needs them.</p>
+                </header>
+
+                <div class="bui-docs-content">
+
+<section class="bui-docs-section" aria-labelledby="what">
+<h2 id="what">What an Extension is</h2>
+<p>An Extension is a component kept out of the core files because it is large, or because most pages do not need it. It lives in <code>assets/js/extensions/</code> and <code>assets/css/extensions/</code> with the name <code>baset-ui-{name}</code>. You load it only on the pages that use it. Every Extension depends on the core (<code>baset-ui.css</code> and <code>baset-ui.js</code>) and the core knows nothing about any Extension.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="list">
+<h2 id="list">Extensions in this version</h2>
+<p>Sizes are bytes, raw / gzip (level 9), JavaScript first and then CSS. The files are not minified.</p><table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Extensions, files, sizes and dependencies</caption>
+<thead><tr><th scope="col">Extension</th><th scope="col">Files</th><th scope="col">Raw / gzip</th><th scope="col">Registers</th><th scope="col">Needs from the Core and others</th></tr></thead>
+<tbody>
+<tr><td><a href="../advanced/icons.html">Icons</a></td><td><code>baset-ui-icons.css</code> (CSS only)</td><td>196,147 / 35,943</td><td>none: no JavaScript, nothing to register</td><td>Size tokens from <code>baset-ui.css</code></td></tr>
+<tr><td><a href="../components/carousel.html">Carousel</a></td><td><code>baset-ui-carousel.js</code><br><code>baset-ui-carousel.css</code></td><td>30,940 / 7,614<br>8,654 / 2,685</td><td><code>carousel</code></td><td>Core only</td></tr>
+<tr><td><a href="../components/charts.html">Charts</a></td><td><code>baset-ui-charts.js</code><br><code>baset-ui-charts.css</code></td><td>59,483 / 14,738<br>13,127 / 3,406</td><td><code>chart</code></td><td>Core only</td></tr>
+<tr><td><a href="../components/qr-barcode.html">QR &amp; Barcode</a></td><td><code>baset-ui-codes.js</code><br><code>baset-ui-codes.css</code></td><td>63,856 / 18,358<br>2,418 / 962</td><td><code>qr</code>, <code>barcode</code></td><td>Core only</td></tr>
+<tr><td><a href="../components/datatable.html">DataTable</a></td><td><code>baset-ui-datatable.js</code><br><code>baset-ui-datatable.css</code></td><td>59,012 / 13,774<br>10,068 / 2,801</td><td><code>datatable</code> (alias <code>dataTable</code>)</td><td><code>BUI.pagination</code>, <code>BUI.select</code>, <code>BUI.popover</code></td></tr>
+<tr><td><a href="../components/calendar.html">Calendar, Date Picker, Time Picker</a></td><td><code>baset-ui-datetime.js</code><br><code>baset-ui-datetime.css</code></td><td>107,426 / 24,243<br>24,811 / 5,255</td><td><code>calendar</code>, <code>date-picker</code>, <code>time-picker</code>; also adds <code>BUI.date</code></td><td><code>BUI.floating</code></td></tr>
+<tr><td><a href="../components/image-editor.html">Image Editor</a></td><td><code>baset-ui-image-editor.js</code><br><code>baset-ui-image-editor.css</code></td><td>81,411 / 20,966<br>8,595 / 2,188</td><td><code>imageeditor</code> (alias <code>imageEditor</code>)</td><td><code>BUI.dialog</code> for <code>edit()</code>, optional <code>BUI.tooltip</code>; the icon Extension</td></tr>
+<tr><td><a href="../components/maps.html">Maps</a></td><td><code>baset-ui-maps.js</code><br><code>baset-ui-maps.css</code></td><td>53,893 / 13,816<br>11,183 / 2,978</td><td><code>map</code></td><td>Leaflet files from <code>vendor/</code> (below); the icon Extension for markers</td></tr>
+<tr><td><a href="../components/rich-text-editor.html">Rich Text Editor</a></td><td><code>baset-ui-richtext.js</code><br><code>baset-ui-richtext.css</code></td><td>64,034 / 16,401<br>16,175 / 4,174</td><td><code>richtext</code> (alias <code>richText</code>)</td><td><code>BUI.dialog</code> for the link dialog</td></tr>
+<tr><td><a href="../components/tags-input.html">Tags Input</a></td><td><code>baset-ui-tags.js</code><br><code>baset-ui-tags.css</code></td><td>67,675 / 14,494<br>16,834 / 3,634</td><td><code>tags</code></td><td><code>BUI.floating</code> for suggestions</td></tr>
+<tr><td><a href="../components/file-upload.html">File Upload</a></td><td><code>baset-ui-upload.js</code><br><code>baset-ui-upload.css</code></td><td>16,816 / 4,725<br>1,619 / 645</td><td><code>upload</code></td><td><code>BUI.progress</code>; the icon Extension for file-type icons</td></tr>
+<tr><td><a href="../components/video-player.html">Video Player Controls</a></td><td><code>baset-ui-video.js</code><br><code>baset-ui-video.css</code></td><td>46,867 / 11,305<br>14,055 / 3,733</td><td><code>video</code> (alias <code>videoPlayer</code>)</td><td><code>BUI.menu</code></td></tr>
+</tbody>
+</table>
+</section>
+<section class="bui-docs-section" aria-labelledby="order">
+<h2 id="order">Load order</h2>
+<p>Load stylesheets first and scripts last. Each Extension script must come after <code>baset-ui.js</code>.</p><pre class="bui-docs-code" data-lang="html"><code>&lt;head&gt;
+    &lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+    &lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-icons.css"&gt;   &lt;!-- if you use icons --&gt;
+    &lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-carousel.css"&gt; &lt;!-- an Extension --&gt;
+    &lt;link rel="stylesheet" href="assets/css/themes/ocean.css"&gt;                 &lt;!-- a theme, last --&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    ...
+    &lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+    &lt;script src="assets/js/extensions/baset-ui-carousel.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre><ul>
+<li>Load the Extension scripts before the document finishes loading (for example at the end of <code>&lt;body&gt;</code>) so the automatic initialization finds them. If you add one later, call <code>BUI.init()</code> after it loads.</li>
+<li>A script loaded without <code>baset-ui.js</code> before it writes a warning to the console and does nothing; it does not throw.</li>
+<li>Loading several Extensions together is allowed and needs no particular order among them. The check for this page loaded all of them in one page and found no console errors.</li>
+</ul>
+</section>
+<section class="bui-docs-section" aria-labelledby="maps-leaflet">
+<h2 id="maps-leaflet">Maps and its Leaflet files</h2>
+<p>Maps is the only Extension that needs third-party files. They are in <code>vendor/</code> folders, unmodified except for one removed comment line in the script, and listed in <code>THIRD_PARTY.md</code>. Load Leaflet before the Maps file of the same type:</p><table class="bui-docs-table">
+<caption class="bui-docs-sr-only">Leaflet files used by Maps</caption>
+<thead><tr><th scope="col">File</th><th scope="col">Raw / gzip</th></tr></thead>
+<tbody>
+<tr><td><code>assets/css/extensions/vendor/leaflet.css</code> (and its <code>images/</code> folder, which it references)</td><td>14,806 / 3,522</td></tr>
+<tr><td><code>assets/js/extensions/vendor/leaflet.js</code></td><td>147,516 / 42,403</td></tr>
+</tbody>
+</table><pre class="bui-docs-code" data-lang="html"><code>&lt;link rel="stylesheet" href="assets/css/extensions/vendor/leaflet.css"&gt;
+&lt;link rel="stylesheet" href="assets/css/extensions/baset-ui-maps.css"&gt;
+...
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/vendor/leaflet.js"&gt;&lt;/script&gt;
+&lt;script src="assets/js/extensions/baset-ui-maps.js"&gt;&lt;/script&gt;</code></pre><p>Keep <code>vendor/images</code> next to <code>vendor/leaflet.css</code>. Map tiles come from the provider you configure; the default is the public OpenStreetMap server, which is not a guaranteed production service. See <a href="../components/maps.html">Maps</a>.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="register">
+<h2 id="register">How an Extension registers itself</h2>
+<p>Each Extension is a script that calls <code>BUI.register</code> on load. This is the whole contract, and you can use it for your own components:</p><pre class="bui-docs-code" data-lang="javascript"><code>(function () {
+    'use strict';
+    if (!window.BUI) { console.warn('[BUI] My component: load baset-ui.js first.'); return; }
+    BUI.register('my-widget', {
+        defaults: { perPage: 10 },
+        create: function (element, options, context) {
+            /* build the component */
+            return { destroy: function () { /* remove everything you added */ } };
+        }
+    });
+})();</code></pre><p><code>register</code> adds <code>BUI.myWidget</code>, the <code>data-bui-my-widget</code> attribute and the <code>bui:my-widget:*</code> events. It returns <code>null</code> and logs an error when the name is taken or reserved. Details are in <a href="../javascript/initialization.html">Initialization</a> and <a href="../javascript/api-reference.html">API Reference</a>. The Icons Extension is the one exception: it is CSS only, so there is nothing to register.</p>
+</section>
+<section class="bui-docs-section" aria-labelledby="which">
+<h2 id="which">Core or Extension</h2>
+<p>A component becomes an Extension when its size passes about 15 KB and most pages do not need it. A few Core components are larger than that (for example Select and Dialog) because every page needs them or because other Core parts depend on them; the reason for each case is recorded in the repository file <code>instructions/CORE_ASSETS.md</code>.</p>
+</section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/baset-ui.js"></script>
+    <script src="../../documentation/assets/js/nav.js"></script>
+    <script src="../../documentation/assets/js/docs.js"></script>
+</body>
+</html>
