@@ -91,7 +91,7 @@ BUI.locale.getDirection();                                           // 'rtl' </
 </div>
 <div class="bui-docs-sample-stack">
 <div><strong data-bui-i18n="common.loading"></strong> / <strong data-bui-i18n="common.noResults"></strong></div>
-<div><button type="button" class="bui-docs-btn" data-bui-i18n="common.close" data-bui-i18n-attr="aria-label:common.close; title:common.close"></button></div>
+<div><button type="button" class="bui-docs-btn" data-bui-i18n="common.close" data-bui-i18n-attr="aria-label:common.close; title:common.close">Close</button></div>
 <div><span data-locale-showing></span></div>
 <div><label>Count <input type="number" min="0" value="1" class="bui-docs-input" data-locale-count></label> <span data-locale-plural></span></div>
 </div>
@@ -99,7 +99,7 @@ BUI.locale.getDirection();                                           // 'rtl' </
 </div>
 <pre class="bui-docs-code" data-lang="html"><code>&lt;strong data-bui-i18n="common.loading"&gt;&lt;/strong&gt;
 &lt;button type="button" data-bui-i18n="common.close"
-        data-bui-i18n-attr="aria-label:common.close; title:common.close"&gt;&lt;/button&gt;</code></pre><pre class="bui-docs-code" data-lang="javascript"><code>document.querySelectorAll('[data-locale-set]').forEach((button) =&gt; {
+        data-bui-i18n-attr="aria-label:common.close; title:common.close"&gt;Close&lt;/button&gt;</code></pre><pre class="bui-docs-code" data-lang="javascript"><code>document.querySelectorAll('[data-locale-set]').forEach((button) =&gt; {
     button.addEventListener('click', () =&gt; {
         const code = button.dataset.localeSet;
         BUI.locale.use(code, { url: '../../assets/i18n/' + code + '.json' });

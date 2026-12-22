@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Landing - Baset-UI example</title>
+    <meta name="description" content="A landing page built only with Baset-UI components.">
+    <link rel="icon" href="data:,">
+    <!-- Landing example. Facts come from the repository and its documentation. No customer names, testimonials or statistics are invented. -->
+    <link rel="stylesheet" href="../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../assets/css/themes/ocean.css">
+    <style>
+        /* Page layout only. Every component comes from Baset-UI. Page classes use the ex- prefix. */
+        .ex-bar { position: sticky; inset-block-start: 0; z-index: 10; background: var(--bui-color-surface); border-block-end: 1px solid var(--bui-color-border); }
+        .ex-bar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bui-space-3); padding-block: var(--bui-space-3); }
+        .ex-brand { font-weight: 700; font-size: 1.125rem; color: var(--bui-color-text); text-decoration: none; }
+        .ex-nav { display: flex; flex-wrap: wrap; gap: var(--bui-space-3); margin-inline-start: var(--bui-space-3); }
+        .ex-nav a { color: var(--bui-color-text); text-decoration: none; padding-block: var(--bui-space-1); }
+        .ex-nav a:hover { text-decoration: underline; }
+        .ex-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
+        .ex-tools { display: flex; flex-wrap: wrap; gap: var(--bui-space-2); margin-inline-start: auto; }
+        .ex-section { padding-block: var(--bui-space-6); }
+        .ex-muted { color: var(--bui-color-text-muted); }
+        .ex-lead { font-size: 1.125rem; max-inline-size: 42rem; color: var(--bui-color-text-muted); }
+        .ex-footer { border-block-start: 1px solid var(--bui-color-border); padding-block: var(--bui-space-5); color: var(--bui-color-text-muted); }
+        .ex-footer a { color: inherit; }
+        .ex-code { direction: ltr; text-align: start; overflow-x: auto; margin: 0; padding: var(--bui-space-3); background: var(--bui-color-surface); border: 1px solid var(--bui-color-border); border-radius: var(--bui-radius-md); font-size: 0.875rem; }
+        .ex-hero { padding-block: var(--bui-space-6) var(--bui-space-5); }
+        .ex-hero h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; max-inline-size: 22ch; margin-block: var(--bui-space-3); }
+    </style>
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <a class="bui-visually-hidden-focusable" href="#main">Skip to content</a>
+    <header class="ex-bar">
+        <div class="bui-container ex-bar__inner">
+            <a class="ex-brand" href="landing.html">Baset-UI examples</a>
+            <nav class="ex-nav" aria-label="Examples"><a href="landing.html" aria-current="page">Landing</a><a href="dashboard.html">Dashboard</a><a href="form.html">Form</a></nav>
+            <div class="ex-tools" role="group" aria-label="Appearance">
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-theme">Theme: <span id="ex-theme-name">default</span></button>
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-mode" aria-pressed="false">Dark mode</button>
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-dir" aria-pressed="false">RTL</button>
+            </div>
+        </div>
+    </header>
+    <main id="main" tabindex="-1">
+        <section class="ex-section ex-hero" aria-labelledby="hero-title">
+            <div class="bui-container">
+                <p><span class="bui-badge bui-badge--subtle bui-badge--pill">In development</span></p>
+                <h1 id="hero-title">Build interfaces with plain CSS and JavaScript</h1>
+                <p class="ex-lead">Baset-UI is a component library that runs directly in the browser. There is no build step and no framework to adopt, and right-to-left layouts work from the first line.</p>
+                <div class="bui-d-flex bui-flex-wrap bui-gap-3 bui-mt-4">
+                    <a class="bui-btn bui-btn--lg" href="../documentation/getting-started/quick-start.html">Start with the Quick Start</a>
+                    <a class="bui-btn bui-btn--lg bui-btn--outline" href="../documentation/getting-started/introduction.html">Read the introduction</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="ex-section" aria-labelledby="facts-title">
+            <div class="bui-container">
+                <h2 id="facts-title">What you get</h2>
+                <div class="bui-row bui-row-cols-1 bui-row-cols-md-2 bui-row-cols-lg-4 bui-gap-0" style="row-gap: var(--bui-space-4)">
+                    <div class="bui-col"><article class="bui-card bui-card--outline"><div class="bui-card__body">
+                        <h3 class="bui-card__title">No build tools</h3>
+                        <p class="bui-card__text">Link one stylesheet and one script. The Core is plain CSS and a single JavaScript file that exposes only <code>BUI</code>.</p>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card bui-card--outline"><div class="bui-card__body">
+                        <h3 class="bui-card__title">RTL and LTR</h3>
+                        <p class="bui-card__text">Logical properties throughout. Use the direction button above to flip this page to right-to-left.</p>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card bui-card--outline"><div class="bui-card__body">
+                        <h3 class="bui-card__title">Themes and dark mode</h3>
+                        <p class="bui-card__text">Design tokens drive every color. A default and an ocean theme ship today, each in light and dark.</p>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card bui-card--outline"><div class="bui-card__body">
+                        <h3 class="bui-card__title">Three languages</h3>
+                        <p class="bui-card__text">English, Arabic and French message files share the same keys, and a test checks that they stay in step.</p>
+                    </div></article></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ex-section" aria-labelledby="components-title">
+            <div class="bui-container">
+                <h2 id="components-title">Components</h2>
+                <p class="ex-lead">Small components live in the Core. Larger ones are Extensions that you load only on the pages that need them.</p>
+                <div class="bui-row bui-row-cols-1 bui-row-cols-md-2 bui-gap-0" style="row-gap: var(--bui-space-4)">
+                    <div class="bui-col"><article class="bui-card"><div class="bui-card__body">
+                        <h3 class="bui-card__title">Forms</h3>
+                        <p class="bui-card__text">Input, Checkbox, Radio, Switch, Range, Select, Tags Input, Date Picker, Time Picker, File Upload and a Rich Text Editor.</p>
+                        <a class="bui-card__stretched-link" href="form.html">See the form example</a>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card"><div class="bui-card__body">
+                        <h3 class="bui-card__title">Data display</h3>
+                        <p class="bui-card__text">DataTable, Charts, Calendar, Maps, Card, List Group, Badge, Avatar and Progress.</p>
+                        <a class="bui-card__stretched-link" href="dashboard.html">See the dashboard example</a>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card"><div class="bui-card__body">
+                        <h3 class="bui-card__title">Overlays and feedback</h3>
+                        <p class="bui-card__text">Dialog, Drawer, Popover, Menu, Tooltip, Alert and Toast, on one positioning engine and one overlay manager.</p>
+                        <a class="bui-card__stretched-link" href="../documentation/components/dialog.html">Open the Dialog docs</a>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card"><div class="bui-card__body">
+                        <h3 class="bui-card__title">Media</h3>
+                        <p class="bui-card__text">Video Player controls, an Image Editor, and QR and barcode generators, all without external libraries.</p>
+                        <a class="bui-card__stretched-link" href="../documentation/components/video-player.html">Open the Video Player docs</a>
+                    </div></article></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ex-section" aria-labelledby="quick-title">
+            <div class="bui-container">
+                <div class="bui-row" style="row-gap: var(--bui-space-4)">
+                    <div class="bui-col-12 bui-col-lg-5">
+                        <h2 id="quick-title">Three lines to begin</h2>
+                        <p>Add the stylesheet and the script to any HTML page. Components configure themselves from <code>data-bui-*</code> attributes, or from JavaScript when you prefer.</p>
+                        <div class="bui-alert bui-alert--info" role="status">
+                            <i class="bui-icon-regular bui-icon-info bui-alert__icon" aria-hidden="true"></i>
+                            <div class="bui-alert__content"><p class="bui-alert__title">Pre-1.0</p><div class="bui-alert__description">The project is still in development, so APIs can change before a first release.</div></div>
+                        </div>
+                    </div>
+                    <div class="bui-col-12 bui-col-lg-7">
+<pre class="ex-code"><code>&lt;link rel="stylesheet" href="assets/css/baset-ui.css"&gt;
+
+&lt;button class="bui-btn"&gt;Save changes&lt;/button&gt;
+
+&lt;script src="assets/js/baset-ui.js"&gt;&lt;/script&gt;</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ex-section" aria-labelledby="faq-title">
+            <div class="bui-container">
+                <h2 id="faq-title">Questions</h2>
+                <div class="bui-accordion" data-bui-accordion>
+                    <div class="bui-accordion__item">
+                        <h3 class="bui-accordion__header"><button type="button" class="bui-accordion__button">Do I need Node.js or a bundler?</button></h3>
+                        <div class="bui-accordion__panel"><div class="bui-accordion__body">No. The files in <code>assets/</code> are served as they are. Node is only used by the maintainers for small checks, such as comparing translation keys.</div></div>
+                    </div>
+                    <div class="bui-accordion__item">
+                        <h3 class="bui-accordion__header"><button type="button" class="bui-accordion__button">How do I switch to right-to-left?</button></h3>
+                        <div class="bui-accordion__panel"><div class="bui-accordion__body">Set <code>dir="rtl"</code> on the <code>html</code> element. The library uses logical properties, so spacing, alignment and arrow keys follow the direction. The button in the header of this page does exactly that.</div></div>
+                    </div>
+                    <div class="bui-accordion__item">
+                        <h3 class="bui-accordion__header"><button type="button" class="bui-accordion__button">Which browsers are supported?</button></h3>
+                        <div class="bui-accordion__panel"><div class="bui-accordion__body">Current evergreen browsers. The Browser Support page lists each feature the code relies on, and says which browsers have not been tested.</div></div>
+                    </div>
+                    <div class="bui-accordion__item">
+                        <h3 class="bui-accordion__header"><button type="button" class="bui-accordion__button">Is it accessible?</button></h3>
+                        <div class="bui-accordion__panel"><div class="bui-accordion__body">Accessibility is a requirement for every component, with WCAG 2.2 AA as the target. Each component page documents its keyboard behavior and states what has not yet been checked with a screen reader.</div></div>
+                    </div>
+                </div>
+                <p class="bui-mt-4"><a class="bui-btn bui-btn--outline" href="../documentation/accessibility/guidelines.html">Accessibility guidelines</a></p>
+            </div>
+        </section>
+    </main>
+    <footer class="ex-footer">
+        <div class="bui-container">
+            <p class="bui-mb-0">An example page built with Baset-UI. <a href="../index.html">Documentation</a> &middot; <a href="https://github.com/AbdulbasetRS/Baset-UI">Source on GitHub</a></p>
+        </div>
+    </footer>
+
+    <script src="../assets/js/baset-ui.js"></script>
+    <script>
+        /* Appearance switches: BUI.theme for theme and mode, the dir attribute for direction. */
+        (function () {
+            var themeBtn = document.getElementById('ex-theme'), themeName = document.getElementById('ex-theme-name');
+            var modeBtn = document.getElementById('ex-mode'), dirBtn = document.getElementById('ex-dir');
+            var root = document.documentElement;
+            function sync() {
+                themeName.textContent = BUI.theme.get();
+                modeBtn.setAttribute('aria-pressed', String(BUI.theme.getMode() === 'dark'));
+                dirBtn.setAttribute('aria-pressed', String(root.getAttribute('dir') === 'rtl'));
+            }
+            themeBtn.addEventListener('click', function () { BUI.theme.set(BUI.theme.get() === 'ocean' ? 'default' : 'ocean'); });
+            modeBtn.addEventListener('click', function () { BUI.theme.toggleMode(); });
+            dirBtn.addEventListener('click', function () {
+                var next = root.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl';
+                root.setAttribute('dir', next);
+                try { localStorage.setItem('bui-dir', next); } catch (e) {}
+                sync();
+            });
+            document.addEventListener('bui:theme:change', sync);
+            sync();
+        })();
+
+        /* Nothing else to script: the accordion starts itself from data-bui-accordion. */
+    </script>
+</body>
+</html>

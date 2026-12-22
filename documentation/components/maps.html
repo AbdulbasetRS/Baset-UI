@@ -441,6 +441,7 @@ map.destroy();</code></pre>
     <script src="../../documentation/assets/js/docs.js"></script>
     <script src="../../documentation/assets/js/playground.js"></script>
     <script>
+        (function () {
         /* Prevents the "#" links inside a preview from jumping (documentation only). */
         document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.bui-docs-example__preview a[href="#"]'); if (a) e.preventDefault(); });
 
@@ -525,6 +526,7 @@ map.destroy();</code></pre>
             });
             document.getElementById('ex-api-fit').addEventListener('click', function () { api.fitBounds(); });
             document.getElementById('ex-api-clear').addEventListener('click', function () { api.clearMarkers(); });
+        })();
         })();
     </script>
 </body>

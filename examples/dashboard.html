@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard - Baset-UI example</title>
+    <meta name="description" content="A support desk dashboard built only with Baset-UI components, using clearly labelled sample data.">
+    <link rel="icon" href="data:,">
+    <!-- Dashboard example. FIXTURE: all figures and tickets are invented sample data, stated on the page itself. No network requests. -->
+    <link rel="stylesheet" href="../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../assets/css/extensions/baset-ui-charts.css">
+    <link rel="stylesheet" href="../assets/css/extensions/baset-ui-datatable.css">
+    <link rel="stylesheet" href="../assets/css/themes/ocean.css">
+    <style>
+        /* Page layout only. Every component comes from Baset-UI. Page classes use the ex- prefix. */
+        .ex-bar { position: sticky; inset-block-start: 0; z-index: 10; background: var(--bui-color-surface); border-block-end: 1px solid var(--bui-color-border); }
+        .ex-bar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bui-space-3); padding-block: var(--bui-space-3); }
+        .ex-brand { font-weight: 700; font-size: 1.125rem; color: var(--bui-color-text); text-decoration: none; }
+        .ex-nav { display: flex; flex-wrap: wrap; gap: var(--bui-space-3); margin-inline-start: var(--bui-space-3); }
+        .ex-nav a { color: var(--bui-color-text); text-decoration: none; padding-block: var(--bui-space-1); }
+        .ex-nav a:hover { text-decoration: underline; }
+        .ex-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
+        .ex-tools { display: flex; flex-wrap: wrap; gap: var(--bui-space-2); margin-inline-start: auto; }
+        .ex-section { padding-block: var(--bui-space-6); }
+        .ex-muted { color: var(--bui-color-text-muted); }
+        .ex-lead { font-size: 1.125rem; max-inline-size: 42rem; color: var(--bui-color-text-muted); }
+        .ex-footer { border-block-start: 1px solid var(--bui-color-border); padding-block: var(--bui-space-5); color: var(--bui-color-text-muted); }
+        .ex-footer a { color: inherit; }
+        .ex-code { direction: ltr; text-align: start; overflow-x: auto; margin: 0; padding: var(--bui-space-3); background: var(--bui-color-surface); border: 1px solid var(--bui-color-border); border-radius: var(--bui-radius-md); font-size: 0.875rem; }
+        .ex-figure { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-block: var(--bui-space-1) var(--bui-space-2); }
+    </style>
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <a class="bui-visually-hidden-focusable" href="#main">Skip to content</a>
+    <header class="ex-bar">
+        <div class="bui-container ex-bar__inner">
+            <a class="ex-brand" href="landing.html">Baset-UI examples</a>
+            <nav class="ex-nav" aria-label="Examples"><a href="landing.html">Landing</a><a href="dashboard.html" aria-current="page">Dashboard</a><a href="form.html">Form</a></nav>
+            <div class="ex-tools" role="group" aria-label="Appearance">
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-theme">Theme: <span id="ex-theme-name">default</span></button>
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-mode" aria-pressed="false">Dark mode</button>
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-dir" aria-pressed="false">RTL</button>
+            </div>
+        </div>
+    </header>
+    <main id="main" tabindex="-1">
+        <div class="bui-container ex-section">
+            <header class="bui-d-flex bui-flex-wrap bui-justify-between bui-items-center bui-gap-3 bui-mb-4">
+                <div>
+                    <h1 class="bui-mb-0">Support desk overview</h1>
+                    <p class="ex-muted bui-mb-0">Weeks 44 to 51, December 2026</p>
+                </div>
+                <button type="button" class="bui-btn bui-btn--outline" id="ex-refresh"><i class="bui-icon-regular bui-icon-arrows-clockwise" aria-hidden="true"></i> Refresh</button>
+            </header>
+
+            <div class="bui-alert bui-alert--info bui-mb-4" role="status">
+                <i class="bui-icon-regular bui-icon-info bui-alert__icon" aria-hidden="true"></i>
+                <div class="bui-alert__content"><p class="bui-alert__title">Sample data</p><div class="bui-alert__description">Every number and ticket on this page is invented to show the components. Nothing is loaded from a server, and Refresh only shows a notice.</div></div>
+            </div>
+
+            <section aria-labelledby="stats-title">
+                <h2 id="stats-title" class="bui-visually-hidden">Key figures</h2>
+                <div class="bui-row bui-row-cols-1 bui-row-cols-sm-2 bui-row-cols-lg-4 bui-gap-0" style="row-gap: var(--bui-space-4)">
+                    <div class="bui-col"><article class="bui-card"><div class="bui-card__body">
+                        <p class="bui-card__subtitle">Open tickets</p>
+                        <p class="ex-figure">128</p>
+                        <p class="bui-card__text"><span class="bui-badge bui-badge--subtle bui-badge--warning">12 urgent</span></p>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card"><div class="bui-card__body">
+                        <p class="bui-card__subtitle">Resolved this week</p>
+                        <p class="ex-figure">252</p>
+                        <p class="bui-card__text"><span class="bui-badge bui-badge--subtle bui-badge--success">Above opened (241)</span></p>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card"><div class="bui-card__body">
+                        <p class="bui-card__subtitle">Median first response</p>
+                        <p class="ex-figure">2 h 14 min</p>
+                        <p class="bui-card__text ex-muted">Target: under 4 hours</p>
+                    </div></article></div>
+                    <div class="bui-col"><article class="bui-card"><div class="bui-card__body">
+                        <p class="bui-card__subtitle" id="sla-label">Answered within target</p>
+                        <p class="ex-figure">94%</p>
+                        <div class="bui-progress bui-progress--success" role="progressbar" aria-labelledby="sla-label" aria-valuenow="94" aria-valuemin="0" aria-valuemax="100" style="--bui-progress-value: 94"><div class="bui-progress__bar"></div></div>
+                    </div></article></div>
+                </div>
+            </section>
+
+            <section class="bui-mt-5" aria-labelledby="charts-title">
+                <h2 id="charts-title" class="bui-visually-hidden">Trends</h2>
+                <div class="bui-row" style="row-gap: var(--bui-space-4)">
+                    <div class="bui-col-12 bui-col-lg-8"><article class="bui-card"><div class="bui-card__body">
+                        <h3 class="bui-card__title">Tickets per week</h3>
+                        <div data-bui-chart data-bui-type="line" aria-label="Tickets opened and resolved per week, weeks 44 to 51">
+<script type="application/json">
+{
+ "labels": [
+  "W44",
+  "W45",
+  "W46",
+  "W47",
+  "W48",
+  "W49",
+  "W50",
+  "W51"
+ ],
+ "series": [
+  {
+   "name": "Opened",
+   "values": [
+    212,
+    198,
+    236,
+    221,
+    247,
+    230,
+    258,
+    241
+   ]
+  },
+  {
+   "name": "Resolved",
+   "values": [
+    205,
+    201,
+    219,
+    226,
+    233,
+    238,
+    244,
+    252
+   ]
+  }
+ ]
+}
+</script>
+                        </div>
+                    </div></article></div>
+                    <div class="bui-col-12 bui-col-lg-4"><article class="bui-card"><div class="bui-card__body">
+                        <h3 class="bui-card__title">Tickets by channel</h3>
+                        <div data-bui-chart data-bui-type="donut" aria-label="Share of tickets by channel">
+<script type="application/json">
+{
+ "labels": [
+  "Web portal",
+  "Phone",
+  "Email",
+  "Chat"
+ ],
+ "series": [
+  {
+   "name": "Tickets",
+   "values": [
+    412,
+    268,
+    231,
+    181
+   ]
+  }
+ ]
+}
+</script>
+                        </div>
+                    </div></article></div>
+                </div>
+            </section>
+
+            <section class="bui-mt-5" aria-labelledby="tickets-title">
+                <h2 id="tickets-title">Tickets</h2>
+                <div class="bui-tabs" data-bui-tabs>
+                    <div class="bui-tabs__list" role="tablist" aria-label="Ticket status">
+                        <button type="button" class="bui-tabs__tab" role="tab">Open</button>
+                        <button type="button" class="bui-tabs__tab" role="tab">Recently resolved</button>
+                    </div>
+                    <div class="bui-tabs__panel" role="tabpanel">
+<table data-bui-datatable data-bui-searchable data-bui-selectable data-bui-per-page="5" data-bui-label="Open tickets">
+<caption>Open tickets (sample rows)</caption>
+<thead><tr><th data-bui-key="id" data-bui-sortable>Ticket</th><th data-bui-key="subject" data-bui-sortable>Subject</th><th data-bui-key="priority" data-bui-sortable>Priority</th><th data-bui-key="channel" data-bui-sortable>Channel</th><th data-bui-key="date" data-bui-sortable data-bui-type="date">Opened</th></tr></thead>
+<tbody>
+<tr><td>T-1042</td><td>Cannot reset account password</td><td>Urgent</td><td>Web portal</td><td>2026-12-18</td></tr>
+<tr><td>T-1041</td><td>Receipt shows the wrong amount</td><td>High</td><td>Email</td><td>2026-12-18</td></tr>
+<tr><td>T-1039</td><td>Request to change registered address</td><td>Normal</td><td>Phone</td><td>2026-12-17</td></tr>
+<tr><td>T-1037</td><td>Page fails to load on mobile</td><td>High</td><td>Chat</td><td>2026-12-17</td></tr>
+<tr><td>T-1034</td><td>How do I download my certificate?</td><td>Low</td><td>Web portal</td><td>2026-12-16</td></tr>
+<tr><td>T-1032</td><td>Duplicate charge on the same service</td><td>Urgent</td><td>Email</td><td>2026-12-16</td></tr>
+<tr><td>T-1029</td><td>Update contact phone number</td><td>Low</td><td>Phone</td><td>2026-12-15</td></tr>
+<tr><td>T-1026</td><td>Missing confirmation email</td><td>Normal</td><td>Chat</td><td>2026-12-15</td></tr>
+<tr><td>T-1021</td><td>Cannot attach a PDF to my request</td><td>Normal</td><td>Web portal</td><td>2026-12-14</td></tr>
+<tr><td>T-1018</td><td>Language of notifications is wrong</td><td>Low</td><td>Email</td><td>2026-12-13</td></tr>
+</tbody>
+</table>
+                    </div>
+                    <div class="bui-tabs__panel" role="tabpanel">
+<table data-bui-datatable data-bui-searchable data-bui-selectable data-bui-per-page="5" data-bui-label="Recently resolved tickets">
+<caption>Recently resolved tickets (sample rows)</caption>
+<thead><tr><th data-bui-key="id" data-bui-sortable>Ticket</th><th data-bui-key="subject" data-bui-sortable>Subject</th><th data-bui-key="priority" data-bui-sortable>Priority</th><th data-bui-key="channel" data-bui-sortable>Channel</th><th data-bui-key="date" data-bui-sortable data-bui-type="date">Opened</th></tr></thead>
+<tbody>
+<tr><td>T-1040</td><td>Appointment time changed by mistake</td><td>Normal</td><td>Phone</td><td>2026-12-18</td></tr>
+<tr><td>T-1038</td><td>Unable to sign in with a new device</td><td>High</td><td>Web portal</td><td>2026-12-17</td></tr>
+<tr><td>T-1036</td><td>Invoice request for last quarter</td><td>Low</td><td>Email</td><td>2026-12-17</td></tr>
+<tr><td>T-1035</td><td>Form rejects a valid phone number</td><td>High</td><td>Chat</td><td>2026-12-16</td></tr>
+<tr><td>T-1033</td><td>Change the name on a record</td><td>Normal</td><td>Phone</td><td>2026-12-16</td></tr>
+<tr><td>T-1031</td><td>Where is my payment receipt?</td><td>Low</td><td>Web portal</td><td>2026-12-15</td></tr>
+<tr><td>T-1030</td><td>Two-step verification code not arriving</td><td>Urgent</td><td>Email</td><td>2026-12-15</td></tr>
+<tr><td>T-1027</td><td>Request status page shows an old state</td><td>Normal</td><td>Chat</td><td>2026-12-14</td></tr>
+</tbody>
+</table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer class="ex-footer">
+        <div class="bui-container">
+            <p class="bui-mb-0">An example page built with Baset-UI. <a href="../index.html">Documentation</a> &middot; <a href="https://github.com/AbdulbasetRS/Baset-UI">Source on GitHub</a></p>
+        </div>
+    </footer>
+
+    <script src="../assets/js/baset-ui.js"></script>
+    <script src="../assets/js/extensions/baset-ui-charts.js"></script>
+    <script src="../assets/js/extensions/baset-ui-datatable.js"></script>
+    <script>
+        /* Appearance switches: BUI.theme for theme and mode, the dir attribute for direction. */
+        (function () {
+            var themeBtn = document.getElementById('ex-theme'), themeName = document.getElementById('ex-theme-name');
+            var modeBtn = document.getElementById('ex-mode'), dirBtn = document.getElementById('ex-dir');
+            var root = document.documentElement;
+            function sync() {
+                themeName.textContent = BUI.theme.get();
+                modeBtn.setAttribute('aria-pressed', String(BUI.theme.getMode() === 'dark'));
+                dirBtn.setAttribute('aria-pressed', String(root.getAttribute('dir') === 'rtl'));
+            }
+            themeBtn.addEventListener('click', function () { BUI.theme.set(BUI.theme.get() === 'ocean' ? 'default' : 'ocean'); });
+            modeBtn.addEventListener('click', function () { BUI.theme.toggleMode(); });
+            dirBtn.addEventListener('click', function () {
+                var next = root.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl';
+                root.setAttribute('dir', next);
+                try { localStorage.setItem('bui-dir', next); } catch (e) {}
+                sync();
+            });
+            document.addEventListener('bui:theme:change', sync);
+            sync();
+        })();
+
+        document.getElementById('ex-refresh').addEventListener('click', function () {
+            BUI.toast.info({ title: 'No server in this example', message: 'The figures are sample data, so there is nothing to refresh.' });
+        });
+    </script>
+</body>
+</html>

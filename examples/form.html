@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Form - Baset-UI example</title>
+    <meta name="description" content="A callback request form built only with Baset-UI form components, with browser validation.">
+    <link rel="icon" href="data:,">
+    <!-- Form example. FIXTURE: no data is sent anywhere; the success summary is built from what the visitor typed. -->
+    <link rel="stylesheet" href="../assets/css/baset-ui.css">
+    <link rel="stylesheet" href="../assets/css/extensions/baset-ui-icons.css">
+    <link rel="stylesheet" href="../assets/css/extensions/baset-ui-datetime.css">
+    <link rel="stylesheet" href="../assets/css/extensions/baset-ui-tags.css">
+    <link rel="stylesheet" href="../assets/css/extensions/baset-ui-upload.css">
+    <link rel="stylesheet" href="../assets/css/themes/ocean.css">
+    <style>
+        /* Page layout only. Every component comes from Baset-UI. Page classes use the ex- prefix. */
+        .ex-bar { position: sticky; inset-block-start: 0; z-index: 10; background: var(--bui-color-surface); border-block-end: 1px solid var(--bui-color-border); }
+        .ex-bar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bui-space-3); padding-block: var(--bui-space-3); }
+        .ex-brand { font-weight: 700; font-size: 1.125rem; color: var(--bui-color-text); text-decoration: none; }
+        .ex-nav { display: flex; flex-wrap: wrap; gap: var(--bui-space-3); margin-inline-start: var(--bui-space-3); }
+        .ex-nav a { color: var(--bui-color-text); text-decoration: none; padding-block: var(--bui-space-1); }
+        .ex-nav a:hover { text-decoration: underline; }
+        .ex-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
+        .ex-tools { display: flex; flex-wrap: wrap; gap: var(--bui-space-2); margin-inline-start: auto; }
+        .ex-section { padding-block: var(--bui-space-6); }
+        .ex-muted { color: var(--bui-color-text-muted); }
+        .ex-lead { font-size: 1.125rem; max-inline-size: 42rem; color: var(--bui-color-text-muted); }
+        .ex-footer { border-block-start: 1px solid var(--bui-color-border); padding-block: var(--bui-space-5); color: var(--bui-color-text-muted); }
+        .ex-footer a { color: inherit; }
+        .ex-code { direction: ltr; text-align: start; overflow-x: auto; margin: 0; padding: var(--bui-space-3); background: var(--bui-color-surface); border: 1px solid var(--bui-color-border); border-radius: var(--bui-radius-md); font-size: 0.875rem; }
+        /* No extra rules needed. */
+    </style>
+    <script>
+        /* Prevents a flash of the wrong theme or mode. Same keys as BUI.theme (bui-theme, bui-mode). */
+        (function () {
+            var d = document.documentElement, t = null, m = null, r = null;
+            try { t = localStorage.getItem('bui-theme'); m = localStorage.getItem('bui-mode'); r = localStorage.getItem('bui-dir'); } catch (e) {}
+            if (t && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(t)) d.setAttribute('data-bui-theme', t);
+            if (m !== 'light' && m !== 'dark') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            d.setAttribute('data-bui-mode', m);
+            if (r === 'rtl' || r === 'ltr') d.setAttribute('dir', r);
+        })();
+    </script>
+</head>
+<body>
+    <a class="bui-visually-hidden-focusable" href="#main">Skip to content</a>
+    <header class="ex-bar">
+        <div class="bui-container ex-bar__inner">
+            <a class="ex-brand" href="landing.html">Baset-UI examples</a>
+            <nav class="ex-nav" aria-label="Examples"><a href="landing.html">Landing</a><a href="dashboard.html">Dashboard</a><a href="form.html" aria-current="page">Form</a></nav>
+            <div class="ex-tools" role="group" aria-label="Appearance">
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-theme">Theme: <span id="ex-theme-name">default</span></button>
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-mode" aria-pressed="false">Dark mode</button>
+                <button type="button" class="bui-btn bui-btn--outline bui-btn--secondary bui-btn--sm" id="ex-dir" aria-pressed="false">RTL</button>
+            </div>
+        </div>
+    </header>
+    <main id="main" tabindex="-1">
+        <div class="bui-container ex-section">
+            <div class="bui-row">
+                <div class="bui-col-12 bui-col-lg-8 bui-mx-auto">
+                    <h1>Request a callback</h1>
+                    <p class="ex-lead">Tell the support team what you need and when it suits you. Fields marked as required must be filled before the form can be sent.</p>
+
+                    <div class="bui-alert bui-alert--info bui-mb-4" role="note">
+                        <i class="bui-icon-regular bui-icon-info bui-alert__icon" aria-hidden="true"></i>
+                        <div class="bui-alert__content"><p class="bui-alert__title">Demonstration only</p><div class="bui-alert__description">This form validates in the browser and then shows a summary. It does not send your answers anywhere, and uploaded files stay on your device.</div></div>
+                    </div>
+
+                    <div id="ex-result" tabindex="-1" aria-live="polite"></div>
+
+                    <form id="ex-form" novalidate>
+                        <fieldset class="bui-form-fieldset">
+                            <legend class="bui-form-legend">About you</legend>
+                            <div class="bui-form-group">
+                                <label class="bui-form-label bui-form-label--required" for="f-name">Full name</label>
+                                <input class="bui-input" id="f-name" name="name" type="text" autocomplete="name" required minlength="3">
+                            </div>
+                            <div class="bui-form-group">
+                                <label class="bui-form-label bui-form-label--required" for="f-email">Email</label>
+                                <input class="bui-input" id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-help">
+                                <div class="bui-form-text" id="f-email-help">We use it only to confirm the time of the call.</div>
+                            </div>
+                            <div class="bui-form-group">
+                                <label class="bui-form-label" for="f-phone">Phone</label>
+                                <input class="bui-input" id="f-phone" name="phone" type="tel" autocomplete="tel" dir="auto" inputmode="tel" pattern="[0-9+ ()\-]{7,20}" aria-describedby="f-phone-help">
+                                <div class="bui-form-text" id="f-phone-help">Digits, spaces, plus sign and brackets. Optional.</div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="bui-form-fieldset bui-mt-4">
+                            <legend class="bui-form-legend">Your request</legend>
+                            <div class="bui-form-group">
+                                <label class="bui-form-label bui-form-label--required" for="f-dept">Department</label>
+                                <select id="f-dept" name="department" required data-bui-select>
+                                    <option value="">Choose a department</option>
+                                    <option value="accounts">Accounts and billing</option>
+                                    <option value="technical">Technical problems</option>
+                                    <option value="records">Records and certificates</option>
+                                    <option value="other">Something else</option>
+                                </select>
+                            </div>
+                            <div class="bui-form-group">
+                                <label class="bui-form-label" for="f-topics">Topics</label>
+                                <input type="text" id="f-topics" name="topics" data-bui-tags data-bui-max="5" placeholder="Type a topic and press Enter" aria-describedby="f-topics-help">
+                                <div class="bui-form-text" id="f-topics-help">Up to five short keywords.</div>
+                            </div>
+                            <div class="bui-form-group">
+                                <span class="bui-form-label" id="f-prio-label">Priority</span>
+                                <div role="radiogroup" aria-labelledby="f-prio-label">
+                                    <div class="bui-radio bui-radio--inline"><input class="bui-radio__input" type="radio" name="priority" id="f-prio-n" value="Normal" checked><label class="bui-radio__label" for="f-prio-n">Normal</label></div>
+                                    <div class="bui-radio bui-radio--inline"><input class="bui-radio__input" type="radio" name="priority" id="f-prio-h" value="High"><label class="bui-radio__label" for="f-prio-h">High</label></div>
+                                    <div class="bui-radio bui-radio--inline"><input class="bui-radio__input" type="radio" name="priority" id="f-prio-u" value="Urgent"><label class="bui-radio__label" for="f-prio-u">Urgent</label></div>
+                                </div>
+                            </div>
+                            <div class="bui-form-group">
+                                <label class="bui-form-label bui-form-label--required" for="f-details">What happened?</label>
+                                <textarea class="bui-input" id="f-details" name="details" rows="5" required minlength="20" aria-describedby="f-details-help"></textarea>
+                                <div class="bui-form-text" id="f-details-help">At least 20 characters, so the agent can prepare.</div>
+                            </div>
+                            <div class="bui-form-group">
+                                <span class="bui-form-label" id="f-files-label">Attachments</span>
+                                <div data-bui-upload data-bui-max-files="3" aria-labelledby="f-files-label"><input type="file" name="attachments" multiple aria-label="Attachments"></div>
+                                <div class="bui-form-text">Up to three files. Files are checked in the browser only; a server must check them again.</div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="bui-form-fieldset bui-mt-4">
+                            <legend class="bui-form-legend">When should we call?</legend>
+                            <div class="bui-row" style="row-gap: var(--bui-space-3)">
+                                <div class="bui-col-12 bui-col-md-6"><div class="bui-form-group">
+                                    <label class="bui-form-label bui-form-label--required" for="f-date">Preferred date</label>
+                                    <input class="bui-input" id="f-date" name="date" required data-bui-date-picker data-bui-clearable>
+                                </div></div>
+                                <div class="bui-col-12 bui-col-md-6"><div class="bui-form-group">
+                                    <label class="bui-form-label" for="f-time">Preferred time</label>
+                                    <input class="bui-input" id="f-time" name="time" data-bui-time-picker data-bui-minute-step="15" data-bui-clearable>
+                                </div></div>
+                            </div>
+                        </fieldset>
+
+                        <div class="bui-mt-4">
+                            <div class="bui-switch"><input class="bui-switch__input" type="checkbox" role="switch" id="f-sms" name="sms"><label class="bui-switch__label" for="f-sms">Send me a text message before the call</label></div>
+                        </div>
+                        <div class="bui-form-group bui-mt-3">
+                            <div class="bui-checkbox"><input class="bui-checkbox__input" type="checkbox" id="f-terms" name="terms" required><label class="bui-checkbox__label" for="f-terms">I agree that the team may call me about this request</label></div>
+                        </div>
+
+                        <div class="bui-d-flex bui-flex-wrap bui-gap-3 bui-mt-4">
+                            <button type="submit" class="bui-btn">Send request</button>
+                            <button type="reset" class="bui-btn bui-btn--outline bui-btn--secondary">Clear the form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer class="ex-footer">
+        <div class="bui-container">
+            <p class="bui-mb-0">An example page built with Baset-UI. <a href="../index.html">Documentation</a> &middot; <a href="https://github.com/AbdulbasetRS/Baset-UI">Source on GitHub</a></p>
+        </div>
+    </footer>
+
+    <script src="../assets/js/baset-ui.js"></script>
+    <script src="../assets/js/extensions/baset-ui-datetime.js"></script>
+    <script src="../assets/js/extensions/baset-ui-tags.js"></script>
+    <script src="../assets/js/extensions/baset-ui-upload.js"></script>
+    <script>
+        /* Appearance switches: BUI.theme for theme and mode, the dir attribute for direction. */
+        (function () {
+            var themeBtn = document.getElementById('ex-theme'), themeName = document.getElementById('ex-theme-name');
+            var modeBtn = document.getElementById('ex-mode'), dirBtn = document.getElementById('ex-dir');
+            var root = document.documentElement;
+            function sync() {
+                themeName.textContent = BUI.theme.get();
+                modeBtn.setAttribute('aria-pressed', String(BUI.theme.getMode() === 'dark'));
+                dirBtn.setAttribute('aria-pressed', String(root.getAttribute('dir') === 'rtl'));
+            }
+            themeBtn.addEventListener('click', function () { BUI.theme.set(BUI.theme.get() === 'ocean' ? 'default' : 'ocean'); });
+            modeBtn.addEventListener('click', function () { BUI.theme.toggleMode(); });
+            dirBtn.addEventListener('click', function () {
+                var next = root.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl';
+                root.setAttribute('dir', next);
+                try { localStorage.setItem('bui-dir', next); } catch (e) {}
+                sync();
+            });
+            document.addEventListener('bui:theme:change', sync);
+            sync();
+        })();
+
+        /* Validation uses the browser's Constraint Validation API. The page only adds the visible message and aria-invalid. */
+        (function () {
+            var form = document.getElementById('ex-form');
+            var result = document.getElementById('ex-result');
+            var fields = form.querySelectorAll('input[required], textarea[required], select[required], #f-phone');
+
+            function groupOf(el) { return el.closest('.bui-form-group'); }
+            function clearError(el) {
+                el.classList.remove('is-invalid');
+                el.removeAttribute('aria-invalid');
+                var msg = document.getElementById(el.id + '-error');
+                if (msg) {
+                    var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (i) { return i && i !== msg.id; });
+                    if (ids.length) el.setAttribute('aria-describedby', ids.join(' ')); else el.removeAttribute('aria-describedby');
+                    msg.remove();
+                }
+            }
+            function showError(el) {
+                clearError(el);
+                var msg = document.createElement('div');
+                msg.className = 'bui-form-text bui-form-text--error';
+                msg.id = el.id + '-error';
+                msg.textContent = el.validationMessage;
+                groupOf(el).appendChild(msg);
+                el.classList.add('is-invalid');
+                el.setAttribute('aria-invalid', 'true');
+                el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + msg.id).trim());
+            }
+            function focusTarget(el) {
+                /* Enhanced fields keep the native control hidden, so focus the visible control next to it. */
+                var host = el.closest('.bui-select, .bui-picker');
+                return host ? (host.querySelector('[role="combobox"], .bui-picker__input') || el) : el;
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var first = null;
+                fields.forEach(function (el) {
+                    if (el.checkValidity()) { clearError(el); } else { showError(el); if (!first) first = el; }
+                });
+                if (first) {
+                    result.innerHTML = '';
+                    focusTarget(first).focus();
+                    BUI.toast.warning({ title: 'Please check the form', message: 'Some fields need your attention.' });
+                    return;
+                }
+                var data = new FormData(form), rows = [
+                    ['Name', data.get('name')], ['Email', data.get('email')], ['Department', form.elements.department.selectedOptions[0].textContent],
+                    ['Priority', data.get('priority')], ['Date', data.get('date')], ['Time', data.get('time') || 'Any time']
+                ];
+                var topics = data.get('topics');
+                if (topics) rows.push(['Topics', topics]);
+                var files = form.elements.attachments && form.elements.attachments.files ? form.elements.attachments.files.length : 0;
+                rows.push(['Attachments', files ? files + (files === 1 ? ' file' : ' files') : 'None']);
+                var box = document.createElement('div');
+                box.className = 'bui-alert bui-alert--success bui-mb-4';
+                box.setAttribute('role', 'status');
+                var ico = document.createElement('i'); ico.className = 'bui-icon-regular bui-icon-check-circle bui-alert__icon'; ico.setAttribute('aria-hidden', 'true');
+                var content = document.createElement('div'); content.className = 'bui-alert__content';
+                var title = document.createElement('p'); title.className = 'bui-alert__title'; title.textContent = 'Request ready to send';
+                var desc = document.createElement('div'); desc.className = 'bui-alert__description';
+                var dl = document.createElement('dl'); dl.className = 'bui-mb-0';
+                rows.forEach(function (r) {
+                    var dt = document.createElement('dt'), dd = document.createElement('dd');
+                    dt.textContent = r[0]; dd.textContent = r[1]; dd.style.marginInlineStart = '0'; dl.appendChild(dt); dl.appendChild(dd);
+                });
+                desc.appendChild(dl); content.appendChild(title); content.appendChild(desc); box.appendChild(ico); box.appendChild(content);
+                result.innerHTML = ''; result.appendChild(box); result.focus();
+                BUI.toast.success({ title: 'Validated', message: 'Nothing was sent: this is a demonstration.' });
+            });
+
+            fields.forEach(function (el) {
+                ['input', 'change'].forEach(function (ev) { el.addEventListener(ev, function () { if (el.classList.contains('is-invalid') && el.checkValidity()) clearError(el); }); });
+            });
+            form.addEventListener('reset', function () {
+                result.innerHTML = '';
+                fields.forEach(clearError);
+            });
+        })();
+    </script>
+</body>
+</html>

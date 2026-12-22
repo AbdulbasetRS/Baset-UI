@@ -319,6 +319,7 @@ document.getElementById('paginate-demo').textContent = lines.join('\n');</code><
     <script src="../../assets/js/baset-ui.js"></script>
 
     <script>
+        (function () {
 var cases = [
     { total: 95, perPage: 10, page: 1 },
     { total: 95, perPage: 10, page: 5 },
@@ -335,6 +336,7 @@ var lines = cases.map(function (options) {
     return JSON.stringify(options) + '\n  ' + shown.join(' ') + '   (pages: ' + model.totalPages + ', items ' + model.from + '-' + model.to + ')';
 });
 document.getElementById('paginate-demo').textContent = lines.join('\n');
+        })();
     </script>
     <script src="../../documentation/assets/js/nav.js"></script>
     <script src="../../documentation/assets/js/docs.js"></script>
@@ -374,6 +376,7 @@ document.getElementById('paginate-demo').textContent = lines.join('\n');
         })();
     </script>
     <script>
+        (function () {
 /* Fixture: 95 generated sample items, not real data. */
 var sampleItems = [];
 for (var i = 1; i <= 95; i++) { sampleItems.push('Sample item ' + i); }
@@ -394,6 +397,7 @@ function showPage(page) {
 
 showPage(1);
 BUI.pagination('#ex-results-pagination', { total: sampleItems.length, perPage: 5, onChange: showPage });
+        })();
     </script>
 </body>
 </html>

@@ -381,6 +381,7 @@ if (result.ok) console.log(result.version, result.mode, result.mask, result.size
     <script src="../../documentation/assets/js/docs.js"></script>
     <script src="../../documentation/assets/js/playground.js"></script>
     <script>
+        (function () {
         /* Docs only: a sample logo made here (a rounded square with a letter), used by the examples and by the playground preview. */
         var DOCS_LOGO = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0d6efd"/><path d="M32 24h22a14 14 0 0 1 5 27 16 16 0 0 1-6 29H32z" fill="#fff"/></svg>');
         (function () {
@@ -388,8 +389,7 @@ if (result.ok) console.log(result.version, result.mode, result.mask, result.size
             var example = document.getElementById('docs-logo-example');
             if (example) example.setAttribute('data-bui-logo', DOCS_LOGO);
         })();
-    </script>
-    <script>
+
         /* The two playgrounds. The preview is the real component. */
         (function () {
             function setPreviewLogo(frame) {
@@ -468,6 +468,7 @@ if (result.ok) console.log(result.version, result.mode, result.mask, result.size
                 beforeRender: function (frame) { BUI.destroy(frame); },
                 afterRender: function (frame) { BUI.init(frame); }
             });
+        })();
         })();
     </script>
 </body>

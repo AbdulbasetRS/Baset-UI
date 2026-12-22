@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### Added (Task 32: المراجعة الشاملة، الإصدار معلّق)
+- **الإصدار 1.0.0 معلّق بقرار المالك بانتظار مهمة تحديث التصميم:** لم يُرفع رقم الإصدار (يبقى `0.0.0-foundation` في الترويسات و`BUI.version` والـ Footer)، ولم يُجهَّز وسم، ولا يوجد مدخل CHANGELOG نهائي لإصدار. هذا المدخل تحت `[Unreleased]` فقط.
+- **أمثلة تطبيقية (`examples/`):** `landing.html` و`dashboard.html` و`form.html`، مبنية بمكونات المكتبة فقط، مستقلة وتعمل من `file://` ومن http. Landing محتواه حقائق من المستودع (بلا إحصاءات أو شهادات). Dashboard بيانات عينة **معلنة** في الصفحة (Charts وDataTable وTabs وProgress). Form يتحقق بـ Constraint Validation الأصلي ولا يرسل شيئاً (معلن). أزيل `.gitkeep` من `examples/`.
+- **مسودة `RELEASE_NOTES.md`** في الجذر (للصق فقط بعد الاعتماد، بدون رقم إصدار ولا قائمة وسم).
+- **اختبارات المراجعة (Chromium فقط، خارج المستودع):** مصفوفة 71 صفحة x ثيمان x وضعان x اتجاهان x 8 عروض (320 إلى 1920) = 4,544 فحصاً بلا Horizontal Overflow ولا أخطاء Console ولا 404؛ الأمثلة 192 فحصاً بالمعيار نفسه؛ التباين المحسوب لكل نص ظاهر (4 تركيبات): صفر ملاحظات بعد الإصلاح أدناه؛ تنقل الكيبورد حتى 200 نقطة تركيز لكل صفحة (7,547 نقطة): لا فخاخ ولا عنصر بلا مؤشر تركيز؛ فحص هيكلي (أسماء العناصر وتكرار المعرفات وترتيب العناوين و`lang` و`main`)؛ الروابط الداخلية (96 ملف HTML، صفر مكسور)؛ Globals (المكتبة بكل Extensions وLeaflet تضيف `BUI` فقط)؛ `node --check` وJSON وi18n (304 مفتاحاً) وفحص الأيقونات؛ لا Emojis.
+
+### Fixed (Task 32)
+- **List Group وStretched Link في صفحات التوثيق:** قاعدة `.bui-docs-content a` كانت تطغى على ألوان المكونين داخل المعاينات (نص العنصر النشط بلون خلفيته، نسبة 1:1، ورابط بطاقة Solid أزرق بدل الأبيض). ضُيّقت إلى `a:not([class*="bui-"])` في `docs.css` (docs فقط، لا تأثير على المكتبة).
+- **Internationalization:** زر Close التوضيحي كان بلا نص ولا اسم وصولي قبل تحميل أي لغة؛ أُضيف النص الاحتياطي `Close` للمعاينة والكود المعروض.
+- **Globals في صفحات التوثيق:** سكربتات Accordion وPagination وMaps وQR & Barcode كانت تسرب متغيرات؛ غُلفت بـ IIFE (دُمج سكربتا QR لأنهما يتشاركان `DOCS_LOGO`) بلا تغيير سلوك.
+
 ### Added (Task 31: Get Started والصفحات الشاملة)
 - **صفحات توثيق جديدة (11) بلا مكونات ولا ميزات جديدة:** `documentation/getting-started/` (Introduction وInstallation وQuick Start وDownload وBrowser Support)، `documentation/accessibility/` (Guidelines وKeyboard Navigation)، `documentation/extensions/overview.html`، `documentation/development/` (Changelog وContributing). كلها مفعلة في `nav.js` (لم يبق في الـ Sidebar أي عنصر بلا صفحة: 70 عنصراً) وبقالب الصفحة (`data-root="../../"`). صفحات غير Components فلا تتبع الأقسام الثمانية (الاستثناء الموثق في COMPONENT_DOCUMENTATION.md).
 - **Quick Start:** صفحة كاملة (مبنية على Container وAlert وCard وForm Group وButton وDialog المفتوح من HTML وToast وتبديل الوضع)، والكود المعروض هو الملف المختبر نفسه حرفياً (مستخرج من الصفحة وشُغّل من مجلد نظيف فيه ثلاثة ملفات مكتبة فقط).

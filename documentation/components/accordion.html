@@ -629,6 +629,7 @@ document.getElementById('ex-api-toggle-2').addEventListener('click', function ()
         })();
     </script>
     <script>
+        (function () {
 var accordion = BUI.accordion('#ex-api-accordion', { multiple: true });
 var log = document.getElementById('ex-api-log');
 ['beforeopen', 'open', 'beforeclose', 'close'].forEach(function (name) {
@@ -639,6 +640,7 @@ var log = document.getElementById('ex-api-log');
 document.getElementById('ex-api-open-all').addEventListener('click', function () { accordion.openAll(); });
 document.getElementById('ex-api-close-all').addEventListener('click', function () { accordion.closeAll(); });
 document.getElementById('ex-api-toggle-2').addEventListener('click', function () { accordion.toggle(1); });
+        })();
     </script>
 </body>
 </html>

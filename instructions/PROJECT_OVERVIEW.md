@@ -54,3 +54,6 @@
 
 ## Task 31
 أُضيفت الصفحات الشاملة لموقع التوثيق: Get Started (Introduction وInstallation وQuick Start وDownload وBrowser Support)، Accessibility (Guidelines وKeyboard Navigation)، Extensions Overview، Development (Changelog وContributing)، ومحتوى الصفحة الرئيسية. صُححت صفحات JavaScript وAdvanced لتطابق الكود (api-reference يغطي كل مفتاح من `BUI`). لا مكونات جديدة. الإصدار ما زال `0.0.0-foundation` ولا يوجد Release.
+
+## Task 32
+مراجعة شاملة (انحدار وتباين وكيبورد وروابط وGlobals) مع إصلاح ثلاثة عيوب في صفحات التوثيق، وثلاثة أمثلة تطبيقية في `examples/`، ومسودة `RELEASE_NOTES.md`. **لم يُرفع الإصدار ولم يُجهَّز وسم:** الإصدار الأول معلّق بقرار المالك بانتظار مهمة تحديث التصميم، والنسخة ما زالت `0.0.0-foundation`.
