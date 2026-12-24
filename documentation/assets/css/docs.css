@@ -439,3 +439,18 @@ pre.bui-docs-code code { font: inherit; }
 @media (min-width: 992px) {
     .bui-docs-icon-tools { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.5fr); align-items: end; }
 }
+
+/* Design refresh: the documentation shell follows the library surfaces, type scale and radii. */
+.bui-docs-navbar { box-shadow: var(--bui-shadow-xs); }
+.bui-docs-sidebar { background: var(--bui-color-surface); }
+.bui-docs-nav-link { border-radius: var(--bui-radius-sm); transition: background-color var(--bui-duration-fast) var(--bui-easing-standard); }
+.bui-docs-sidebar a.bui-docs-nav-link:hover { background: var(--bui-color-neutral-100); }
+.bui-docs-nav-link[aria-current="page"], .bui-docs-sidebar a.bui-docs-nav-link[aria-current="page"]:hover { background: var(--bui-color-primary-subtle); color: var(--bui-color-primary-hover); font-weight: var(--bui-font-weight-semibold); }
+.bui-docs-content h2 { font-size: var(--bui-font-size-xl); }
+.bui-docs-content h3 { font-size: var(--bui-font-size-base); }
+.bui-docs-lead { font-size: var(--bui-font-size-base); }
+.bui-docs-example, .bui-docs-codeblock, .bui-docs-pagenav__link { border-radius: var(--bui-radius-lg); }
+.bui-docs-example { box-shadow: var(--bui-shadow-xs); }
+.bui-docs-table th { font-weight: var(--bui-font-weight-medium); color: var(--bui-color-text-muted); }
+.bui-docs-table th, .bui-docs-table td { border-inline-width: 0; padding-block: calc(var(--bui-space-2) + var(--bui-space-1)); }
+.bui-docs-pagenav__label { text-transform: none; letter-spacing: normal; }

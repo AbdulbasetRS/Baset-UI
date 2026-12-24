@@ -147,6 +147,7 @@ BUI.theme.set('default');</code></pre>
 
 <section class="bui-docs-section" aria-labelledby="create-theme">
 <h2 id="create-theme">Create a theme</h2>
+<p>A theme that changes the neutral colors also needs <code>--bui-color-raised</code> in both modes: it is the background of cards, menus, popovers and dialogs.</p>
 <ol>
 <li>Create <code>assets/css/themes/{name}.css</code>.</li>
 <li>Define the Light tokens under <code>[data-bui-theme="{name}"]</code>. Do not use <code>:root</code>, so the theme works on any element.</li>

@@ -11,16 +11,16 @@
 [data-bui-mode],
 [data-bui-theme] {
     --bui-datatable-cell-padding-x: var(--bui-space-3);
-    --bui-datatable-cell-padding-y: var(--bui-space-2);
+    --bui-datatable-cell-padding-y: calc(var(--bui-space-2) + var(--bui-space-1));
     --bui-datatable-cell-padding-x-sm: var(--bui-space-2);
-    --bui-datatable-cell-padding-y-sm: var(--bui-space-1);
+    --bui-datatable-cell-padding-y-sm: var(--bui-space-2);
     --bui-datatable-cell-padding-x-lg: var(--bui-space-4);
     --bui-datatable-cell-padding-y-lg: var(--bui-space-3);
-    --bui-datatable-radius: var(--bui-radius-md);
+    --bui-datatable-radius: var(--bui-radius-lg);
     --bui-datatable-border-color: var(--bui-color-border);
     --bui-datatable-header-bg: var(--bui-color-surface);
-    --bui-datatable-header-color: var(--bui-color-text);
-    --bui-datatable-bg: var(--bui-color-bg);
+    --bui-datatable-header-color: var(--bui-color-text-muted);
+    --bui-datatable-bg: var(--bui-color-raised);
     --bui-datatable-color: var(--bui-color-text);
     --bui-datatable-muted-color: var(--bui-color-text-muted);
     --bui-datatable-stripe-bg: var(--bui-color-surface);
@@ -81,6 +81,7 @@
     border: var(--bui-border-width, 1px) solid var(--bui-datatable-border-color);
     border-radius: var(--bui-datatable-radius);
     background: var(--bui-datatable-bg);
+    box-shadow: var(--bui-shadow-sm);
 }
 .bui-datatable.has-max-height .bui-datatable__scroll { max-block-size: var(--bui-datatable-max-height); }
 .bui-datatable__scroll:focus-visible { outline: var(--bui-focus-ring-width, 2px) solid var(--bui-color-focus); outline-offset: -2px; }
@@ -108,8 +109,11 @@
 .bui-datatable__table thead th {
     background: var(--bui-datatable-header-bg);
     color: var(--bui-datatable-header-color);
-    font-weight: var(--bui-font-weight-semibold);
+    font-weight: var(--bui-font-weight-medium);
     white-space: nowrap;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
 }
 .bui-datatable.bui-datatable--sticky thead th { position: sticky; inset-block-start: 0; z-index: 1; }
 .bui-datatable .bui-datatable__cell--center { text-align: center; }
@@ -192,3 +196,17 @@ th[aria-sort="ascending"] .bui-datatable__sort-icon { transform: scaleY(-1); }
 @media (prefers-reduced-motion: reduce) {
     .bui-datatable.is-loading .bui-datatable__table tbody { transition: none; }
 }
+
+/* Design refresh: row feedback, a start-edge bar on selected rows, a roomier empty state and a loading shimmer. */
+.bui-datatable__table tbody td { transition: background-color var(--bui-duration-fast) var(--bui-easing-standard); }
+.bui-datatable__table tbody tr.is-selected > td:first-child { box-shadow: inset 3px 0 0 var(--bui-color-primary); }
+.bui-datatable__table tbody tr.is-selected > td:first-child:dir(rtl) { box-shadow: inset -3px 0 0 var(--bui-color-primary); }
+.bui-datatable__state > td { padding-block: var(--bui-space-6); }
+@media (prefers-reduced-motion: no-preference) {
+    .bui-datatable.is-loading .bui-datatable__table tbody td {
+        background-image: linear-gradient(100deg, transparent 30%, var(--bui-color-neutral-100) 50%, transparent 70%);
+        background-size: 300% 100%;
+        animation: bui-datatable-shimmer 1.4s linear infinite;
+    }
+}
+@keyframes bui-datatable-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }

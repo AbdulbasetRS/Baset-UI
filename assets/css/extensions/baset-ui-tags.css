@@ -13,11 +13,11 @@
 [data-bui-mode],
 [data-bui-theme] {
     --bui-tags-font-size-sm: var(--bui-font-size-sm);
-    --bui-tags-font-size-md: var(--bui-font-size-base);
-    --bui-tags-font-size-lg: var(--bui-font-size-lg);
+    --bui-tags-font-size-md: var(--bui-font-size-sm);
+    --bui-tags-font-size-lg: var(--bui-font-size-base);
     --bui-tags-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
-    --bui-tags-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
-    --bui-tags-height-lg: var(--bui-space-6);
+    --bui-tags-height-md: calc(var(--bui-space-5) + var(--bui-space-1));
+    --bui-tags-height-lg: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-tags-touch-height-sm: calc(var(--bui-space-5) + var(--bui-space-2));
     --bui-tags-touch-height-md: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-tags-touch-height-lg: var(--bui-space-6);
@@ -45,7 +45,7 @@
     --bui-tags-tag-color: var(--bui-color-text);
     --bui-tags-tag-border-color: var(--bui-color-border);
     --bui-tags-tag-radius: var(--bui-radius-sm);
-    --bui-tags-list-bg: var(--bui-color-bg);
+    --bui-tags-list-bg: var(--bui-color-raised);
     --bui-tags-list-color: var(--bui-color-text);
     --bui-tags-list-border-color: var(--bui-color-border);
     --bui-tags-list-radius: var(--bui-radius-md);
@@ -322,3 +322,5 @@
     .bui-tags__tag-remove::before, .bui-tags__tag.is-invalid::before { background-color: ButtonText; forced-color-adjust: none; }
     .bui-tags__option.is-active { outline: 2px solid Highlight; }
 }
+
+@media (pointer: coarse) { :root, [data-bui-mode], [data-bui-theme] { --bui-tags-font-size-md: var(--bui-font-size-base); } }

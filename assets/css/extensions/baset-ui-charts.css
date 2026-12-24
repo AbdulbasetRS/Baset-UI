@@ -10,11 +10,11 @@
  * in both modes. They live in the same two mode scopes as the Core palette (Layer 1), so a theme can override them like any color. */
 :root,
 [data-bui-mode="light"] {
-    --bui-chart-purple: #7a3db8;
+    --bui-chart-purple: #a21caf;
     --bui-chart-teal: #0f766e;
 }
 [data-bui-mode="dark"] {
-    --bui-chart-purple: #c39bff;
+    --bui-chart-purple: #e879f9;
     --bui-chart-teal: #4fd1c5;
 }
 

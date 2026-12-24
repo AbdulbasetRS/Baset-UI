@@ -26,29 +26,29 @@
 :root,
 [data-bui-mode="light"] {
     --bui-color-neutral-0: #ffffff;
-    --bui-color-neutral-50: #f6f7f9;
-    --bui-color-neutral-100: #eef0f3;
-    --bui-color-neutral-200: #dfe3e8;
-    --bui-color-neutral-300: #c3c9d3;
-    --bui-color-neutral-400: #9aa5b6;
-    --bui-color-neutral-500: #7a8596;
-    --bui-color-neutral-600: #5b6574;
-    --bui-color-neutral-700: #485160;
-    --bui-color-neutral-800: #2d3646;
-    --bui-color-neutral-900: #1c2330;
-    --bui-color-neutral-950: #0f141c;
-    --bui-color-primary: #2457d6;
-    --bui-color-primary-hover: #1d47b3;
-    --bui-color-primary-active: #173a94;
-    --bui-color-primary-subtle: #e9effc;
+    --bui-color-neutral-50: #fafafa;
+    --bui-color-neutral-100: #f4f4f5;
+    --bui-color-neutral-200: #e4e4e7;
+    --bui-color-neutral-300: #d4d4d8;
+    --bui-color-neutral-400: #a1a1aa;
+    --bui-color-neutral-500: #83838d;
+    --bui-color-neutral-600: #52525b;
+    --bui-color-neutral-700: #3f3f46;
+    --bui-color-neutral-800: #27272a;
+    --bui-color-neutral-900: #18181b;
+    --bui-color-neutral-950: #09090b;
+    --bui-color-primary: #4f46e5;
+    --bui-color-primary-hover: #4338ca;
+    --bui-color-primary-active: #3730a3;
+    --bui-color-primary-subtle: #eef2ff;
     --bui-color-primary-contrast: #ffffff;
-    --bui-color-primary-border: #a6bbf0;
-    --bui-color-secondary: #5b6574;
-    --bui-color-secondary-hover: #485160;
-    --bui-color-secondary-active: #394150;
-    --bui-color-secondary-subtle: #eef0f3;
+    --bui-color-primary-border: #a5b4fc;
+    --bui-color-secondary: #52525b;
+    --bui-color-secondary-hover: #3f3f46;
+    --bui-color-secondary-active: #27272a;
+    --bui-color-secondary-subtle: #f4f4f5;
     --bui-color-secondary-contrast: #ffffff;
-    --bui-color-secondary-border: #c3c9d3;
+    --bui-color-secondary-border: #d4d4d8;
     --bui-color-success: #1a7f3c;
     --bui-color-success-hover: #146631;
     --bui-color-success-active: #0f5026;
@@ -73,11 +73,13 @@
     --bui-color-info-subtle: #e4f3f9;
     --bui-color-info-contrast: #ffffff;
     --bui-color-info-border: #9ccfe3;
-    --bui-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.08);
-    --bui-shadow-md: 0 4px 8px -2px rgba(16, 24, 40, 0.10), 0 2px 4px -2px rgba(16, 24, 40, 0.06);
-    --bui-shadow-lg: 0 12px 16px -4px rgba(16, 24, 40, 0.10), 0 4px 6px -2px rgba(16, 24, 40, 0.05);
-    --bui-shadow-xl: 0 24px 48px -12px rgba(16, 24, 40, 0.18);
-    --bui-color-overlay: rgba(15, 20, 28, 0.45);
+    --bui-shadow-sm: 0 1px 3px rgba(9, 9, 11, 0.07), 0 1px 2px -1px rgba(9, 9, 11, 0.07);
+    --bui-shadow-md: 0 6px 16px -4px rgba(9, 9, 11, 0.10), 0 2px 6px -3px rgba(9, 9, 11, 0.07);
+    --bui-shadow-lg: 0 14px 32px -8px rgba(9, 9, 11, 0.14), 0 4px 10px -4px rgba(9, 9, 11, 0.08);
+    --bui-shadow-xl: 0 28px 64px -16px rgba(9, 9, 11, 0.24), 0 8px 20px -10px rgba(9, 9, 11, 0.12);
+    --bui-color-overlay: rgba(9, 9, 11, 0.5);
+    --bui-shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.06);
+    --bui-color-raised: #ffffff;
 
     color-scheme: light;
 }
@@ -102,8 +104,8 @@
     --bui-font-weight-semibold: 600;
     --bui-font-weight-bold: 700;
     --bui-line-height-tight: 1.2;
-    --bui-line-height-snug: 1.35;
-    --bui-line-height-base: 1.6;
+    --bui-line-height-snug: 1.4;
+    --bui-line-height-base: 1.55;
     --bui-line-height-relaxed: 1.8;
 
     /* Spacing scale (steps 1 to 5 are unchanged from Task 01) */
@@ -119,16 +121,16 @@
     --bui-border-width: 1px;
     --bui-border-width-thick: 2px;
     --bui-radius-none: 0;
-    --bui-radius-sm: 0.25rem;
+    --bui-radius-sm: 0.375rem;
     --bui-radius-md: 0.5rem;
     --bui-radius-lg: 0.75rem;
     --bui-radius-xl: 1rem;
     --bui-radius-full: 9999px;
 
     /* Motion */
-    --bui-duration-fast: 120ms;
+    --bui-duration-fast: 150ms;
     --bui-duration-base: 200ms;
-    --bui-duration-slow: 320ms;
+    --bui-duration-slow: 300ms;
     --bui-easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
     /* Z-index scale (for overlays, later tasks) */
@@ -169,6 +171,9 @@
 [data-bui-mode],
 [data-bui-theme] {
     --bui-color-bg: var(--bui-color-neutral-0);
+    /* Semantic surfaces: page < surface (tinted areas) < raised (cards, popovers, dialogs). */
+    --bui-color-page: var(--bui-color-neutral-0);
+    --bui-color-border-subtle: var(--bui-color-neutral-200);
     --bui-color-surface: var(--bui-color-neutral-50);
     --bui-color-border: var(--bui-color-neutral-200);
     --bui-color-border-strong: var(--bui-color-neutral-500);
@@ -187,17 +192,17 @@
     --bui-grid-gutter: var(--bui-space-4);
 
     /* Base element tokens */
-    --bui-body-font-size: var(--bui-font-size-base);
+    --bui-body-font-size: var(--bui-font-size-sm);
     --bui-small-font-size: var(--bui-font-size-sm);
     --bui-heading-color: var(--bui-color-text);
-    --bui-heading-font-weight: var(--bui-font-weight-bold);
+    --bui-heading-font-weight: var(--bui-font-weight-semibold);
     --bui-heading-line-height: var(--bui-line-height-tight);
-    --bui-heading-1-size: var(--bui-font-size-4xl);
-    --bui-heading-2-size: var(--bui-font-size-3xl);
-    --bui-heading-3-size: var(--bui-font-size-2xl);
-    --bui-heading-4-size: var(--bui-font-size-xl);
-    --bui-heading-5-size: var(--bui-font-size-lg);
-    --bui-heading-6-size: var(--bui-font-size-base);
+    --bui-heading-1-size: var(--bui-font-size-3xl);
+    --bui-heading-2-size: var(--bui-font-size-2xl);
+    --bui-heading-3-size: var(--bui-font-size-xl);
+    --bui-heading-4-size: var(--bui-font-size-lg);
+    --bui-heading-5-size: var(--bui-font-size-base);
+    --bui-heading-6-size: var(--bui-font-size-sm);
     --bui-code-font-family: var(--bui-font-family-mono);
     --bui-code-font-size: 0.875em;
     --bui-code-color: var(--bui-color-text);
@@ -213,13 +218,13 @@
     --bui-btn-padding-y: var(--bui-space-1);
     --bui-btn-padding-x-sm: calc(var(--bui-space-2) + var(--bui-space-1));
     --bui-btn-padding-x-md: var(--bui-space-3);
-    --bui-btn-padding-x-lg: var(--bui-space-4);
+    --bui-btn-padding-x-lg: calc(var(--bui-space-3) + var(--bui-space-1));
     --bui-btn-font-size-sm: var(--bui-font-size-sm);
-    --bui-btn-font-size-md: var(--bui-font-size-base);
-    --bui-btn-font-size-lg: var(--bui-font-size-lg);
+    --bui-btn-font-size-md: var(--bui-font-size-sm);
+    --bui-btn-font-size-lg: var(--bui-font-size-base);
     --bui-btn-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
-    --bui-btn-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
-    --bui-btn-height-lg: var(--bui-space-6);
+    --bui-btn-height-md: calc(var(--bui-space-5) + var(--bui-space-1));
+    --bui-btn-height-lg: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-btn-touch-height-sm: calc(var(--bui-space-5) + var(--bui-space-2));
     --bui-btn-touch-height-md: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-btn-touch-height-lg: var(--bui-space-6);
@@ -269,7 +274,7 @@
 
     /* Badge component tokens (Task 10). Colors are not component tokens: they follow the semantic color tokens through the color modifiers. */
     --bui-badge-font-family: inherit;
-    --bui-badge-font-weight: var(--bui-font-weight-semibold);
+    --bui-badge-font-weight: var(--bui-font-weight-medium);
     --bui-badge-line-height: var(--bui-line-height-tight);
     --bui-badge-border-width: var(--bui-border-width);
     --bui-badge-radius: var(--bui-radius-sm);
@@ -278,8 +283,8 @@
     --bui-badge-padding-x-md: var(--bui-space-2);
     --bui-badge-padding-x-lg: calc(var(--bui-space-2) + var(--bui-space-1));
     --bui-badge-font-size-sm: var(--bui-font-size-xs);
-    --bui-badge-font-size-md: var(--bui-font-size-sm);
-    --bui-badge-font-size-lg: var(--bui-font-size-base);
+    --bui-badge-font-size-md: var(--bui-font-size-xs);
+    --bui-badge-font-size-lg: var(--bui-font-size-sm);
     --bui-badge-height-sm: calc(var(--bui-space-3) + var(--bui-space-1));
     --bui-badge-height-md: calc(var(--bui-space-3) + var(--bui-space-2));
     --bui-badge-height-lg: calc(var(--bui-space-4) + var(--bui-space-1));
@@ -304,27 +309,27 @@
     --bui-progress-segment-divider: var(--bui-border-width-thick);
 
     /* Card component tokens (Task 11). The neutral surface colors are tokens so a Theme can restyle the default card; the accent colors of the variants follow the semantic color tokens through the color modifiers. */
-    --bui-card-bg: var(--bui-color-bg);
+    --bui-card-bg: var(--bui-color-raised);
     --bui-card-color: var(--bui-color-text);
     --bui-card-muted-color: var(--bui-color-text-muted);
     --bui-card-border-color: var(--bui-color-border);
     --bui-card-border-width: var(--bui-border-width);
     --bui-card-radius: var(--bui-radius-lg);
-    --bui-card-shadow: none;
-    --bui-card-hover-shadow: var(--bui-shadow-md);
-    --bui-card-padding-x: var(--bui-space-3);
-    --bui-card-padding-y: var(--bui-space-3);
-    --bui-card-cap-padding-y: var(--bui-space-2);
+    --bui-card-shadow: var(--bui-shadow-sm);
+    --bui-card-hover-shadow: var(--bui-shadow-lg);
+    --bui-card-padding-x: var(--bui-space-4);
+    --bui-card-padding-y: var(--bui-space-4);
+    --bui-card-cap-padding-y: calc(var(--bui-space-2) + var(--bui-space-1));
     --bui-card-cap-bg: var(--bui-color-surface);
     --bui-card-gap: var(--bui-space-2);
-    --bui-card-title-font-size: var(--bui-font-size-lg);
+    --bui-card-title-font-size: var(--bui-font-size-base);
     --bui-card-title-font-weight: var(--bui-font-weight-semibold);
     --bui-card-subtitle-font-size: var(--bui-font-size-sm);
     --bui-card-media-bg: var(--bui-color-surface);
     --bui-card-media-size: calc(var(--bui-space-6) * 4);
 
     /* List Group component tokens (Task 11). The active item uses the primary color; a parent (a Card) may re-declare these on itself. */
-    --bui-list-group-bg: var(--bui-color-bg);
+    --bui-list-group-bg: var(--bui-color-raised);
     --bui-list-group-color: var(--bui-color-text);
     --bui-list-group-border-color: var(--bui-color-border);
     --bui-list-group-border-width: var(--bui-border-width);
@@ -349,7 +354,7 @@
     --bui-form-text-font-size: var(--bui-font-size-sm);
     --bui-form-error-color: var(--bui-color-danger);
     --bui-form-success-color: var(--bui-color-success);
-    --bui-form-group-gap: var(--bui-space-1);
+    --bui-form-group-gap: calc(var(--bui-space-1) + var(--bui-space-1) / 2);
     --bui-form-group-spacing: var(--bui-space-3);
     --bui-form-horizontal-label-width: calc(var(--bui-space-6) * 3);
     --bui-form-horizontal-gap: var(--bui-space-3);
@@ -358,11 +363,11 @@
     --bui-input-font-family: inherit;
     --bui-input-line-height: var(--bui-line-height-snug);
     --bui-input-font-size-sm: var(--bui-font-size-sm);
-    --bui-input-font-size-md: var(--bui-font-size-base);
-    --bui-input-font-size-lg: var(--bui-font-size-lg);
+    --bui-input-font-size-md: var(--bui-font-size-sm);
+    --bui-input-font-size-lg: var(--bui-font-size-base);
     --bui-input-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
-    --bui-input-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
-    --bui-input-height-lg: var(--bui-space-6);
+    --bui-input-height-md: calc(var(--bui-space-5) + var(--bui-space-1));
+    --bui-input-height-lg: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-input-touch-height-sm: calc(var(--bui-space-5) + var(--bui-space-2));
     --bui-input-touch-height-md: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-input-touch-height-lg: var(--bui-space-6);
@@ -377,7 +382,7 @@
     --bui-input-bg: var(--bui-color-bg);
     --bui-input-color: var(--bui-color-text);
     --bui-input-border-color: var(--bui-color-border-strong);
-    --bui-input-hover-border-color: var(--bui-color-neutral-700);
+    --bui-input-hover-border-color: var(--bui-color-neutral-600);
     --bui-input-focus-border-color: var(--bui-color-focus);
     --bui-input-placeholder-color: var(--bui-color-text-muted);
     --bui-input-readonly-bg: var(--bui-color-surface);
@@ -394,12 +399,12 @@
     --bui-check-size-md: calc(var(--bui-space-3) + var(--bui-space-1));
     --bui-check-size-lg: calc(var(--bui-space-3) + var(--bui-space-2));
     --bui-check-font-size-sm: var(--bui-font-size-sm);
-    --bui-check-font-size-md: var(--bui-font-size-base);
-    --bui-check-font-size-lg: var(--bui-font-size-lg);
+    --bui-check-font-size-md: var(--bui-font-size-sm);
+    --bui-check-font-size-lg: var(--bui-font-size-base);
     --bui-check-gap: var(--bui-space-2);
     --bui-check-inline-gap: var(--bui-space-3);
     --bui-check-border-width: var(--bui-border-width-thick);
-    --bui-check-radius: var(--bui-radius-sm);
+    --bui-check-radius: var(--bui-space-1);
     --bui-check-bg: var(--bui-color-bg);
     --bui-check-border-color: var(--bui-color-border-strong);
     --bui-check-hover-border-color: var(--bui-color-neutral-700);
@@ -419,17 +424,17 @@
     --bui-switch-thumb-gap: var(--bui-border-width-thick);
     /* Overlay tokens (Task 13), shared by Dialog and Drawer: the scrim and the panel surface. Dialog and Drawer add their own sizes below. */
     --bui-overlay-backdrop-bg: var(--bui-color-overlay);
-    --bui-overlay-bg: var(--bui-color-bg);
+    --bui-overlay-bg: var(--bui-color-raised);
     --bui-overlay-color: var(--bui-color-text);
     --bui-overlay-muted-color: var(--bui-color-text-muted);
     --bui-overlay-border-color: var(--bui-color-border);
     --bui-overlay-border-width: var(--bui-border-width);
     --bui-overlay-divider-color: var(--bui-color-border);
     --bui-overlay-shadow: var(--bui-shadow-xl);
-    --bui-overlay-padding-x: var(--bui-space-3);
+    --bui-overlay-padding-x: var(--bui-space-4);
     --bui-overlay-padding-y: var(--bui-space-3);
     --bui-overlay-gap: var(--bui-space-2);
-    --bui-overlay-title-font-size: var(--bui-font-size-lg);
+    --bui-overlay-title-font-size: var(--bui-font-size-base);
     --bui-overlay-title-font-weight: var(--bui-font-weight-semibold);
     --bui-overlay-duration: var(--bui-duration-base);
     --bui-overlay-easing: var(--bui-easing-standard);
@@ -451,9 +456,9 @@
     --bui-alert-gap: calc(var(--bui-space-2) + var(--bui-space-1));
     --bui-alert-radius: var(--bui-radius-md);
     --bui-alert-border-width: var(--bui-border-width);
-    --bui-alert-accent-width: var(--bui-space-1);
+    --bui-alert-accent-width: 3px;
     --bui-alert-color: var(--bui-color-text);
-    --bui-alert-font-size: var(--bui-font-size-base);
+    --bui-alert-font-size: var(--bui-font-size-sm);
     --bui-alert-line-height: var(--bui-line-height-snug);
     --bui-alert-title-font-weight: var(--bui-font-weight-semibold);
     --bui-alert-icon-size: calc(var(--bui-space-3) + var(--bui-space-1));
@@ -470,7 +475,7 @@
     --bui-toast-easing: var(--bui-easing-standard);
 
     /* Popover component tokens (Task 16). The arrow is a square rotated by 45 degrees; its size is the side of that square. */
-    --bui-popover-bg: var(--bui-color-bg);
+    --bui-popover-bg: var(--bui-color-raised);
     --bui-popover-color: var(--bui-color-text);
     --bui-popover-border-color: var(--bui-color-border);
     --bui-popover-border-width: var(--bui-border-width);
@@ -488,7 +493,7 @@
     --bui-popover-easing: var(--bui-easing-standard);
 
     /* Menu component tokens (Task 16). */
-    --bui-menu-bg: var(--bui-color-bg);
+    --bui-menu-bg: var(--bui-color-raised);
     --bui-menu-color: var(--bui-color-text);
     --bui-menu-muted-color: var(--bui-color-text-muted);
     --bui-menu-border-color: var(--bui-color-border);
@@ -496,10 +501,10 @@
     --bui-menu-divider-color: var(--bui-color-border);
     --bui-menu-radius: var(--bui-radius-md);
     --bui-menu-shadow: var(--bui-shadow-lg);
-    --bui-menu-padding: var(--bui-space-1);
+    --bui-menu-padding: calc(var(--bui-space-1) + var(--bui-space-1) / 2);
     --bui-menu-min-width: calc(var(--bui-space-6) * 4);
     --bui-menu-max-height: 100vh;
-    --bui-menu-item-padding-x: var(--bui-space-3);
+    --bui-menu-item-padding-x: calc(var(--bui-space-2) + var(--bui-space-1));
     --bui-menu-item-padding-y: var(--bui-space-2);
     --bui-menu-item-gap: var(--bui-space-2);
     --bui-menu-item-radius: var(--bui-radius-sm);
@@ -528,11 +533,11 @@
 
     /* Select tokens (Task 17). The control follows the Input look; the list follows the Menu look. Values come from the global tokens only. */
     --bui-select-font-size-sm: var(--bui-font-size-sm);
-    --bui-select-font-size-md: var(--bui-font-size-base);
-    --bui-select-font-size-lg: var(--bui-font-size-lg);
+    --bui-select-font-size-md: var(--bui-font-size-sm);
+    --bui-select-font-size-lg: var(--bui-font-size-base);
     --bui-select-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
-    --bui-select-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
-    --bui-select-height-lg: var(--bui-space-6);
+    --bui-select-height-md: calc(var(--bui-space-5) + var(--bui-space-1));
+    --bui-select-height-lg: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-select-touch-height-sm: calc(var(--bui-space-5) + var(--bui-space-2));
     --bui-select-touch-height-md: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-select-touch-height-lg: var(--bui-space-6);
@@ -545,7 +550,7 @@
     --bui-select-bg: var(--bui-color-bg);
     --bui-select-color: var(--bui-color-text);
     --bui-select-border-color: var(--bui-color-border-strong);
-    --bui-select-hover-border-color: var(--bui-color-neutral-700);
+    --bui-select-hover-border-color: var(--bui-color-neutral-600);
     --bui-select-focus-border-color: var(--bui-color-focus);
     --bui-select-placeholder-color: var(--bui-color-text-muted);
     --bui-select-disabled-bg: var(--bui-color-surface);
@@ -560,7 +565,7 @@
     --bui-select-tag-border-color: var(--bui-color-border);
     --bui-select-tag-radius: var(--bui-radius-sm);
     --bui-select-gap: var(--bui-space-1);
-    --bui-select-list-bg: var(--bui-color-bg);
+    --bui-select-list-bg: var(--bui-color-raised);
     --bui-select-list-color: var(--bui-color-text);
     --bui-select-list-border-color: var(--bui-color-border);
     --bui-select-list-border-width: var(--bui-border-width);
@@ -581,7 +586,7 @@
     --bui-select-duration: var(--bui-duration-base);
     --bui-select-easing: var(--bui-easing-standard);
 
-    --bui-accordion-bg: var(--bui-color-bg);
+    --bui-accordion-bg: var(--bui-color-raised);
     --bui-accordion-color: var(--bui-color-text);
     --bui-accordion-border-color: var(--bui-color-border);
     --bui-accordion-border-width: var(--bui-border-width);
@@ -616,7 +621,7 @@
     --bui-tabs-pill-bg: var(--bui-color-primary);
     --bui-tabs-pill-color: var(--bui-color-primary-contrast);
     --bui-tabs-enclosed-bg: var(--bui-color-surface);
-    --bui-tabs-enclosed-active-bg: var(--bui-color-bg);
+    --bui-tabs-enclosed-active-bg: var(--bui-color-raised);
     --bui-tabs-panel-padding: var(--bui-space-3);
     --bui-tabs-vertical-max-width: calc(var(--bui-space-6) * 5);
     --bui-tabs-touch-height: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
@@ -651,11 +656,11 @@
     --bui-pagination-disabled-color: var(--bui-color-text-muted);
     --bui-pagination-ellipsis-color: var(--bui-color-text-muted);
     --bui-pagination-font-size-sm: var(--bui-font-size-sm);
-    --bui-pagination-font-size-md: var(--bui-font-size-base);
-    --bui-pagination-font-size-lg: var(--bui-font-size-lg);
+    --bui-pagination-font-size-md: var(--bui-font-size-sm);
+    --bui-pagination-font-size-lg: var(--bui-font-size-base);
     --bui-pagination-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
-    --bui-pagination-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
-    --bui-pagination-height-lg: var(--bui-space-6);
+    --bui-pagination-height-md: calc(var(--bui-space-5) + var(--bui-space-1));
+    --bui-pagination-height-lg: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-pagination-touch-height: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-pagination-padding-x-sm: var(--bui-space-2);
     --bui-pagination-padding-x-md: calc(var(--bui-space-2) + var(--bui-space-1));
@@ -668,30 +673,30 @@
  * Must stay after the Light block (same specificity, later wins).
  * ===================================================================== */
 [data-bui-mode="dark"] {
-    --bui-color-neutral-0: #0f141c;
-    --bui-color-neutral-50: #171d28;
-    --bui-color-neutral-100: #1e2634;
-    --bui-color-neutral-200: #2a3342;
-    --bui-color-neutral-300: #3a4558;
-    --bui-color-neutral-400: #5b6574;
-    --bui-color-neutral-500: #7a8596;
-    --bui-color-neutral-600: #9aa5b6;
-    --bui-color-neutral-700: #b3bcca;
-    --bui-color-neutral-800: #d0d6e0;
-    --bui-color-neutral-900: #e8ecf2;
+    --bui-color-neutral-0: #0e0e11;
+    --bui-color-neutral-50: #17171b;
+    --bui-color-neutral-100: #212127;
+    --bui-color-neutral-200: #2e2e35;
+    --bui-color-neutral-300: #42424b;
+    --bui-color-neutral-400: #52525b;
+    --bui-color-neutral-500: #7c7c86;
+    --bui-color-neutral-600: #a1a1aa;
+    --bui-color-neutral-700: #bfbfc6;
+    --bui-color-neutral-800: #d8d8dc;
+    --bui-color-neutral-900: #ededf0;
     --bui-color-neutral-950: #ffffff;
-    --bui-color-primary: #6b9bff;
-    --bui-color-primary-hover: #8cb0ff;
-    --bui-color-primary-active: #a9c3ff;
-    --bui-color-primary-subtle: #1b2a4d;
-    --bui-color-primary-contrast: #0f141c;
-    --bui-color-primary-border: #3a5aa8;
-    --bui-color-secondary: #9aa5b6;
-    --bui-color-secondary-hover: #b3bcca;
-    --bui-color-secondary-active: #c9d0db;
-    --bui-color-secondary-subtle: #232b3a;
-    --bui-color-secondary-contrast: #0f141c;
-    --bui-color-secondary-border: #3a4558;
+    --bui-color-primary: #8b93f8;
+    --bui-color-primary-hover: #a5b4fc;
+    --bui-color-primary-active: #c7d2fe;
+    --bui-color-primary-subtle: #22224a;
+    --bui-color-primary-contrast: #111117;
+    --bui-color-primary-border: #4c4fa8;
+    --bui-color-secondary: #a1a1aa;
+    --bui-color-secondary-hover: #bfbfc6;
+    --bui-color-secondary-active: #d8d8dc;
+    --bui-color-secondary-subtle: #26262d;
+    --bui-color-secondary-contrast: #111117;
+    --bui-color-secondary-border: #42424b;
     --bui-color-success: #4cc27a;
     --bui-color-success-hover: #6fd193;
     --bui-color-success-active: #8fddaa;
@@ -716,11 +721,13 @@
     --bui-color-info-subtle: #10303d;
     --bui-color-info-contrast: #0f141c;
     --bui-color-info-border: #2b6a85;
-    --bui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --bui-shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.55), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
-    --bui-shadow-lg: 0 12px 16px -4px rgba(0, 0, 0, 0.55), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
-    --bui-shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
-    --bui-color-overlay: rgba(0, 0, 0, 0.6);
+    --bui-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5), 0 1px 2px -1px rgba(0, 0, 0, 0.5);
+    --bui-shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.55), 0 2px 6px -3px rgba(0, 0, 0, 0.5);
+    --bui-shadow-lg: 0 14px 32px -8px rgba(0, 0, 0, 0.6), 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+    --bui-shadow-xl: 0 28px 64px -16px rgba(0, 0, 0, 0.75), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+    --bui-color-overlay: rgba(0, 0, 0, 0.66);
+    --bui-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --bui-color-raised: #1b1b20;
 
     color-scheme: dark;
 }
@@ -2585,8 +2592,8 @@ pre { margin-block: 0 var(--bui-space-3); overflow: auto; }
  * --------------------------------------------------------------------- */
 @keyframes bui-overlay-fade-in { from { background-color: transparent; } }
 @keyframes bui-overlay-fade-out { to { background-color: transparent; } }
-@keyframes bui-dialog-in { from { opacity: 0; translate: 0 calc(var(--bui-space-3) * -1); } to { opacity: 1; translate: 0 0; } }
-@keyframes bui-dialog-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 calc(var(--bui-space-3) * -1); } }
+@keyframes bui-dialog-in { from { opacity: 0; translate: 0 var(--bui-space-2); scale: 0.96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes bui-dialog-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 0.97; } }
 @keyframes bui-dialog-bump { 50% { scale: 1.02; } }
 @keyframes bui-drawer-in { from { translate: var(--bui-drawer-_from-x) var(--bui-drawer-_from-y); } to { translate: 0 0; } }
 @keyframes bui-drawer-out { from { translate: 0 0; } to { translate: var(--bui-drawer-_from-x) var(--bui-drawer-_from-y); } }
@@ -2896,7 +2903,7 @@ pre { margin-block: 0 var(--bui-space-3); overflow: auto; }
     background-clip: padding-box;
     border: var(--bui-input-border-width) solid var(--bui-input-border-color);
     border-radius: var(--bui-input-radius);
-    box-shadow: var(--bui-input-_ring);
+    box-shadow: var(--bui-input-_ring), var(--bui-shadow-xs);
     -webkit-appearance: none;
     appearance: none;
     transition-property: border-color, background-color, box-shadow;
@@ -2915,12 +2922,12 @@ textarea.bui-input {
 .bui-input--lg { --bui-input-_height: var(--bui-input-height-lg); --bui-input-_touch-height: var(--bui-input-touch-height-lg); --bui-input-_font-size: var(--bui-input-font-size-lg); --bui-input-_padding-x: var(--bui-input-padding-x-lg); }
 
 @media (hover: hover) {
-    .bui-input:hover:not(:disabled):not(:read-only):not(:focus) { border-color: var(--bui-input-hover-border-color); }
+    .bui-input:hover:not(:disabled):not(:read-only:not([type="file"])):not(:focus) { border-color: var(--bui-input-hover-border-color); }
 }
 .bui-input:focus { border-color: var(--bui-input-focus-border-color); }
 .bui-input:focus-visible { outline-offset: 0; }
 
-.bui-input:read-only:not(:disabled) {
+.bui-input:read-only:not(:disabled, [type="file"]) {
     background-color: var(--bui-input-readonly-bg);
     border-color: var(--bui-input-readonly-border-color);
 }
@@ -4221,12 +4228,12 @@ a.bui-pagination__link[aria-disabled="true"] { pointer-events: none; }
  *   - The enter and exit animation is vertical only (no direction to mirror) and uses the duration token, so reduced motion stops it.
  * --------------------------------------------------------------------- */
 @keyframes bui-toast-in {
-    from { opacity: 0; transform: translateY(var(--bui-toast-_y, 0.5rem)); }
+    from { opacity: 0; transform: translateY(var(--bui-toast-_y, 1rem)); }
     to { opacity: 1; transform: none; }
 }
 @keyframes bui-toast-out {
     from { opacity: 1; transform: none; }
-    to { opacity: 0; transform: translateY(var(--bui-toast-_y, 0.5rem)); }
+    to { opacity: 0; transform: translateY(var(--bui-toast-_y, 1rem)); }
 }
 .bui-toast-region {
     position: fixed;
@@ -4267,7 +4274,7 @@ a.bui-pagination__link[aria-disabled="true"] { pointer-events: none; }
 .bui-toast-stack--bottom-end { inset-block-end: 0; inset-inline-end: 0; align-items: flex-end; }
 .bui-toast-stack--top-start,
 .bui-toast-stack--top-center,
-.bui-toast-stack--top-end { --bui-toast-_y: -0.5rem; }
+.bui-toast-stack--top-end { --bui-toast-_y: -1rem; }
 
 .bui-toast {
     flex: none;
@@ -4341,6 +4348,37 @@ a.bui-pagination__link[aria-disabled="true"] { pointer-events: none; }
     .bui-tooltip { background-color: Canvas; color: CanvasText; border: 1px solid CanvasText; }
     .bui-tooltip__arrow { display: none; }
 }
+
+/* ---------------------------------------------------------------------
+ * Design refresh: depth and interaction finish shared by several components.
+ * Movement (translate, scale) is inside prefers-reduced-motion: no-preference; colors and shadows follow the duration tokens.
+ * --------------------------------------------------------------------- */
+:where(.bui-btn:not([class*="bui-btn--outline"], [class*="bui-btn--ghost"], [class*="bui-btn--link"])) { box-shadow: var(--bui-shadow-xs); }
+/* The neutral outline button: quiet border, body text. The label identifies the control. */
+.bui-btn--outline.bui-btn--secondary {
+    --bui-btn-_fg: var(--bui-color-text);
+    --bui-btn-_fg-hover: var(--bui-color-text);
+    --bui-btn-_fg-active: var(--bui-color-text);
+    --bui-btn-_border: var(--bui-color-neutral-300);
+    --bui-btn-_border-hover: var(--bui-color-neutral-400);
+    --bui-btn-_border-active: var(--bui-color-neutral-500);
+}
+/* 16px on touch screens, so iOS does not zoom the page when a field is focused. */
+@media (pointer: coarse) {
+    :root, [data-bui-mode], [data-bui-theme] {
+        --bui-input-font-size-md: var(--bui-font-size-base);
+        --bui-select-font-size-md: var(--bui-font-size-base);
+    }
+}
+.bui-card__title { letter-spacing: normal; }
+@media (prefers-reduced-motion: no-preference) {
+    .bui-btn { transition-property: color, background-color, border-color, box-shadow, translate; }
+    .bui-btn:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) { translate: 0 1px; }
+    .bui-card:has(.bui-card__stretched-link) { transition-property: box-shadow, border-color, translate; transition-duration: var(--bui-duration-base); transition-timing-function: var(--bui-easing-standard); }
+    @media (hover: hover) { .bui-card:has(.bui-card__stretched-link:hover) { translate: 0 -2px; } }
+    .bui-tabs__panel:not([hidden]) { animation: bui-tabs-panel-in var(--bui-duration-base) var(--bui-easing-standard); }
+}
+@keyframes bui-tabs-panel-in { from { opacity: 0; } }
 
 /* =====================================================================
  * 7. RESPONSIVE UTILITIES

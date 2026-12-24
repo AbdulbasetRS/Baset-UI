@@ -2,6 +2,9 @@
 
 > الحالة (Task 06): **Theme Manager (`BUI.theme`) منفذ**، وثيم `ocean` (Light/Dark) في `assets/css/themes/ocean.css`. Tokens الافتراضية (Light/Dark) في `baset-ui.css` (Task 03). Task 04: أدوات Borders تقرأ Tokens، وtranslate-middle يعتمد `:dir(rtl)`. التوثيق الموجه للمستخدمين: صفحات Themes وDark Mode وRTL & LTR في `documentation/`. Task 09: تأثير الثيمين default وocean على Button وButton Group وClose Button مختبر في Chromium (Light وDark وLTR وRTL)؛ تأثيره على مكونات أخرى غير مختبر لأنها غير منفذة.
 
+## أسطح ورموز Design Refresh
+`page` أساس الصفحة، و`surface` للمناطق الملونة، و`raised` للبطاقات والقوائم والحوارات (رمز خام لكل وضع، فيجب على الثيم تعريفه). `border-subtle`/`border` زخرفيان، و`border-strong` لحدود عناصر التحكم (3:1 على الأقل).
+
 ## RTL / LTR (إلزامي)
 - الاتجاه يُحدد بـ `dir` على `<html>` (أو على حاوية لمعاينات محلية).
 - استخدم **Logical Properties** حصراً: `margin-inline-start`، `padding-inline`، `inset-inline-start`، `border-start-start-radius`، `text-align: start`، `float: inline-start`. ممنوع `left/right` الفيزيائية إلا لمبرر (مثل رسم) موثق.

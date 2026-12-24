@@ -11,7 +11,7 @@
 [data-bui-mode],
 [data-bui-theme] {
     /* Calendar tokens (Task 20). */
-    --bui-calendar-bg: var(--bui-color-bg);
+    --bui-calendar-bg: var(--bui-color-raised);
     --bui-calendar-color: var(--bui-color-text);
     --bui-calendar-muted-color: var(--bui-color-text-muted);
     --bui-calendar-border-color: var(--bui-color-border);
@@ -34,11 +34,11 @@
 
     /* Picker tokens (Task 20), shared by Date Picker and Time Picker: the control follows the Input and Select look, the panel the Select list look. */
     --bui-picker-font-size-sm: var(--bui-font-size-sm);
-    --bui-picker-font-size-md: var(--bui-font-size-base);
-    --bui-picker-font-size-lg: var(--bui-font-size-lg);
+    --bui-picker-font-size-md: var(--bui-font-size-sm);
+    --bui-picker-font-size-lg: var(--bui-font-size-base);
     --bui-picker-height-sm: calc(var(--bui-space-4) + var(--bui-space-2));
-    --bui-picker-height-md: calc(var(--bui-space-5) + var(--bui-space-2));
-    --bui-picker-height-lg: var(--bui-space-6);
+    --bui-picker-height-md: calc(var(--bui-space-5) + var(--bui-space-1));
+    --bui-picker-height-lg: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-picker-touch-height-sm: calc(var(--bui-space-5) + var(--bui-space-2));
     --bui-picker-touch-height-md: calc(var(--bui-space-5) + var(--bui-space-2) + var(--bui-space-1));
     --bui-picker-touch-height-lg: var(--bui-space-6);
@@ -61,7 +61,7 @@
     --bui-picker-icon-size: var(--bui-space-3);
     --bui-picker-icon-color: var(--bui-color-text-muted);
     --bui-picker-gap: var(--bui-space-1);
-    --bui-picker-panel-bg: var(--bui-color-bg);
+    --bui-picker-panel-bg: var(--bui-color-raised);
     --bui-picker-panel-color: var(--bui-color-text);
     --bui-picker-panel-border-color: var(--bui-color-border);
     --bui-picker-panel-border-width: var(--bui-border-width);
@@ -410,3 +410,5 @@
 @media (forced-colors: active) {
     .bui-time-picker__option[aria-selected="true"] { color: HighlightText; background-color: Highlight; forced-color-adjust: none; }
 }
+
+@media (pointer: coarse) { :root, [data-bui-mode], [data-bui-theme] { --bui-picker-font-size-md: var(--bui-font-size-base); } }

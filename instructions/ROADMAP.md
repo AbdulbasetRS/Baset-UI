@@ -16,6 +16,12 @@
 | 9: Quality | Accessibility audit، اختبارات آلية (بموافقة)، أداء |
 | 10: Release | `v1.0.0`، توثيق كامل، أمثلة في `examples/` |
 
+## ملاحظات خارج نطاق Design Refresh
+- فلاتر لكل عمود في DataTable (ميزة جديدة، تنتظر قرار المالك).
+- مكون Skeleton عام (الـ shimmer حالياً لتحميل DataTable فقط).
+- انزلاق مؤشر Tabs بين التبويبات (يحتاج JavaScript).
+- مقياس خط 13px للأحجام الصغيرة (يحتاج رمزاً جديداً).
+
 ## قرارات مفتوحة تحتاج حسماً
 1. ~~تقنية الأيقونات ومصدر التصميمات~~: حُسم في Task 07 (Phosphor + SVG Mask)، انظر [ICONS_SYSTEM.md](ICONS_SYSTEM.md).
 2. أداة الاختبار الآلي وأداة الضغط (Dependencies).
